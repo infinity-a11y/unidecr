@@ -80,8 +80,11 @@ def logo(x, y, w, navy=NAVY, yellow=YELLOW):
     """UniDec logo, top-left at (x, y), width w."""
     k = w / LOGO_W
     return (f'<g transform="translate({x:.1f},{y:.1f}) scale({k:.4f})">'
+            ## yellow first, grown by a stroke, so the navy shape (which
+            ## has a D-shaped hole) overlaps it: no anti-aliasing seam
+            f'<path fill="{yellow}" stroke="{yellow}" stroke-width="5" '
+            f'stroke-linejoin="round" fill-rule="evenodd" d="{YEL_D}"/>'
             f'<path fill="{navy}" fill-rule="evenodd" d="{NAVY_D}"/>'
-            f'<path fill="{yellow}" fill-rule="evenodd" d="{YEL_D}"/>'
             f'</g>')
 
 
