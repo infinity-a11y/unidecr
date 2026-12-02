@@ -1,4 +1,4 @@
-# unidecr <img src="man/figures/logo.png" align="right" height="139" alt="unidecr logo" />
+# unidecr <img src="man/figures/logo.png" align="right" height="200" alt="unidecr logo" />
 
 > Working name. Development status: **pre-alpha skeleton**. No
 > deconvolution functionality yet.
