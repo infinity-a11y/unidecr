@@ -19,3 +19,10 @@ FFTW
 ----
 GPL-2-or-later. Linked as a system library (libfftw3f); not bundled.
 Upstream: https://www.fftw.org/
+
+Package logo
+------------
+man/figures/logo.svg and logo.png contain a vector trace of the UniDec
+logo (unidec/bin/UniDecLogoMR.png, UniDec commit 6ab6d99), copyright
+of the UniDec copyright holders listed above. Used to indicate that
+UniDec is used; see tools/logo/README.md.
