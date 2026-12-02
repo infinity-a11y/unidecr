@@ -10,13 +10,19 @@ Provisional. Variant B is the current choice.
 | `variants/logo-b.*` | UniDec brand: navy hex, yellow border, UniDec logo with the U knocked out in white, spectrum ground in the yellow of the border. Currently copied to `man/figures/`. |
 | `variants/logo-c.*` | Minimal: white hex, navy border, UniDec logo, spectrum ground in the navy of the border. |
 
-The spectrum is simulated (`native_ms()` in `make_logos.py`): a
-~50 kDa protein whose charge states are Gaussians in mass (so peaks
-widen towards high m/z, as in real data), each followed by a decaying
-sodium-adduct series, under a slightly skewed charge-state envelope,
-plus a minor ligand-bound species. It is drawn as a landscape filled
-down to the hex edge in the border colour, so the peaks grow out of
-the frame.
+The spectrum is real data: UniDec's bundled native MS example of the
+~800 kDa GroEL 14-mer ("Example Data/GroEL UniDec.txt", Orbitrap).
+`bin_spectrum.py` centres a 2300 m/z window on the charge-state
+envelope, bins it and broadens the peaks slightly (Gaussian, sd
+11 m/z) so they read at sticker size; peak positions, spacing and
+relative intensities are those of the measurement. It is drawn as a
+landscape filled down to the hex edge in the border colour, so the
+peaks grow out of the frame.
+
+The UniDec logo is centred optically, not by its bounding box:
+`optical_x()` shifts it until the outline has the same clearance to
+the left and right hex edges, because the square top of the U would
+otherwise sit closer to the edge than the curve of the D.
 
 All variants use the hexSticker geometry (pointy-top hexagon,
 181 x 209 px, aspect 0.866), the package name in Poppins Bold converted
@@ -44,8 +50,10 @@ files in `man/figures/`.
 ## Regenerating
 
 ```sh
-## once: trace the UniDec raster logo into SVG paths
+## once: trace the UniDec raster logo into SVG paths and bin the
+## example spectrum (both outputs are committed)
 python3 trace_unidec_logo.py path/to/UniDecLogoMR.png .
+python3 bin_spectrum.py "path/to/Example Data/GroEL UniDec.txt" groel-spectrum.csv
 ## build the three SVG variants (needs Poppins TTFs in ./fonts or
 ## $POPPINS_DIR)
 python3 make_logos.py variants
@@ -65,6 +73,9 @@ needs Node with Playwright.
   `6ab6d990aec7f319f1129bf580166d66299c0783`. UniDec's licence
   (modified BSD) covers the software; `inst/COPYRIGHTS` credits its
   copyright holders. Variant B recolours the U to white.
+- Spectrum: binned and smoothed from UniDec's example file
+  `unidec/bin/Example Data/GroEL UniDec.txt` at the same commit
+  (UniDec licence).
 - Variant A borrows the beam motif of the RforMassSpectrometry
   stickers, which are CC-BY-SA 4.0
   (<https://github.com/rformassspectrometry/stickers>). If variant A is

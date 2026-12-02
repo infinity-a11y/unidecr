@@ -76,8 +76,54 @@ def text_path(txt, font_file, size, x, y, anchor="middle",
     return pen.getCommands(), total
 
 
+def _logo_points():
+    import re
+    nums = [float(v) for v in re.findall(r"-?\d+\.?\d*", NAVY_D)]
+    return list(zip(nums[0::2], nums[1::2]))
+
+
+LOGO_PTS = _logo_points()
+
+
+def _edge_clearance(x, y, w):
+    """Smallest distance from the logo outline to the left and to the
+    right half of the hex boundary (logo top-left at x, y)."""
+    k = w / LOGO_W
+    v = hex_points(R)    ## top, upper-left, lower-left, bottom, ...
+    left = [(v[0], v[1]), (v[1], v[2])]
+    right = [(v[5], v[0]), (v[4], v[5])]
+
+    def dist(p, a, b):
+        (px, py), (ax, ay), (bx, by) = p, a, b
+        dx, dy = bx - ax, by - ay
+        t = max(0, min(1, ((px - ax) * dx + (py - ay) * dy)
+                       / (dx * dx + dy * dy)))
+        return math.hypot(px - ax - t * dx, py - ay - t * dy)
+
+    pts = [(x + k * px, y + k * py) for px, py in LOGO_PTS]
+    dl = min(dist(p, a, b) for p in pts for a, b in left)
+    dr = min(dist(p, a, b) for p in pts for a, b in right)
+    return dl, dr
+
+
+def optical_x(y, w):
+    """x offset that centres the logo optically: equal clearance to the
+    left and right hex edges instead of a centred bounding box (the
+    square U corner otherwise sits closer to the edge than the D's
+    curve)."""
+    lo, hi = CX - w / 2 - 200, CX - w / 2 + 200
+    for _ in range(40):
+        mid = (lo + hi) / 2
+        dl, dr = _edge_clearance(mid, y, w)
+        lo, hi = (lo, mid) if dl > dr else (mid, hi)
+    return (lo + hi) / 2
+
+
 def logo(x, y, w, navy=NAVY, yellow=YELLOW):
-    """UniDec logo, top-left at (x, y), width w."""
+    """UniDec logo, top-left at (x, y), width w; x=None centres it
+    optically."""
+    if x is None:
+        x = optical_x(y, w)
     k = w / LOGO_W
     return (f'<g transform="translate({x:.1f},{y:.1f}) scale({k:.4f})">'
             f'<path fill="{navy}" fill-rule="evenodd" d="{NAVY_D}"/>'
@@ -103,51 +149,20 @@ def border(colour, width=BORDER):
 
 
 ## --------------------------------------------------------------------
-## Simulated native MS spectrum
+## Real native MS spectrum (UniDec example data, see bin_spectrum.py)
 ## --------------------------------------------------------------------
-MZ_LO, MZ_HI = 1300.0, 5000.0
-PROTON = 1.00728
-SODIUM_SHIFT = 21.98
+def load_spectrum(path=os.path.join(HERE, "groel-spectrum.csv")):
+    mz, inten = [], []
+    with open(path) as fh:
+        next(fh)
+        for line in fh:
+            m, v = line.split(",")
+            mz.append(float(m))
+            inten.append(float(v))
+    return mz, inten
 
 
-def native_ms(npts=1400):
-    """Simulated native MS spectrum of a ~50 kDa protein.
-
-    Each charge state z is a Gaussian in mass (width sigma_m, i.e.
-    sigma_m / z in m/z, so peaks broaden towards high m/z as in real
-    data) followed by a decaying series of sodium adducts that gives
-    the typical tail to the high-m/z side. The charge-state envelope
-    is a slightly skewed Gaussian; a ligand-bound species adds small
-    shoulder peaks. A smooth low-m/z hump stands in for chemical noise.
-    Returns lists (mz, intensity) with max intensity 1.
-    """
-    species = [  ## (mass, abundance)
-        (50320.0, 1.00),
-        (50990.0, 0.18),
-    ]
-    sigma_m = 560.0
-    peaks = []
-    for mass, ab in species:
-        for z in range(10, 24):
-            dz = z - 16.3
-            sd = 2.1 if dz < 0 else 2.5      ## skewed envelope
-            h = ab * math.exp(-0.5 * (dz / sd) ** 2)
-            for n in range(5):                ## Na+ adduct series
-                m = mass + n * SODIUM_SHIFT * 3.2
-                peaks.append(((m + z * PROTON) / z, h * 0.5 ** n,
-                              sigma_m / z))
-    mz = [MZ_LO + (MZ_HI - MZ_LO) * i / npts for i in range(npts + 1)]
-    out = []
-    for x in mz:
-        y = sum(h * math.exp(-0.5 * ((x - c) / sd) ** 2)
-                for c, h, sd in peaks if abs(x - c) < 6 * sd)
-        y += 0.07 * math.exp(-0.5 * ((x - MZ_LO) / 260.0) ** 2)
-        out.append(y)
-    top = max(out)
-    return mz, [v / top for v in out]
-
-
-MZ, INT = native_ms()
+MZ, INT = load_spectrum()
 
 
 def spectrum_path(xs, ys, x0, x1, base, height):
@@ -157,7 +172,7 @@ def spectrum_path(xs, ys, x0, x1, base, height):
     return "M" + "L".join(f"{x:.1f},{y:.1f}" for x, y in pts)
 
 
-def ground(colour, base=1585, height=345):
+def ground(colour, base=1450, height=360):
     """The spectrum as a landscape: filled down to the bottom of the
     hex in the border colour, so peaks grow out of the frame."""
     d = spectrum_path(MZ, INT, -20, W + 20, base, height)
@@ -179,10 +194,10 @@ def name(txt, rtxt, size, y, col, rcol):
             f'd="{d2}"/></g>')
 
 
-def url_low(txt, colour, size=58):
+def url_low(txt, colour, size=54):
     """URL along the lower-right edge, sitting inside the ground."""
     d, _ = text_path(txt, FONT_SEMI, size, 0, 0, anchor="middle")
-    mx, my = polar(R * 0.87, -60)
+    mx, my = polar(R * 0.755, -60)
     return (f'<g transform="translate({mx:.1f},{my:.1f}) rotate(-30)">'
             f'<path fill="{colour}" d="{d}"/></g>')
 
@@ -206,11 +221,11 @@ def variant_a():
                  f'fill-opacity="0.25"/>')
     b.append(ground(GREY))
     b.append('</g>')
-    b.append(name("unidec", "r", 320, 640, NAVY, R_BLUE))
-    lw = 600
-    b.append(logo(CX - lw / 2, 765, lw))
+    b.append(name("unidec", "r", 310, 610, NAVY, R_BLUE))
+    lw = 520
+    b.append(logo(None, 700, lw))
     b.append(border(GREY, 60))
-    b.append(url_low("www.bioconductor.org", "#ffffff", 58))
+    b.append(url_low("www.bioconductor.org", "#ffffff"))
     return svg("\n".join(b), "unidecr")
 
 
@@ -221,11 +236,11 @@ def variant_b():
     b = [CLIP, f'<path d="{poly(hex_points(R))}" fill="{NAVY}"/>',
          '<g clip-path="url(#hexclip)">', ground(YELLOW), '</g>']
     ## logo with the U knocked out in white so it reads on navy
-    lw = 800
-    b.append(logo(CX - lw / 2, 320, lw, navy="#ffffff", yellow=YELLOW))
-    b.append(name("unidec", "r", 290, 1140, "#ffffff", YELLOW))
+    lw = 720
+    b.append(logo(None, 300, lw, navy="#ffffff", yellow=YELLOW))
+    b.append(name("unidec", "r", 280, 1035, "#ffffff", YELLOW))
     b.append(border(YELLOW, 70))
-    b.append(url_low("www.bioconductor.org", NAVY, 58))
+    b.append(url_low("www.bioconductor.org", NAVY))
     return svg("\n".join(b), "unidecr")
 
 
@@ -235,11 +250,11 @@ def variant_b():
 def variant_c():
     b = [CLIP, f'<path d="{poly(hex_points(R))}" fill="#ffffff"/>',
          '<g clip-path="url(#hexclip)">', ground(NAVY), '</g>']
-    lw = 800
-    b.append(logo(CX - lw / 2, 320, lw))
-    b.append(name("unidecr", None, 290, 1140, NAVY, None))
+    lw = 720
+    b.append(logo(None, 300, lw))
+    b.append(name("unidecr", None, 280, 1035, NAVY, None))
     b.append(border(NAVY, 70))
-    b.append(url_low("www.bioconductor.org", YELLOW, 58))
+    b.append(url_low("www.bioconductor.org", YELLOW))
     return svg("\n".join(b), "unidecr")
 
 
