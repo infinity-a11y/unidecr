@@ -6,9 +6,13 @@ Provisional. Variant B is the current choice.
 
 | File | Idea |
 |------|------|
-| `variants/logo-a.*` | RforMassSpectrometry family look: white hex, grey border, the coloured "light beams" of the Spectra/MsCoreUtils stickers, a charge-state ladder collapsing into one mass peak, UniDec logo below. |
-| `variants/logo-b.*` | UniDec brand: navy hex, yellow border, UniDec logo with the U knocked out in white, faint charge-state ladder at the bottom. Currently copied to `man/figures/`. |
-| `variants/logo-c.*` | Minimal: white hex, navy border, large UniDec logo, yellow band echoing the D. |
+| `variants/logo-a.*` | RforMassSpectrometry family look: white hex, grey border, the coloured "light beams" of the Spectra/MsCoreUtils stickers, a simulated native m/z spectrum, an arrow and the deconvolved mass spectrum, UniDec logo below. |
+| `variants/logo-b.*` | UniDec brand: navy hex, yellow border, UniDec logo with the U knocked out in white, native spectrum below the name. Currently copied to `man/figures/`. |
+| `variants/logo-c.*` | Minimal: white hex, navy border, UniDec logo, native spectrum filled in UniDec yellow below the name. |
+
+The spectra are simulated (`native_ms()` in `make_logos.py`): a
+~50 kDa protein with a Gaussian charge-state envelope, adduct tails to
+high m/z, a minor ligand-bound species and a low-m/z noise hump.
 
 All variants use the hexSticker geometry (pointy-top hexagon,
 181 x 209 px, aspect 0.866), the package name in Poppins Bold converted

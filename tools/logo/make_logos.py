@@ -85,30 +85,6 @@ def logo(x, y, w, navy=NAVY, yellow=YELLOW):
             f'</g>')
 
 
-def gaussian_trace(x0, x1, base, peaks, sigma, npts=600):
-    """Polyline d of a sum of Gaussians; peaks = [(x, height)]."""
-    pts = []
-    for i in range(npts + 1):
-        x = x0 + (x1 - x0) * i / npts
-        yv = sum(h * math.exp(-0.5 * ((x - px) / sigma) ** 2)
-                 for px, h in peaks)
-        pts.append((x, base - yv))
-    return "M" + "L".join(f"{x:.1f},{y:.1f}" for x, y in pts)
-
-
-def charge_series(x0, x1, hmax, mass=50000.0, zs=range(12, 23)):
-    """Charge-state ladder of one protein mapped to [x0, x1] in m/z."""
-    mz = {z: (mass + z * 1.00728) / z for z in zs}
-    lo, hi = min(mz.values()), max(mz.values())
-    zc = (min(zs) + max(zs)) / 2
-    sd = (max(zs) - min(zs)) / 4
-    out = []
-    for z, m in mz.items():
-        x = x0 + (m - lo) / (hi - lo) * (x1 - x0)
-        out.append((x, hmax * math.exp(-0.5 * ((z - zc) / sd) ** 2)))
-    return out
-
-
 def url(txt, colour, size=62):
     """URL along the lower-right edge, the hexSticker convention."""
     ## lower-right edge runs from vertex at -30 deg to vertex at -90 deg
@@ -135,6 +111,100 @@ def border(colour, width=BORDER):
             f'stroke-linejoin="round"/>')
 
 
+def native_ms(mz_lo, mz_hi, npts=900, seed=7):
+    """Simulated native MS spectrum of a ~50 kDa protein.
+
+    Main species with a Gaussian charge-state envelope, peaks with a
+    tail to high m/z (salt and solvent adducts), a minor ligand-bound
+    species, a low-m/z chemical-noise hump and a little baseline noise.
+    Returns lists (mz, intensity) with max intensity 1.
+    """
+    import random
+    rng = random.Random(seed)
+    species = [  ## (mass, relative abundance, z centre, z sd)
+        (50320.0, 1.00, 16.0, 2.2),
+        (50980.0, 0.22, 16.0, 2.2),
+    ]
+    peaks = []
+    for mass, ab, zc, zsd in species:
+        for z in range(9, 25):
+            h = ab * math.exp(-0.5 * ((z - zc) / zsd) ** 2)
+            if h > 0.01:
+                peaks.append(((mass + z * 1.00728) / z, h, z))
+    mz = [mz_lo + (mz_hi - mz_lo) * i / npts for i in range(npts + 1)]
+    out = []
+    for x in mz:
+        y = 0.0
+        for c, h, z in peaks:
+            sd = 230.0 / z           ## mass heterogeneity / z
+            d = x - c
+            if d < 0:
+                y += h * math.exp(-0.5 * (d / sd) ** 2)
+            else:                    ## adduct tail to high m/z
+                y += h * math.exp(-0.5 * (d / (2.4 * sd)) ** 2)
+        hump = 0.06 * (mz_hi - mz_lo)
+        y += 0.10 * math.exp(-0.5 * ((x - mz_lo) / hump) ** 2)
+        y += 0.012 * rng.random()
+        out.append(y)
+    m = max(out)
+    return mz, [v / m for v in out]
+
+
+def deconvolved_ms(npts=300):
+    """Zero-charge mass spectrum matching native_ms(): main peak with
+    an adduct shoulder and the minor ligand-bound species."""
+    mass = [49800 + 1700 * i / npts for i in range(npts + 1)]
+    out = []
+    for x in mass:
+        y = math.exp(-0.5 * ((x - 50320) / 45) ** 2)
+        y += 0.25 * math.exp(-0.5 * ((x - 50420) / 60) ** 2)
+        y += 0.22 * math.exp(-0.5 * ((x - 50980) / 45) ** 2)
+        out.append(y)
+    m = max(out)
+    return mass, [v / m for v in out]
+
+
+def spectrum_path(xs, ys, x0, x1, base, height, closed=False):
+    """Map a spectrum onto [x0, x1] with baseline y = base."""
+    lo, hi = xs[0], xs[-1]
+    pts = [(x0 + (x - lo) / (hi - lo) * (x1 - x0), base - y * height)
+           for x, y in zip(xs, ys)]
+    d = "M" + "L".join(f"{x:.1f},{y:.1f}" for x, y in pts)
+    if closed:
+        d += f"L{x1:.1f},{base:.1f}L{x0:.1f},{base:.1f}Z"
+    return d
+
+
+MZ, INT = native_ms(1800, 5000)
+MASS, DEC = deconvolved_ms()
+
+
+def name(txt, rtxt, size, y, col, rcol):
+    """Package name centred at baseline y; rtxt drawn in rcol."""
+    d1, w1 = text_path(txt, FONT_BOLD, size, 0, 0, anchor="start")
+    if not rtxt:
+        return (f'<g transform="translate({CX - w1 / 2:.1f},{y})">'
+                f'<path fill="{col}" d="{d1}"/></g>')
+    d2, w2 = text_path(rtxt, FONT_BOLD, size, 0, 0, anchor="start")
+    x0 = CX - (w1 + w2) / 2
+    return (f'<g transform="translate({x0:.1f},{y})">'
+            f'<path fill="{col}" d="{d1}"/>'
+            f'<path fill="{rcol}" transform="translate({w1:.1f},0)" '
+            f'd="{d2}"/></g>')
+
+
+def silhouette(x0, x1, base, top, fill, fill_opacity, stroke, sw):
+    """Filled native spectrum with outline and baseline."""
+    d = spectrum_path(MZ, INT, x0, x1, base, top)
+    dc = spectrum_path(MZ, INT, x0, x1, base, top, True)
+    return (f'<path d="{dc}" fill="{fill}" fill-opacity="{fill_opacity}"/>'
+            f'<path d="{d}" fill="none" stroke="{stroke}" '
+            f'stroke-width="{sw}" stroke-linejoin="round"/>'
+            f'<path d="M{x0 - 10},{base}L{x1 + 10},{base}" '
+            f'stroke="{stroke}" stroke-width="{sw}" '
+            f'stroke-linecap="round"/>')
+
+
 ## --------------------------------------------------------------------
 ## Variant A: RforMassSpectrometry family look
 ## --------------------------------------------------------------------
@@ -153,31 +223,24 @@ def variant_a():
         b.append(f'<path d="{poly([(CX, CY), a, c])}" fill="{col}" '
                  f'fill-opacity="0.25"/>')
     b.append('</g>')
-    ## name
-    d1, w1 = text_path("unidec", FONT_BOLD, 330, 0, 0, anchor="start")
-    d2, w2 = text_path("r", FONT_BOLD, 330, 0, 0, anchor="start")
-    x0 = CX - (w1 + w2) / 2
-    b.append(f'<g transform="translate({x0:.1f},700)">'
-             f'<path fill="{NAVY}" d="{d1}"/>'
-             f'<path fill="{R_BLUE}" transform="translate({w1:.1f},0)" '
-             f'd="{d2}"/></g>')
-    ## charge-state ladder collapsing to one mass peak
-    base = 1080
-    pk = charge_series(300, 1080, 230)
-    b.append(f'<path d="{gaussian_trace(260, 1120, base, pk, 9)}" '
-             f'fill="none" stroke="{GREY}" stroke-width="12" '
+    b.append(name("unidec", "r", 330, 660, NAVY, R_BLUE))
+    ## native m/z spectrum -> arrow -> deconvolved mass spectrum
+    base, top = 1110, 340
+    b.append(f'<path d="{spectrum_path(MZ, INT, 200, 1110, base, top, True)}"'
+             f' fill="{NAVY}" fill-opacity="0.18"/>')
+    b.append(f'<path d="{spectrum_path(MZ, INT, 200, 1110, base, top)}" '
+             f'fill="none" stroke="{NAVY}" stroke-width="11" '
              f'stroke-linejoin="round"/>')
-    b.append(f'<path d="M1150,{base - 120}l90,0m-30,-30l30,30l-30,30" '
-             f'fill="none" stroke="{GREY}" stroke-width="14" '
+    b.append(f'<path d="M1135,{base - 150}l95,0m-34,-34l34,34l-34,34" '
+             f'fill="none" stroke="{NAVY}" stroke-width="18" '
              f'stroke-linecap="round" stroke-linejoin="round"/>')
-    b.append(f'<path d="{gaussian_trace(1260, 1480, base, [(1370, 290)], 16)}"'
-             f' fill="none" stroke="{YELLOW}" stroke-width="16" '
-             f'stroke-linejoin="round"/>')
-    b.append(f'<path d="M250,{base}L1490,{base}" stroke="{GREY}" '
-             f'stroke-width="8"/>')
-    ## UniDec logo
-    lw = 640
-    b.append(logo(CX - lw / 2, 1150, lw))
+    dd = spectrum_path(MASS, DEC, 1250, 1540, base, top, True)
+    b.append(f'<path d="{dd}" fill="{YELLOW}" stroke="#B8920F" '
+             f'stroke-width="10" stroke-linejoin="round"/>')
+    b.append(f'<path d="M190,{base}L1550,{base}" stroke="{NAVY}" '
+             f'stroke-width="9"/>')
+    lw = 600
+    b.append(logo(CX - lw / 2, 1170, lw))
     b.append(border(GREY, 60))
     b.append(url("www.bioconductor.org", TEXT, 58))
     return svg("\n".join(b), "unidecr")
@@ -188,23 +251,11 @@ def variant_a():
 ## --------------------------------------------------------------------
 def variant_b():
     b = [CLIP, f'<path d="{poly(hex_points(R))}" fill="{NAVY}"/>',
-         '<g clip-path="url(#hexclip)">']
-    ## faint charge-state ladder in the background
-    base = 1800
-    pk = charge_series(120, 1610, 300, zs=range(10, 25))
-    b.append(f'<path d="{gaussian_trace(0, W, base, pk, 10)}L{W},{H}L0,{H}Z"'
-             f' fill="#ffffff" fill-opacity="0.10"/>')
-    b.append('</g>')
+         silhouette(240, 1280, 1565, 360, YELLOW, 0.5, YELLOW, 12)]
     ## logo with the U knocked out in white so it reads on navy
-    lw = 980
+    lw = 800
     b.append(logo(CX - lw / 2, 330, lw, navy="#ffffff", yellow=YELLOW))
-    d1, w1 = text_path("unidec", FONT_BOLD, 300, 0, 0, anchor="start")
-    d2, w2 = text_path("r", FONT_BOLD, 300, 0, 0, anchor="start")
-    x0 = CX - (w1 + w2) / 2
-    b.append(f'<g transform="translate({x0:.1f},1360)">'
-             f'<path fill="#ffffff" d="{d1}"/>'
-             f'<path fill="{YELLOW}" transform="translate({w1:.1f},0)" '
-             f'd="{d2}"/></g>')
+    b.append(name("unidec", "r", 290, 1150, "#ffffff", YELLOW))
     b.append(border(YELLOW, 70))
     b.append(url("www.bioconductor.org", "#ffffff", 58))
     return svg("\n".join(b), "unidecr")
@@ -215,15 +266,10 @@ def variant_b():
 ## --------------------------------------------------------------------
 def variant_c():
     b = [CLIP, f'<path d="{poly(hex_points(R))}" fill="#ffffff"/>',
-         '<g clip-path="url(#hexclip)">']
-    ## yellow lower band, like the D counter
-    b.append(f'<path d="M0,1620L{W},1460L{W},{H}L0,{H}Z" fill="{YELLOW}"/>')
-    b.append('</g>')
-    lw = 1000
-    b.append(logo(CX - lw / 2, 300, lw))
-    d1, w1 = text_path("unidecr", FONT_BOLD, 300, 0, 0, anchor="start")
-    b.append(f'<g transform="translate({CX - w1 / 2:.1f},1300)">'
-             f'<path fill="{NAVY}" d="{d1}"/></g>')
+         silhouette(240, 1280, 1565, 360, YELLOW, 1, NAVY, 10)]
+    lw = 800
+    b.append(logo(CX - lw / 2, 330, lw))
+    b.append(name("unidecr", None, 290, 1150, NAVY, None))
     b.append(border(NAVY, 70))
     b.append(url("www.bioconductor.org", NAVY, 58))
     return svg("\n".join(b), "unidecr")
