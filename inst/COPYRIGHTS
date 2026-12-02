@@ -1,0 +1,21 @@
+The unidecr package is licensed under GPL-3 (see DESCRIPTION).
+
+Third-party components
+======================
+
+UniDec
+------
+Vendored later into src/unidec/ (not yet present). Modified BSD license.
+Copyright holders:
+  - University of Oxford (2016)
+  - Arizona Board of Regents on behalf of the University of Arizona
+    (2017-2025)
+  - The University of Texas at Austin (2025-2026)
+Upstream: https://github.com/michaelmarty/UniDec
+Reference: Marty MT et al. (2015) Anal. Chem. 87(8):4370-4376,
+doi:10.1021/acs.analchem.5b00140
+
+FFTW
+----
+GPL-2-or-later. Linked as a system library (libfftw3f); not bundled.
+Upstream: https://www.fftw.org/

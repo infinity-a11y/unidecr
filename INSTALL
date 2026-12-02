@@ -1,0 +1,44 @@
+Installing the system requirements of unidecr
+=============================================
+
+unidecr will require the single-precision build of FFTW 3 (libfftw3f,
+header fftw3.h). The current skeleton does not link against it yet,
+but installing it now avoids surprises later.
+
+Linux
+-----
+
+Debian / Ubuntu:
+
+    sudo apt-get install libfftw3-dev
+
+Fedora / RHEL / Rocky:
+
+    sudo dnf install fftw-devel
+
+Both packages include the single-precision library (libfftw3f).
+
+macOS
+-----
+
+With Homebrew:
+
+    brew install fftw
+
+The Homebrew formula includes the single-precision library.
+On Apple Silicon, Homebrew installs to /opt/homebrew.
+
+Windows
+-------
+
+Install Rtools matching your R version
+(https://cran.r-project.org/bin/windows/Rtools/). Rtools bundles FFTW,
+including the single-precision library, so no separate installation
+is needed.
+
+Verifying the installation
+--------------------------
+
+On Linux and macOS, if pkg-config is available:
+
+    pkg-config --modversion fftw3f

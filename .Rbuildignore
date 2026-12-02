@@ -1,0 +1,13 @@
+^CLAUDE\.md$
+^CONTRIBUTING\.md$
+^DECISIONS\.md$
+^tools$
+^\.github$
+^\.claude$
+^.*\.Rproj$
+^\.Rproj\.user$
+^\.vscode$
+^\.positron$
+^inst/extdata/\.gitkeep$
+^inst/scripts/\.gitkeep$
+^src/unidec/README\.md$

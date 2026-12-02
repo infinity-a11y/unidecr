@@ -1,0 +1,72 @@
+---
+title: "unidecr: an R interface to the UniDec deconvolution engine"
+author:
+- name: Marian Freisleben
+package: unidecr
+output:
+    BiocStyle::html_document
+vignette: >
+    %\VignetteIndexEntry{unidecr: an R interface to UniDec}
+    %\VignetteEngine{knitr::rmarkdown}
+    %\VignetteEncoding{UTF-8}
+---
+
+```{r style, echo = FALSE, results = "asis"}
+BiocStyle::markdown()
+```
+
+# Purpose
+
+`r Biocpkg("unidecr")` will provide an R interface to the C core of
+UniDec, a Bayesian deconvolution engine for mass and ion mobility
+spectra. It is intended to integrate with the RforMassSpectrometry
+ecosystem.
+
+This version is a skeleton under active development. It contains no
+deconvolution functionality yet.
+
+# Installation
+
+```{r install, eval = FALSE}
+if (!requireNamespace("BiocManager", quietly = TRUE)) {
+    install.packages("BiocManager")
+}
+BiocManager::install("unidecr")
+```
+
+Building from source requires the single-precision FFTW library; see
+the `INSTALL` file shipped with the package.
+
+# Toolchain check
+
+The only function in this version returns a version string from
+compiled C++ code, confirming that the package built and loaded
+correctly.
+
+```{r version}
+library(unidecr)
+unidecrVersion()
+```
+
+# UniDec attribution and citation
+
+UniDec was developed by Michael T. Marty and colleagues. Its C sources
+will be vendored unmodified and remain under their original copyright
+and license. If you use `r Biocpkg("unidecr")`, please cite the original
+UniDec publication:
+
+Marty MT, Baldwin AJ, Marklund EG, Hochberg GKA, Benesch JLP,
+Robinson CV (2015). Bayesian deconvolution of mass and ion mobility
+spectra: from binary interactions to polydisperse ensembles.
+*Analytical Chemistry*, 87(8), 4370-4376.
+doi:[10.1021/acs.analchem.5b00140](https://doi.org/10.1021/acs.analchem.5b00140)
+
+```{r citation, eval = FALSE}
+citation("unidecr")
+```
+
+# Session information
+
+```{r sessionInfo}
+sessionInfo()
+```

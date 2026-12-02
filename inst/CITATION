@@ -1,0 +1,30 @@
+bibentry(
+    bibtype = "Article",
+    header = "To cite the UniDec algorithm, please use:",
+    title = paste("Bayesian Deconvolution of Mass and Ion Mobility Spectra:",
+        "From Binary Interactions to Polydisperse Ensembles"),
+    author = c(
+        person("Michael T.", "Marty"),
+        person("Andrew J.", "Baldwin"),
+        person("Erik G.", "Marklund"),
+        person("Georg K. A.", "Hochberg"),
+        person("Justin L. P.", "Benesch"),
+        person("Carol V.", "Robinson")
+    ),
+    journal = "Analytical Chemistry",
+    year = "2015",
+    volume = "87",
+    number = "8",
+    pages = "4370--4376",
+    doi = "10.1021/acs.analchem.5b00140"
+)
+
+bibentry(
+    bibtype = "Manual",
+    header = "To cite the unidecr package, please use:",
+    title = "unidecr: R Interface to the UniDec Deconvolution Engine",
+    author = person("Marian", "Freisleben"),
+    year = "2026",
+    note = paste("R package version", meta$Version),
+    url = "https://github.com/infinity-a11y/unidecr"
+)
