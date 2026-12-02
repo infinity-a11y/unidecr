@@ -76,54 +76,8 @@ def text_path(txt, font_file, size, x, y, anchor="middle",
     return pen.getCommands(), total
 
 
-def _logo_points():
-    import re
-    nums = [float(v) for v in re.findall(r"-?\d+\.?\d*", NAVY_D)]
-    return list(zip(nums[0::2], nums[1::2]))
-
-
-LOGO_PTS = _logo_points()
-
-
-def _edge_clearance(x, y, w):
-    """Smallest distance from the logo outline to the left and to the
-    right half of the hex boundary (logo top-left at x, y)."""
-    k = w / LOGO_W
-    v = hex_points(R)    ## top, upper-left, lower-left, bottom, ...
-    left = [(v[0], v[1]), (v[1], v[2])]
-    right = [(v[5], v[0]), (v[4], v[5])]
-
-    def dist(p, a, b):
-        (px, py), (ax, ay), (bx, by) = p, a, b
-        dx, dy = bx - ax, by - ay
-        t = max(0, min(1, ((px - ax) * dx + (py - ay) * dy)
-                       / (dx * dx + dy * dy)))
-        return math.hypot(px - ax - t * dx, py - ay - t * dy)
-
-    pts = [(x + k * px, y + k * py) for px, py in LOGO_PTS]
-    dl = min(dist(p, a, b) for p in pts for a, b in left)
-    dr = min(dist(p, a, b) for p in pts for a, b in right)
-    return dl, dr
-
-
-def optical_x(y, w):
-    """x offset that centres the logo optically: equal clearance to the
-    left and right hex edges instead of a centred bounding box (the
-    square U corner otherwise sits closer to the edge than the D's
-    curve)."""
-    lo, hi = CX - w / 2 - 200, CX - w / 2 + 200
-    for _ in range(40):
-        mid = (lo + hi) / 2
-        dl, dr = _edge_clearance(mid, y, w)
-        lo, hi = (lo, mid) if dl > dr else (mid, hi)
-    return (lo + hi) / 2
-
-
 def logo(x, y, w, navy=NAVY, yellow=YELLOW):
-    """UniDec logo, top-left at (x, y), width w; x=None centres it
-    optically."""
-    if x is None:
-        x = optical_x(y, w)
+    """UniDec logo, top-left at (x, y), width w."""
     k = w / LOGO_W
     return (f'<g transform="translate({x:.1f},{y:.1f}) scale({k:.4f})">'
             f'<path fill="{navy}" fill-rule="evenodd" d="{NAVY_D}"/>'
@@ -258,12 +212,22 @@ def name(txt, rtxt, size, y, col, rcol):
 
 
 def url_low(txt, colour, size=46, band=BORDER):
-    """URL set inside the border band along the lower-right edge."""
+    """URL set inside the border band along the lower-right edge,
+    its ink (actual glyph bounds) centred across the band."""
+    from fontTools.pens.boundsPen import BoundsPen
     d, _ = text_path(txt, FONT_SEMI, size, 0, 0, anchor="middle")
-    asc, desc = 0.74 * size, 0.24 * size
-    ## centre the glyph box (ascender to descender) in the band
+    f = TTFont(FONT_SEMI)
+    gs, cmap = f.getGlyphSet(), f.getBestCmap()
+    s = size / f["head"].unitsPerEm
+    lo, hi = 0.0, 0.0
+    for ch in set(txt):
+        bp = BoundsPen(gs)
+        gs[cmap[ord(ch)]].draw(bp)
+        if bp.bounds:
+            lo, hi = min(lo, bp.bounds[1] * s), max(hi, bp.bounds[3] * s)
+    ## band centre, measured from the hex centre along the edge normal
     mid = R * math.cos(math.radians(30)) - band / 2
-    r = mid + (asc - desc) / 2
+    r = mid + (hi + lo) / 2   ## baseline offset so the ink is centred
     mx, my = polar(r, -60)
     return (f'<g transform="translate({mx:.1f},{my:.1f}) rotate(-30)">'
             f'<path fill="{colour}" d="{d}"/></g>')
@@ -290,7 +254,7 @@ def variant_a():
     b.append('</g>')
     b.append(name("unidec", "r", 320, 640, NAVY, R_BLUE))
     lw = 600
-    b.append(logo(None, 765, lw))
+    b.append(logo(CX - lw / 2, 765, lw))
     b.append(border(GREY))
     b.append(url_low("www.bioconductor.org", "#ffffff"))
     return svg("\n".join(b), "unidecr")
@@ -304,7 +268,7 @@ def variant_b():
          '<g clip-path="url(#hexclip)">', ground(YELLOW), '</g>']
     ## logo with the U knocked out in white so it reads on navy
     lw = 780
-    b.append(logo(None, 330, lw, navy="#ffffff", yellow=YELLOW))
+    b.append(logo(CX - lw / 2, 330, lw, navy="#ffffff", yellow=YELLOW))
     b.append(name("unidec", "r", 290, 1150, "#ffffff", YELLOW))
     b.append(border(YELLOW))
     b.append(url_low("www.bioconductor.org", NAVY))
@@ -318,7 +282,7 @@ def variant_c():
     b = [CLIP, f'<path d="{poly(hex_points(R))}" fill="#ffffff"/>',
          '<g clip-path="url(#hexclip)">', ground(NAVY), '</g>']
     lw = 780
-    b.append(logo(None, 330, lw))
+    b.append(logo(CX - lw / 2, 330, lw))
     b.append(name("unidecr", None, 290, 1150, NAVY, None))
     b.append(border(NAVY))
     b.append(url_low("www.bioconductor.org", YELLOW))

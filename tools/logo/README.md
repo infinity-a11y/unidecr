@@ -19,11 +19,6 @@ and a sparse tail. It is drawn as a panel in the border colour that
 fills the lower hex, inset by a thin gap so the border band stays
 visible as a frame; the URL sits inside that band.
 
-The UniDec logo is centred optically, not by its bounding box:
-`optical_x()` shifts it until the outline has the same clearance to
-the left and right hex edges, because the square top of the U would
-otherwise sit closer to the edge than the curve of the D.
-
 All variants use the hexSticker geometry (pointy-top hexagon,
 181 x 209 px, aspect 0.866), the package name in Poppins Bold converted
 to outlines, and `www.bioconductor.org` along the lower-right edge as on
