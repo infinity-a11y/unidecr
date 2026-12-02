@@ -1,7 +1,10 @@
-## Parity with Python UniDec at the pinned tag (see D-012 and
-## tools/parity/README.md). The tolerances are first guesses for
-## single-precision results across platforms; tighten or justify them
-## once the engine runs (January parity gate).
+## Parity with Python UniDec at the pinned tag (D-012, amended by D-013;
+## tools/parity/README.md). Each step is compared on its own input, so a
+## mismatch points to the step that caused it:
+## 1. preprocessing: raw data -> processed spectrum;
+## 2. deconvolution core: the exact float32 input the C core received ->
+##    mass distribution, fit, R squared;
+## 3. whole pipeline: raw data -> peaks and scores.
 
 test_that("parity reference files are complete and readable", {
     spectra <- .paritySpectra()
@@ -12,35 +15,60 @@ test_that("parity reference files are complete and readable", {
         ref <- .readParityRef(s)
         expect_true(file.exists(ref$config))
         expect_named(ref$processed, c("mz", "intensity"))
+        expect_named(ref$engineInput, c("mz", "intensity"))
+        expect_identical(nrow(ref$engineInput), nrow(ref$processed))
+        ## The engine input is the processed spectrum as Python passes it
+        ## to the core: six decimals, then single precision.
+        expect_lt(max(abs(ref$engineInput$intensity -
+            ref$processed$intensity)), 1e-6, label = s)
         expect_named(ref$mass, c("mass", "intensity"))
         expect_identical(nrow(ref$fit), nrow(ref$processed))
         expect_identical(nrow(ref$peaks), ref$npeaks)
         expect_true(ref$rsquared > 0 && ref$rsquared <= 1)
+        expect_true(is.finite(ref$massSensitivity) &&
+            ref$massSensitivity >= 0)
+        expect_true(is.finite(ref$fitSensitivity) &&
+            ref$fitSensitivity >= 0)
     }
 })
 
-test_that("unidecr matches Python UniDec on the reference spectra", {
-    run <- .parityEngine()
-    skip_if(is.null(run), "engine binding not implemented yet")
+test_that("preprocessing matches Python UniDec", {
+    run <- .parityFun(".parityPreprocess")
+    skip_if(is.null(run), "preprocessing not implemented yet")
     for (s in .paritySpectra()) {
         ref <- .readParityRef(s)
         obs <- run(ref$raw, ref$config)
-        ## 1. Preprocessing: same m/z grid, same intensities.
-        expect_equal(obs$processed$mz, ref$processed$mz,
-            tolerance = 1e-6, label = paste(s, "processed m/z"))
-        expect_lt(.maxRelDiff(obs$processed$intensity,
-            ref$processed$intensity), 1e-4,
-            label = paste(s, "processed intensity"))
-        ## 2. Deconvolution core: mass distribution and fit.
+        expect_equal(obs$mz, ref$processed$mz, tolerance = 1e-6,
+            label = paste(s, "processed m/z"))
+        expect_lt(.maxRelDiff(obs$intensity, ref$processed$intensity),
+            1e-4, label = paste(s, "processed intensity"))
+    }
+})
+
+test_that("deconvolution core matches Python UniDec", {
+    run <- .parityFun(".parityCore")
+    skip_if(is.null(run), "engine binding not implemented yet")
+    for (s in .paritySpectra()) {
+        ref <- .readParityRef(s)
+        obs <- run(ref$engineInput, ref$config)
         expect_equal(obs$mass$mass, ref$mass$mass, tolerance = 1e-6,
             label = paste(s, "mass axis"))
         expect_lt(.maxRelDiff(obs$mass$intensity, ref$mass$intensity),
-            1e-3, label = paste(s, "mass intensity"))
-        expect_lt(.maxRelDiff(obs$fit$fit, ref$fit$fit), 1e-3,
-            label = paste(s, "fit"))
+            .coreTolerance(ref$massSensitivity),
+            label = paste(s, "mass intensity"))
+        expect_lt(.maxRelDiff(obs$fit, ref$fit$fit),
+            .coreTolerance(ref$fitSensitivity), label = paste(s, "fit"))
         expect_equal(obs$rsquared, ref$rsquared, tolerance = 1e-4,
             label = paste(s, "R squared"))
-        ## 3. Peaks and scores.
+    }
+})
+
+test_that("peaks and scores match Python UniDec", {
+    run <- .parityFun(".parityRun")
+    skip_if(is.null(run), "pipeline not implemented yet")
+    for (s in .paritySpectra()) {
+        ref <- .readParityRef(s)
+        obs <- run(ref$raw, ref$config)
         expect_identical(nrow(obs$peaks), nrow(ref$peaks))
         expect_equal(obs$peaks$mass, ref$peaks$mass, tolerance = 1e-6,
             label = paste(s, "peak masses"))
