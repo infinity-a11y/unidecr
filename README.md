@@ -27,8 +27,7 @@ Building from source requires the single-precision FFTW library; see
 
 UniDec was developed by Michael T. Marty and colleagues. Its C sources
 will be vendored unmodified under `src/unidec/` and remain under their
-original copyright and license. `unidecr` is not affiliated with or
-endorsed by the UniDec authors.
+original copyright and license.
 
 ## Citation
 
