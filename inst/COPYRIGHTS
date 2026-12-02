@@ -5,8 +5,10 @@ Third-party components
 
 UniDec
 ------
-Vendored later into src/unidec/ (not yet present). Modified BSD license.
-Copyright holders:
+A subset of the UniDec C sources is vendored in src/unidec/; the release
+tag, commit and file checksums are recorded in src/unidec/UPSTREAM, and
+the full license text is in src/unidec/LICENSE. Modified BSD license
+with a citation clause (clause 4). Copyright holders:
   - University of Oxford (2016)
   - Arizona Board of Regents on behalf of the University of Arizona
     (2017-2025)

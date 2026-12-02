@@ -57,6 +57,10 @@ jobs:
           r-version: ${{ matrix.config.r }}
           use-public-rspm: true
 
+      - name: Check vendored UniDec sources match src/unidec/UPSTREAM
+        if: runner.os == 'Linux'
+        run: Rscript tools/sync_unidec.R --check
+
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
           extra-packages: any::rcmdcheck

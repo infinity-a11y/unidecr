@@ -2,6 +2,10 @@ Decision log — unidecr
 
 Canonical copy: DECISIONS.md in the repo root. This Project file is a mirror; when they differ, the repo wins. Newest entries first. Status is one of Accepted, Proposed, or Superseded by D-xxx. Never edit an old entry's decision; add a new entry that supersedes it.
 
+D-011 · 2026-12-02 · Vendored file set and sync mechanics · Proposed
+
+Decision: src/unidec/ holds the link closure of the 1D engine (udmain, udstruct, udcore, udtools, udio, h5io, UD_score, UD_analysis, UD_dataproc; 18 files, plus UniDec's LICENSE), copied by tools/sync_unidec.R <tag> through a shallow, sparse git clone of that release tag. src/unidec/UPSTREAM records tag, commit and a SHA-256 sum per file; `sync_unidec.R --check` runs in CI and fails on any hand edit. udinterface.cpp/.hpp and rcpp_unidec.cpp are not vendored; our own src/ bridge reproduces their call path. The vendored files are not compiled until the upstream HDF5-free flag and R shim exist. First pin: v.9.0.2 (latest tag, 2026-11-13, commit d2630ed), provisional until a release that builds inside R exists. Rationale: smallest set that links (about 270 kB, far below Bioconductor limits); checksums make "no local patches" verifiable; a sparse clone needs no GitHub API and fetches only unidec/src; udinterface.cpp does not compile as released (four-argument declaration, five-argument call; unneeded Rcpp include). Rejected: whole unidec/src/ (IM, CD, UniChrom, build scripts and a prebuilt .so); GitHub tarball download (pulls the whole repository); vendoring udinterface.cpp with a local fix (violates D-004). CLAUDE.md: no.
+
 D-010 · 2026-12-02 · Locate FFTW with a hand-written configure · Accepted
 
 Decision: a POSIX configure (FFTW_CFLAGS/FFTW_LIBS, then pkg-config fftw3f, then -lfftw3f, with a link test) writes src/Makevars. Windows uses Makevars.win with the libfftw3f from Rtools. Rationale: works with Homebrew, Debian and the CRAN macOS libraries; small; pkg-config is what the CRAN macOS maintainer recommends. Rejected: fixed Makevars (fails with Homebrew on arm64); autoconf configure.ac (large generated file, extra tooling). CLAUDE.md: no.

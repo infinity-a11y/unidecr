@@ -1,0 +1,28 @@
+Note: Written by tools/sync_unidec.R; do not edit by hand.
+Repository: https://github.com/michaelmarty/UniDec
+Tag: v.9.0.2
+Commit: d2630ed128a835a2eb4247d6ddb4491b1cc4c228
+Path: unidec/src
+License: Modified BSD with citation clause, see src/unidec/LICENSE
+Synced: 2026-12-02
+Script: tools/sync_unidec.R
+Files: 
+ 0bb49f9ab328f959fb71889766bdc8156487d23951d8faf5b3634b3b6910ddc6  udmain.c
+ a7c89b04c413261d162616550fef8f3aee1ff75923e1e89a68022ce0d1cbf41b  udmain.h
+ c85d14384729d3ad50a823ab3fdc0db4a4acc19076bec75108e6b3647d9ba03c  udstruct.c
+ b271e6612ca6b4fddcc494d5171c481f8e1083c384573c38265094de26ee7b6f  udstruct.h
+ 48cadc7e490afe961db9d945199e338d3d3a8ff8a648cf7e3b8605cd67351e9f  udcore.c
+ d9afbec3e2c0b48febf36b8c1ee30596c36b746f0048f2a82352abbf110f2727  udcore.h
+ 28cba04bbab8f6dafdc2f4ef029081aedb5ddb88fa3ba9d0aab0e7d275cd7003  udtools.c
+ d6c624788e9f3b15c91876d5764a0a7b40476c71ca03c1524481a8bb6f670013  udtools.h
+ 15ac69bdc0dc8c95a40d61422809ce7b1e925f4b32e038d06e447a71d8e86923  udio.c
+ 7b87dea3510f910590643d4ac88557150353609361073cfe71c5381c76fd35e7  udio.h
+ 3f4574375ad7aa41f66112af9071a38b5fa08476d5d38b5b40bdc21109306d5f  h5io.c
+ fb86f7fbb0079b9813ffc4592102eebebe6cac20d272583e339a988e56946b54  h5io.h
+ 813e2e716bee0db18865027f5fac37be742ba99d6a8cc17012fe3db6bdb788dc  UD_score.c
+ b9617030a240b692be69256240694f3e28b9a93fa6a6a4fa36dfd1f78e7f1167  UD_score.h
+ f38f5b9e1a9e8a6e32e4608850036d9dc181463907b9a01fec318b5663fff2a6  UD_analysis.c
+ 5c5e89df14c7e8106ce59d728c725474e6f089e7422c89431504329c23046fba  UD_analysis.h
+ 6b021a537567be38f94ddbf4f6792fb516bc383391f2c38d3fe167c58dcd5d9b  UD_dataproc.c
+ 04cfc867bb2540a4e2a591a79e2cf25cf7f8cec389c2a7276b7fbb5ffa9a571b  UD_dataproc.h
+ 46f6e1c3422462ccd58eee3230424a7d14809d55e036225322f62de751e74019  LICENSE
