@@ -1,0 +1,182 @@
+# unidecr function map
+
+What the package has now and what the MVP will have, grouped by role,
+with a status per function. GitHub renders the Mermaid diagrams below.
+This file is a developer resource and is excluded from the built package
+(`^dev$` in `.Rbuildignore`).
+
+Names in *proposed* status are proposals until the function exists;
+renaming one is a one-word edit here. Internal functions start with a
+dot and are not exported.
+
+## How to update
+
+- When a function changes status, change its `:::class` suffix in
+  diagram 2 (for example `:::planned` to `:::exists`). Nothing else
+  needs to change.
+- Add a function as one node line in the right subgraph.
+- Diagram 1 lists only the stages. It should change only when the
+  architecture changes (then also add an entry to `DECISIONS.md`).
+
+Status classes: `exists` (on `main`), `experimental` (runs on a
+throwaway branch, not mergeable), `blocked` (needs a UniDec release
+with the upstream PRs), `planned` (MVP, not started), `later` (after
+the MVP).
+
+## 1. Pipeline overview
+
+The stages a spectrum passes through. Which language does the work is
+shown in brackets: in Python UniDec only the deconvolution itself runs
+in C; everything before and after it is Python, so unidecr ports those
+steps to R.
+
+```mermaid
+flowchart LR
+    IN["Input<br/>Spectra or m/z-intensity"]
+    PAR["Parameters<br/>UniDecParam"]
+    PRE["Preprocessing<br/>[R, port of Python]"]
+    ENG["Deconvolution engine<br/>[UniDec C core via Rcpp]"]
+    PK["Peak picking<br/>[R, port of Python]"]
+    SC["Scoring: DScore, UniScore<br/>[R, port of Python]"]
+    RES["Result object<br/>UniDecResult"]
+    PLT["Plots<br/>[ggplot2]"]
+
+    IN --> PRE
+    PAR -.-> PRE
+    PAR -.-> ENG
+    PAR -.-> PK
+    PRE --> ENG --> PK --> SC --> RES --> PLT
+```
+
+## 2. Functions by group and status
+
+```mermaid
+flowchart TB
+    subgraph legend["Legend"]
+        direction LR
+        L1["exists on main"]:::exists
+        L2["experimental branch"]:::experimental
+        L3["blocked on upstream"]:::blocked
+        L4["planned (MVP)"]:::planned
+        L5["later phase"]:::later
+    end
+
+    subgraph api["User entry point"]
+        direction TB
+        A1["deconvolute(object, param)<br/>methods: Spectra, matrix, data.frame"]:::planned
+    end
+
+    subgraph params["Parameters"]
+        direction TB
+        P1["UniDecParam(...)<br/>S4 class + constructor"]:::planned
+        P2["readUniDecConfig(file)<br/>config.dat to UniDecParam"]:::planned
+        P3["writeUniDecConfig(param, file)"]:::later
+    end
+
+    subgraph prep["Preprocessing (port of Python tools.dataprep)"]
+        direction TB
+        R0["preprocessUniDec(object, param)<br/>runs the steps below in order"]:::planned
+        R1[".cropMz"]:::planned
+        R2[".correctDetectorEfficiency"]:::planned
+        R3[".smoothGaussian"]:::planned
+        R4[".linearizeMz"]:::planned
+        R5[".subtractBackground<br/>subtype 0 to 5"]:::planned
+        R6[".reduceData"]:::planned
+        R7[".normalizeIntensity"]:::planned
+        R8[".thresholdIntensity"]:::planned
+        R0 --> R1 --> R2 --> R3 --> R4 --> R5 --> R6 --> R7 --> R8
+    end
+
+    subgraph engine["Engine binding (src/, Rcpp)"]
+        direction TB
+        E1[".udConfig(param)<br/>SetDefaultConfig + fill"]:::blocked
+        E2[".udRunCore(config, mz, intensity)<br/>run_unidec_core"]:::experimental
+        E3[".trimMassAxis<br/>as the UniDec CLI writer"]:::planned
+        E1 --> E2 --> E3
+    end
+
+    subgraph peaks["Peak picking (port of Python peakdetect)"]
+        direction TB
+        K1[".peakDetect(window, threshold)"]:::planned
+        K2[".normalizePeaks"]:::planned
+        K1 --> K2
+    end
+
+    subgraph scores["Scoring (port of Python engine.dscore)"]
+        direction TB
+        S1[".uScore  .mScore<br/>.csScore  .fScore"]:::planned
+        S2[".dScore<br/>per peak"]:::planned
+        S3[".uniScore<br/>per spectrum"]:::planned
+        S1 --> S2 --> S3
+    end
+
+    subgraph result["Result object and accessors"]
+        direction TB
+        O1["UniDecResult()<br/>S4 class + constructor"]:::planned
+        O2["massDistribution()"]:::planned
+        O3["peaks()<br/>ProtGenerics generic"]:::planned
+        O4["fitted()<br/>stats generic"]:::planned
+        O5["rSquared()  uniScore()"]:::planned
+        O6["as(result, 'Spectra')"]:::planned
+    end
+
+    subgraph plots["Plots (ggplot2)"]
+        direction TB
+        G1["plotUniDec(result)<br/>overview panel"]:::planned
+        G2["plotMassDistribution()"]:::planned
+        G3["plotFit()<br/>data vs fit in m/z"]:::planned
+        G4["plotMzGrid()<br/>m/z by charge"]:::later
+    end
+
+    subgraph utils["Utilities and attribution"]
+        direction TB
+        U1["fftwVersion()"]:::exists
+        U2["unidecrVersion()<br/>toolchain stub, to be removed"]:::exists
+        U3["citation('unidecr')<br/>inst/CITATION"]:::exists
+        U4["unidecVersion()<br/>pinned UniDec tag"]:::planned
+        U5[".onAttach<br/>suppressible citation message"]:::planned
+        U6[".parityRun(raw, config)<br/>test hook"]:::planned
+    end
+
+    subgraph dev["Developer tooling (not in the package)"]
+        direction TB
+        D1["tools/sync_unidec.R tag<br/>and --check in CI"]:::exists
+        D2["tools/parity/make_references.py"]:::exists
+        D3["R CMD check CI<br/>Linux, macOS, Windows"]:::exists
+        D4["tests/testthat/test-parity.R<br/>skips until .parityRun exists"]:::exists
+    end
+
+    subgraph future["After the MVP"]
+        direction TB
+        F1["batch, MetaUniDec-like"]:::later
+        F2["LC-MS, UniChrom-like"]:::later
+        F3["IM-MS"]:::later
+        F4["autotune<br/>RunAutotune in C"]:::later
+    end
+
+    api --> prep --> engine --> peaks --> scores --> result --> plots
+    params -.-> api
+
+    classDef exists fill:#c8e6c9,stroke:#2e7d32,color:#1b1b1b
+    classDef experimental fill:#fff3c4,stroke:#b28704,color:#1b1b1b
+    classDef blocked fill:#ffd6cc,stroke:#c62828,color:#1b1b1b
+    classDef planned fill:#ffffff,stroke:#1565c0,color:#1b1b1b
+    classDef later fill:#eeeeee,stroke:#9e9e9e,color:#757575,stroke-dasharray:4 3
+```
+
+## Notes on the proposed names
+
+- `deconvolute(object, param)` follows the xcms pattern
+  (`findChromPeaks(object, param)`): the parameter class selects the
+  method, which leaves room for other parameter classes later (batch,
+  IM-MS). Alternative: `unidec(object, ...)`.
+- `peaks()`, `smooth()`, `bin()`, `filterMzRange()` and
+  `filterIntensity()` are generics in ProtGenerics. unidecr reuses
+  `peaks()` as an accessor. The preprocessing steps stay internal
+  ports of UniDec's own algorithms, because parity needs UniDec's exact
+  smoothing, linearisation and background subtraction rather than the
+  MsCoreUtils variants.
+- `.udRunCore` exists only on the throwaway branch
+  `claude/project-thread-xzj37e` (hand-patched `src/unidec/`, not
+  mergeable under D-011). It moves to `main` once a UniDec tag contains
+  the shim and HDF5-optional changes. `.udConfig` needs the same tag.

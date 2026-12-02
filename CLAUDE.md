@@ -18,6 +18,8 @@ wrapping UniDec's C core (Marty et al., Anal. Chem. 2015) through Rcpp.
   CI dependency.
 - After changing `// [[Rcpp::export]]` functions run
   `Rcpp::compileAttributes()`, then `roxygen2::roxygenise()`.
+- Function map with status per function: `dev/function-map.md`
+  (Mermaid). Update a function's status there when it lands.
 - Must pass R CMD check, `BiocCheckGitClone()` and
   `BiocCheck(\`new-package\` = TRUE)` on R-devel / Bioc devel.
 
