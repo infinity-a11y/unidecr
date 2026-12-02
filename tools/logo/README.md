@@ -6,13 +6,17 @@ Provisional. Variant B is the current choice.
 
 | File | Idea |
 |------|------|
-| `variants/logo-a.*` | RforMassSpectrometry family look: white hex, grey border, the coloured "light beams" of the Spectra/MsCoreUtils stickers, a simulated native m/z spectrum, an arrow and the deconvolved mass spectrum, UniDec logo below. |
-| `variants/logo-b.*` | UniDec brand: navy hex, yellow border, UniDec logo with the U knocked out in white, native spectrum below the name. Currently copied to `man/figures/`. |
-| `variants/logo-c.*` | Minimal: white hex, navy border, UniDec logo, native spectrum filled in UniDec yellow below the name. |
+| `variants/logo-a.*` | RforMassSpectrometry family look: white hex, grey border, the coloured "light beams" of the Spectra/MsCoreUtils stickers, name on top, UniDec logo, spectrum ground in the grey of the border. |
+| `variants/logo-b.*` | UniDec brand: navy hex, yellow border, UniDec logo with the U knocked out in white, spectrum ground in the yellow of the border. Currently copied to `man/figures/`. |
+| `variants/logo-c.*` | Minimal: white hex, navy border, UniDec logo, spectrum ground in the navy of the border. |
 
-The spectra are simulated (`native_ms()` in `make_logos.py`): a
-~50 kDa protein with a Gaussian charge-state envelope, adduct tails to
-high m/z, a minor ligand-bound species and a low-m/z noise hump.
+The spectrum is simulated (`native_ms()` in `make_logos.py`): a
+~50 kDa protein whose charge states are Gaussians in mass (so peaks
+widen towards high m/z, as in real data), each followed by a decaying
+sodium-adduct series, under a slightly skewed charge-state envelope,
+plus a minor ligand-bound species. It is drawn as a landscape filled
+down to the hex edge in the border colour, so the peaks grow out of
+the frame.
 
 All variants use the hexSticker geometry (pointy-top hexagon,
 181 x 209 px, aspect 0.866), the package name in Poppins Bold converted

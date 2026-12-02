@@ -85,15 +85,6 @@ def logo(x, y, w, navy=NAVY, yellow=YELLOW):
             f'</g>')
 
 
-def url(txt, colour, size=62):
-    """URL along the lower-right edge, the hexSticker convention."""
-    ## lower-right edge runs from vertex at -30 deg to vertex at -90 deg
-    d, _ = text_path(txt, FONT_SEMI, size, 0, 0, anchor="middle")
-    mx, my = polar(R * 0.775, -60)
-    return (f'<g transform="translate({mx:.1f},{my:.1f}) rotate(-30)">'
-            f'<path fill="{colour}" d="{d}"/></g>')
-
-
 def svg(body, title):
     return (f'<svg xmlns="http://www.w3.org/2000/svg" '
             f'viewBox="0 0 {W} {H}" width="181" height="209">\n'
@@ -111,72 +102,67 @@ def border(colour, width=BORDER):
             f'stroke-linejoin="round"/>')
 
 
-def native_ms(mz_lo, mz_hi, npts=900, seed=7):
+## --------------------------------------------------------------------
+## Simulated native MS spectrum
+## --------------------------------------------------------------------
+MZ_LO, MZ_HI = 1300.0, 5000.0
+PROTON = 1.00728
+SODIUM_SHIFT = 21.98
+
+
+def native_ms(npts=1400):
     """Simulated native MS spectrum of a ~50 kDa protein.
 
-    Main species with a Gaussian charge-state envelope, peaks with a
-    tail to high m/z (salt and solvent adducts), a minor ligand-bound
-    species, a low-m/z chemical-noise hump and a little baseline noise.
+    Each charge state z is a Gaussian in mass (width sigma_m, i.e.
+    sigma_m / z in m/z, so peaks broaden towards high m/z as in real
+    data) followed by a decaying series of sodium adducts that gives
+    the typical tail to the high-m/z side. The charge-state envelope
+    is a slightly skewed Gaussian; a ligand-bound species adds small
+    shoulder peaks. A smooth low-m/z hump stands in for chemical noise.
     Returns lists (mz, intensity) with max intensity 1.
     """
-    import random
-    rng = random.Random(seed)
-    species = [  ## (mass, relative abundance, z centre, z sd)
-        (50320.0, 1.00, 16.0, 2.2),
-        (50980.0, 0.22, 16.0, 2.2),
+    species = [  ## (mass, abundance)
+        (50320.0, 1.00),
+        (50990.0, 0.18),
     ]
+    sigma_m = 560.0
     peaks = []
-    for mass, ab, zc, zsd in species:
-        for z in range(9, 25):
-            h = ab * math.exp(-0.5 * ((z - zc) / zsd) ** 2)
-            if h > 0.01:
-                peaks.append(((mass + z * 1.00728) / z, h, z))
-    mz = [mz_lo + (mz_hi - mz_lo) * i / npts for i in range(npts + 1)]
+    for mass, ab in species:
+        for z in range(10, 24):
+            dz = z - 16.3
+            sd = 2.1 if dz < 0 else 2.5      ## skewed envelope
+            h = ab * math.exp(-0.5 * (dz / sd) ** 2)
+            for n in range(5):                ## Na+ adduct series
+                m = mass + n * SODIUM_SHIFT * 3.2
+                peaks.append(((m + z * PROTON) / z, h * 0.5 ** n,
+                              sigma_m / z))
+    mz = [MZ_LO + (MZ_HI - MZ_LO) * i / npts for i in range(npts + 1)]
     out = []
     for x in mz:
-        y = 0.0
-        for c, h, z in peaks:
-            sd = 230.0 / z           ## mass heterogeneity / z
-            d = x - c
-            if d < 0:
-                y += h * math.exp(-0.5 * (d / sd) ** 2)
-            else:                    ## adduct tail to high m/z
-                y += h * math.exp(-0.5 * (d / (2.4 * sd)) ** 2)
-        hump = 0.06 * (mz_hi - mz_lo)
-        y += 0.10 * math.exp(-0.5 * ((x - mz_lo) / hump) ** 2)
-        y += 0.012 * rng.random()
+        y = sum(h * math.exp(-0.5 * ((x - c) / sd) ** 2)
+                for c, h, sd in peaks if abs(x - c) < 6 * sd)
+        y += 0.07 * math.exp(-0.5 * ((x - MZ_LO) / 260.0) ** 2)
         out.append(y)
-    m = max(out)
-    return mz, [v / m for v in out]
+    top = max(out)
+    return mz, [v / top for v in out]
 
 
-def deconvolved_ms(npts=300):
-    """Zero-charge mass spectrum matching native_ms(): main peak with
-    an adduct shoulder and the minor ligand-bound species."""
-    mass = [49800 + 1700 * i / npts for i in range(npts + 1)]
-    out = []
-    for x in mass:
-        y = math.exp(-0.5 * ((x - 50320) / 45) ** 2)
-        y += 0.25 * math.exp(-0.5 * ((x - 50420) / 60) ** 2)
-        y += 0.22 * math.exp(-0.5 * ((x - 50980) / 45) ** 2)
-        out.append(y)
-    m = max(out)
-    return mass, [v / m for v in out]
+MZ, INT = native_ms()
 
 
-def spectrum_path(xs, ys, x0, x1, base, height, closed=False):
-    """Map a spectrum onto [x0, x1] with baseline y = base."""
+def spectrum_path(xs, ys, x0, x1, base, height):
     lo, hi = xs[0], xs[-1]
     pts = [(x0 + (x - lo) / (hi - lo) * (x1 - x0), base - y * height)
            for x, y in zip(xs, ys)]
-    d = "M" + "L".join(f"{x:.1f},{y:.1f}" for x, y in pts)
-    if closed:
-        d += f"L{x1:.1f},{base:.1f}L{x0:.1f},{base:.1f}Z"
-    return d
+    return "M" + "L".join(f"{x:.1f},{y:.1f}" for x, y in pts)
 
 
-MZ, INT = native_ms(1800, 5000)
-MASS, DEC = deconvolved_ms()
+def ground(colour, base=1585, height=345):
+    """The spectrum as a landscape: filled down to the bottom of the
+    hex in the border colour, so peaks grow out of the frame."""
+    d = spectrum_path(MZ, INT, -20, W + 20, base, height)
+    return (f'<path d="{d}L{W + 20},{H + 20}L-20,{H + 20}Z" '
+            f'fill="{colour}"/>')
 
 
 def name(txt, rtxt, size, y, col, rcol):
@@ -193,16 +179,12 @@ def name(txt, rtxt, size, y, col, rcol):
             f'd="{d2}"/></g>')
 
 
-def silhouette(x0, x1, base, top, fill, fill_opacity, stroke, sw):
-    """Filled native spectrum with outline and baseline."""
-    d = spectrum_path(MZ, INT, x0, x1, base, top)
-    dc = spectrum_path(MZ, INT, x0, x1, base, top, True)
-    return (f'<path d="{dc}" fill="{fill}" fill-opacity="{fill_opacity}"/>'
-            f'<path d="{d}" fill="none" stroke="{stroke}" '
-            f'stroke-width="{sw}" stroke-linejoin="round"/>'
-            f'<path d="M{x0 - 10},{base}L{x1 + 10},{base}" '
-            f'stroke="{stroke}" stroke-width="{sw}" '
-            f'stroke-linecap="round"/>')
+def url_low(txt, colour, size=58):
+    """URL along the lower-right edge, sitting inside the ground."""
+    d, _ = text_path(txt, FONT_SEMI, size, 0, 0, anchor="middle")
+    mx, my = polar(R * 0.87, -60)
+    return (f'<g transform="translate({mx:.1f},{my:.1f}) rotate(-30)">'
+            f'<path fill="{colour}" d="{d}"/></g>')
 
 
 ## --------------------------------------------------------------------
@@ -222,27 +204,13 @@ def variant_a():
                            ["#fef14e", "#f4810b", "#9200fc"]):
         b.append(f'<path d="{poly([(CX, CY), a, c])}" fill="{col}" '
                  f'fill-opacity="0.25"/>')
+    b.append(ground(GREY))
     b.append('</g>')
-    b.append(name("unidec", "r", 330, 660, NAVY, R_BLUE))
-    ## native m/z spectrum -> arrow -> deconvolved mass spectrum
-    base, top = 1110, 340
-    b.append(f'<path d="{spectrum_path(MZ, INT, 200, 1110, base, top, True)}"'
-             f' fill="{NAVY}" fill-opacity="0.18"/>')
-    b.append(f'<path d="{spectrum_path(MZ, INT, 200, 1110, base, top)}" '
-             f'fill="none" stroke="{NAVY}" stroke-width="11" '
-             f'stroke-linejoin="round"/>')
-    b.append(f'<path d="M1135,{base - 150}l95,0m-34,-34l34,34l-34,34" '
-             f'fill="none" stroke="{NAVY}" stroke-width="18" '
-             f'stroke-linecap="round" stroke-linejoin="round"/>')
-    dd = spectrum_path(MASS, DEC, 1250, 1540, base, top, True)
-    b.append(f'<path d="{dd}" fill="{YELLOW}" stroke="#B8920F" '
-             f'stroke-width="10" stroke-linejoin="round"/>')
-    b.append(f'<path d="M190,{base}L1550,{base}" stroke="{NAVY}" '
-             f'stroke-width="9"/>')
+    b.append(name("unidec", "r", 320, 640, NAVY, R_BLUE))
     lw = 600
-    b.append(logo(CX - lw / 2, 1170, lw))
+    b.append(logo(CX - lw / 2, 765, lw))
     b.append(border(GREY, 60))
-    b.append(url("www.bioconductor.org", TEXT, 58))
+    b.append(url_low("www.bioconductor.org", "#ffffff", 58))
     return svg("\n".join(b), "unidecr")
 
 
@@ -251,13 +219,13 @@ def variant_a():
 ## --------------------------------------------------------------------
 def variant_b():
     b = [CLIP, f'<path d="{poly(hex_points(R))}" fill="{NAVY}"/>',
-         silhouette(240, 1280, 1565, 360, YELLOW, 0.5, YELLOW, 12)]
+         '<g clip-path="url(#hexclip)">', ground(YELLOW), '</g>']
     ## logo with the U knocked out in white so it reads on navy
     lw = 800
-    b.append(logo(CX - lw / 2, 330, lw, navy="#ffffff", yellow=YELLOW))
-    b.append(name("unidec", "r", 290, 1150, "#ffffff", YELLOW))
+    b.append(logo(CX - lw / 2, 320, lw, navy="#ffffff", yellow=YELLOW))
+    b.append(name("unidec", "r", 290, 1140, "#ffffff", YELLOW))
     b.append(border(YELLOW, 70))
-    b.append(url("www.bioconductor.org", "#ffffff", 58))
+    b.append(url_low("www.bioconductor.org", NAVY, 58))
     return svg("\n".join(b), "unidecr")
 
 
@@ -266,12 +234,12 @@ def variant_b():
 ## --------------------------------------------------------------------
 def variant_c():
     b = [CLIP, f'<path d="{poly(hex_points(R))}" fill="#ffffff"/>',
-         silhouette(240, 1280, 1565, 360, YELLOW, 1, NAVY, 10)]
+         '<g clip-path="url(#hexclip)">', ground(NAVY), '</g>']
     lw = 800
-    b.append(logo(CX - lw / 2, 330, lw))
-    b.append(name("unidecr", None, 290, 1150, NAVY, None))
+    b.append(logo(CX - lw / 2, 320, lw))
+    b.append(name("unidecr", None, 290, 1140, NAVY, None))
     b.append(border(NAVY, 70))
-    b.append(url("www.bioconductor.org", NAVY, 58))
+    b.append(url_low("www.bioconductor.org", YELLOW, 58))
     return svg("\n".join(b), "unidecr")
 
 
