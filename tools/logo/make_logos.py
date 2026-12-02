@@ -156,7 +156,7 @@ def native_ms(nbins=1100, oversample=12, seed=11):
     recognise (compare membrane-protein or nanodisc spectra):
 
     - a broad, noisy raised baseline ("hump") of unresolved species
-      that rises steeply at low m/z and decays slowly;
+      that rises gently from a flat baseline and decays slowly;
     - a dense forest of narrow peaks from overlapping charge-state
       series, each under its own envelope, with ragged heights;
     - a few tall needle peaks standing out of the forest;
@@ -179,10 +179,10 @@ def native_ms(nbins=1100, oversample=12, seed=11):
 
     ## raised baseline hump: steep rise, slow decay, ragged
     for i, x in enumerate(xs):
-        rise = 1 / (1 + math.exp(-(x - 0.07) / 0.012))
-        decay = math.exp(-max(0.0, x - 0.12) / 0.33)
+        rise = 1 / (1 + math.exp(-(x - 0.22) / 0.055))
+        decay = math.exp(-max(0.0, x - 0.40) / 0.30)
         dip = 1 - 0.55 * math.exp(-0.5 * ((x - 0.47) / 0.012) ** 2)
-        y[i] += 0.24 * rise * decay * dip
+        y[i] += 0.13 * rise * decay * dip
     ## charge-state series: (start, spacing growth, envelope centre,
     ## envelope sd, height)
     series = [(0.10, 0.0105, 0.33, 0.13, 0.42),
@@ -199,10 +199,11 @@ def native_ms(nbins=1100, oversample=12, seed=11):
     ## grass: many small unresolved peaks on the hump
     for _ in range(420):
         c = rng.uniform(0.06, 0.98)
-        env = math.exp(-max(0.0, c - 0.15) / 0.35)
+        env = (1 / (1 + math.exp(-(c - 0.2) / 0.06))
+               * math.exp(-max(0.0, c - 0.4) / 0.35))
         add_peak(c, rng.uniform(0.02, 0.11) * env, 0.0009)
     ## tall needles
-    for c, h in [(0.11, 0.95), (0.20, 0.72), (0.25, 0.78), (0.36, 0.55),
+    for c, h in [(0.14, 0.62), (0.20, 0.72), (0.25, 0.78), (0.36, 0.55),
                  (0.48, 1.0), (0.62, 0.70), (0.66, 0.62), (0.73, 0.48),
                  (0.85, 0.30)]:
         add_peak(c, h, 0.0011)

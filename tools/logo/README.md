@@ -12,7 +12,7 @@ Provisional. Variant B is the current choice.
 
 The spectrum is stylised (`native_ms()` in `make_logos.py`) after the
 features experts recognise in raw native MS of membrane proteins and
-nanodiscs: a noisy raised baseline hump that rises steeply at low m/z,
+nanodiscs: a gentle, noisy raised baseline hump under the peaks,
 a dense forest of narrow peaks from overlapping charge-state series
 (spacing growing with m/z, adduct shoulders), a few tall needle peaks
 and a sparse tail. It is drawn as a panel in the border colour that
