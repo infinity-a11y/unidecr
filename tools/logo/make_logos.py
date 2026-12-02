@@ -137,7 +137,7 @@ def svg(body, title):
             f'<title>{title}</title>\n{body}\n</svg>\n')
 
 
-BORDER = 70
+BORDER = 86
 CLIP = (f'<defs><clipPath id="hexclip"><path d="{poly(hex_points(R - 2))}"/>'
         f'</clipPath></defs>')
 
@@ -151,7 +151,7 @@ def border(colour, width=BORDER):
 ## --------------------------------------------------------------------
 ## Real native MS spectrum (UniDec example data, see bin_spectrum.py)
 ## --------------------------------------------------------------------
-def load_spectrum(path=os.path.join(HERE, "groel-spectrum.csv")):
+def load_spectrum(path=os.path.join(HERE, "nanodisc-spectrum.csv")):
     mz, inten = [], []
     with open(path) as fh:
         next(fh)
@@ -172,12 +172,19 @@ def spectrum_path(xs, ys, x0, x1, base, height):
     return "M" + "L".join(f"{x:.1f},{y:.1f}" for x, y in pts)
 
 
-def ground(colour, base=1450, height=360):
-    """The spectrum as a landscape: filled down to the bottom of the
-    hex in the border colour, so peaks grow out of the frame."""
+GAP = 26  ## gap between ground and border band
+
+
+def ground(colour, base=1600, height=340):
+    """The spectrum as a landscape filled down towards the bottom of
+    the hex in the border colour, inset by a thin gap so the border
+    band (with the URL) stays visible as its own frame."""
+    r_in = (R * math.cos(math.radians(30)) - BORDER - GAP) \
+        / math.cos(math.radians(30))
     d = spectrum_path(MZ, INT, -20, W + 20, base, height)
-    return (f'<path d="{d}L{W + 20},{H + 20}L-20,{H + 20}Z" '
-            f'fill="{colour}"/>')
+    return (f'<clipPath id="inner"><path d="{poly(hex_points(r_in))}"/>'
+            f'</clipPath><path clip-path="url(#inner)" '
+            f'd="{d}L{W + 20},{H + 20}L-20,{H + 20}Z" fill="{colour}"/>')
 
 
 def name(txt, rtxt, size, y, col, rcol):
@@ -194,10 +201,14 @@ def name(txt, rtxt, size, y, col, rcol):
             f'd="{d2}"/></g>')
 
 
-def url_low(txt, colour, size=54):
-    """URL along the lower-right edge, sitting inside the ground."""
+def url_low(txt, colour, size=46, band=BORDER):
+    """URL set inside the border band along the lower-right edge."""
     d, _ = text_path(txt, FONT_SEMI, size, 0, 0, anchor="middle")
-    mx, my = polar(R * 0.755, -60)
+    asc, desc = 0.74 * size, 0.24 * size
+    ## centre the glyph box (ascender to descender) in the band
+    mid = R * math.cos(math.radians(30)) - band / 2
+    r = mid + (asc - desc) / 2
+    mx, my = polar(r, -60)
     return (f'<g transform="translate({mx:.1f},{my:.1f}) rotate(-30)">'
             f'<path fill="{colour}" d="{d}"/></g>')
 
@@ -221,10 +232,10 @@ def variant_a():
                  f'fill-opacity="0.25"/>')
     b.append(ground(GREY))
     b.append('</g>')
-    b.append(name("unidec", "r", 310, 610, NAVY, R_BLUE))
-    lw = 520
-    b.append(logo(None, 700, lw))
-    b.append(border(GREY, 60))
+    b.append(name("unidec", "r", 320, 640, NAVY, R_BLUE))
+    lw = 600
+    b.append(logo(None, 765, lw))
+    b.append(border(GREY))
     b.append(url_low("www.bioconductor.org", "#ffffff"))
     return svg("\n".join(b), "unidecr")
 
@@ -236,10 +247,10 @@ def variant_b():
     b = [CLIP, f'<path d="{poly(hex_points(R))}" fill="{NAVY}"/>',
          '<g clip-path="url(#hexclip)">', ground(YELLOW), '</g>']
     ## logo with the U knocked out in white so it reads on navy
-    lw = 720
-    b.append(logo(None, 300, lw, navy="#ffffff", yellow=YELLOW))
-    b.append(name("unidec", "r", 280, 1035, "#ffffff", YELLOW))
-    b.append(border(YELLOW, 70))
+    lw = 780
+    b.append(logo(None, 330, lw, navy="#ffffff", yellow=YELLOW))
+    b.append(name("unidec", "r", 290, 1150, "#ffffff", YELLOW))
+    b.append(border(YELLOW))
     b.append(url_low("www.bioconductor.org", NAVY))
     return svg("\n".join(b), "unidecr")
 
@@ -250,10 +261,10 @@ def variant_b():
 def variant_c():
     b = [CLIP, f'<path d="{poly(hex_points(R))}" fill="#ffffff"/>',
          '<g clip-path="url(#hexclip)">', ground(NAVY), '</g>']
-    lw = 720
-    b.append(logo(None, 300, lw))
-    b.append(name("unidecr", None, 280, 1035, NAVY, None))
-    b.append(border(NAVY, 70))
+    lw = 780
+    b.append(logo(None, 330, lw))
+    b.append(name("unidecr", None, 290, 1150, NAVY, None))
+    b.append(border(NAVY))
     b.append(url_low("www.bioconductor.org", YELLOW))
     return svg("\n".join(b), "unidecr")
 

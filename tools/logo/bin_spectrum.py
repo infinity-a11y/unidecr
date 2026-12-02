@@ -1,17 +1,17 @@
 ## Bin a raw UniDec example spectrum for the logo silhouette.
 ##
-## Source: "unidec/bin/Example Data/GroEL UniDec.txt" (native MS of the
-## ~800 kDa GroEL 14-mer, Orbitrap), UniDec commit 6ab6d99,
+## Source: "unidec/bin/Example Data/POPC_Nanodiscs.txt" (native MS of
+## POPC lipid nanodiscs), UniDec commit 6ab6d99,
 ## https://github.com/michaelmarty/UniDec (modified BSD licence).
 ##
-## Usage: python3 bin_spectrum.py "GroEL UniDec.txt" groel-spectrum.csv
-## Keeps the maximum per bin, then broadens the peaks slightly.
+## Usage: python3 bin_spectrum.py POPC_Nanodiscs.txt nanodisc-spectrum.csv
+## Keeps the maximum per bin, then smooths lightly.
 import sys
 
 import numpy as np
 
-WIDTH, NBINS = 2300.0, 900
-SMOOTH_MZ = 11.0  ## Gaussian sd: Orbitrap -> Q-TOF-like resolution
+MZ_LO, MZ_HI, NBINS = 8700.0, 13300.0, 1000
+SMOOTH_MZ = 4.0  ## light Gaussian smoothing against pixel jitter
 
 
 def read_xy(path):
@@ -29,20 +29,16 @@ def read_xy(path):
 def main(src, dst):
     d = read_xy(src)
     x, y = d[:, 0], d[:, 1]
-    ## centre the window on the charge-state envelope
-    w = y ** 2
-    centre = float((x * w).sum() / w.sum())
-    MZ_LO, MZ_HI = centre - WIDTH / 2, centre + WIDTH / 2
     keep = (x >= MZ_LO) & (x <= MZ_HI)
     x, y = x[keep], y[keep]
     edges = np.linspace(MZ_LO, MZ_HI, NBINS + 1)
     idx = np.clip(np.digitize(x, edges) - 1, 0, NBINS - 1)
     yb = np.zeros(NBINS)
     np.maximum.at(yb, idx, y)
-    ## stylise: broaden peaks so they read at sticker size; positions,
-    ## spacing and relative intensities stay those of the real data
+    ## light smoothing; positions, spacing and relative intensities
+    ## stay those of the measurement
     step = (MZ_HI - MZ_LO) / NBINS
-    k = np.arange(-40, 41) * step
+    k = np.arange(-20, 21) * step
     kern = np.exp(-0.5 * (k / SMOOTH_MZ) ** 2)
     yb = np.convolve(yb, kern / kern.sum(), mode="same")
     yb = yb / yb.max()
