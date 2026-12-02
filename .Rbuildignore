@@ -13,3 +13,4 @@
 ^src/unidec/README\.md$
 ^LICENSE\.md$
 ^\.gitattributes$
+^\.venv-parity$

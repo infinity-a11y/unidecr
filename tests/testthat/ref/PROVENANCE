@@ -1,0 +1,11 @@
+Note: Written by tools/parity/make_references.py; do not edit by hand.
+UniDecTag: v.9.0.2
+PythonUniDec: 9.0.2
+Engine: unideclinux
+EngineSHA256: 659799e8ccc9867252171fe5469086e794fe63176f49e87126c5549495b35d16
+Platform: Linux x86_64
+Python: 3.13.18
+NumPy: 2.5.5
+Created: 2026-12-02
+Spectra: bsa, groel, popc_nanodisc
+Source: UniDec 'Example Data' (Modified BSD, see src/unidec/LICENSE)

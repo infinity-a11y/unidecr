@@ -37,3 +37,4 @@ Thumbs.db
 src/Makevars
 conftest*
 __pycache__/
+.venv-parity/

@@ -12,6 +12,10 @@ wrapping UniDec's C core (Marty et al., Anal. Chem. 2015) through Rcpp.
   `tools/sync_unidec.R` (pinned tag, provenance recorded). Never edit
   them by hand.
 - No git submodules. No binaries in the repository.
+- Parity with Python UniDec (D-012): references in
+  `tests/testthat/ref/` come only from `tools/parity/make_references.py`,
+  run by hand; regenerate them with every tag change. Python is never a
+  CI dependency.
 - After changing `// [[Rcpp::export]]` functions run
   `Rcpp::compileAttributes()`, then `roxygen2::roxygenise()`.
 - Must pass R CMD check, `BiocCheckGitClone()` and
