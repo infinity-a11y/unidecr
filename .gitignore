@@ -32,3 +32,4 @@ Thumbs.db
 .vscode/
 .positron/
 .claude/settings.local.json
+__pycache__/
