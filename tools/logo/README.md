@@ -9,6 +9,7 @@ Provisional. Variant B is the current choice.
 | `variants/logo-a.*` | RforMassSpectrometry family look: white hex, grey border, the coloured "light beams" of the Spectra/MsCoreUtils stickers, name on top, UniDec logo, spectrum panel in the grey of the border. |
 | `variants/logo-b.*` | UniDec brand: navy hex, yellow border, UniDec logo with the U knocked out in white, spectrum panel in the yellow of the border. Currently copied to `man/figures/`. |
 | `variants/logo-c.*` | Minimal: white hex, navy border, UniDec logo, spectrum panel in the navy of the border. |
+| `variants/logo-d.*` | Like B, but the spectrum is a muted silhouette filling the whole hex as background. |
 
 The spectrum is stylised (`native_ms()` in `make_logos.py`) after the
 features experts recognise in raw native MS of membrane proteins and
@@ -51,7 +52,7 @@ python3 trace_unidec_logo.py path/to/UniDecLogoMR.png .
 ## $POPPINS_DIR)
 python3 make_logos.py variants
 ## render PNGs at 4x
-for k in a b c; do
+for k in a b c d; do
     node render.js variants/logo-$k.svg variants/logo-$k.png 181 209 4
 done
 ```

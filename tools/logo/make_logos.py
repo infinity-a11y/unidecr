@@ -289,7 +289,28 @@ def variant_c():
     return svg("\n".join(b), "unidecr")
 
 
+## --------------------------------------------------------------------
+## Variant D: spectrum silhouette as full-hex background
+## --------------------------------------------------------------------
+def variant_d():
+    ## spectrum spans the hex: baseline near the bottom vertex, tallest
+    ## needle reaching close to the top
+    spec = spectrum_path(MZ, INT, -60, W + 60, 1880, 1620)
+    b = [CLIP, f'<path d="{poly(hex_points(R))}" fill="{NAVY}"/>',
+         '<g clip-path="url(#hexclip)">',
+         f'<path d="M-60,1880L{spec[1:]}L{W + 60},1880L{W + 60},{H + 20}'
+         f'L-60,{H + 20}Z" fill="#4a4785"/>',
+         '</g>']
+    lw = 740
+    b.append(logo(CX - lw / 2, 420, lw, navy="#ffffff", yellow=YELLOW))
+    b.append(name("unidec", "r", 280, 1250, "#ffffff", YELLOW))
+    b.append(border(YELLOW))
+    b.append(url_low("www.bioconductor.org", NAVY))
+    return svg("\n".join(b), "unidecr")
+
+
 if __name__ == "__main__":
     out = sys.argv[1]
-    for k, f in {"a": variant_a, "b": variant_b, "c": variant_c}.items():
+    for k, f in {"a": variant_a, "b": variant_b, "c": variant_c,
+                 "d": variant_d}.items():
         open(f"{out}/logo-{k}.svg", "w").write(f())
