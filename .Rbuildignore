@@ -11,3 +11,4 @@
 ^inst/extdata/\.gitkeep$
 ^inst/scripts/\.gitkeep$
 ^src/unidec/README\.md$
+^LICENSE\.md$
