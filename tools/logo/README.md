@@ -10,11 +10,12 @@ Provisional. Variant B is the current choice.
 | `variants/logo-b.*` | UniDec brand: navy hex, yellow border, UniDec logo with the U knocked out in white, spectrum panel in the yellow of the border. Currently copied to `man/figures/`. |
 | `variants/logo-c.*` | Minimal: white hex, navy border, UniDec logo, spectrum panel in the navy of the border. |
 
-The spectrum is real data: UniDec's bundled native MS example of POPC
-lipid nanodiscs ("Example Data/POPC_Nanodiscs.txt"), m/z 8700-13300.
-`bin_spectrum.py` bins it (maximum per bin) and smooths it lightly, so
-peak positions, spacing and relative intensities are those of the
-measurement. It is drawn as a landscape in the border colour that
+The spectrum is stylised (`native_ms()` in `make_logos.py`) after the
+features experts recognise in raw native MS of membrane proteins and
+nanodiscs: a noisy raised baseline hump that rises steeply at low m/z,
+a dense forest of narrow peaks from overlapping charge-state series
+(spacing growing with m/z, adduct shoulders), a few tall needle peaks
+and a sparse tail. It is drawn as a panel in the border colour that
 fills the lower hex, inset by a thin gap so the border band stays
 visible as a frame; the URL sits inside that band.
 
@@ -49,11 +50,8 @@ files in `man/figures/`.
 ## Regenerating
 
 ```sh
-## once: trace the UniDec raster logo into SVG paths and bin the
-## example spectrum (both outputs are committed)
+## once: trace the UniDec raster logo into SVG paths (committed)
 python3 trace_unidec_logo.py path/to/UniDecLogoMR.png .
-python3 bin_spectrum.py "path/to/Example Data/POPC_Nanodiscs.txt" \
-    nanodisc-spectrum.csv
 ## build the three SVG variants (needs Poppins TTFs in ./fonts or
 ## $POPPINS_DIR)
 python3 make_logos.py variants
@@ -73,9 +71,6 @@ needs Node with Playwright.
   `6ab6d990aec7f319f1129bf580166d66299c0783`. UniDec's licence
   (modified BSD) covers the software; `inst/COPYRIGHTS` credits its
   copyright holders. Variant B recolours the U to white.
-- Spectrum: binned and smoothed from UniDec's example file
-  `unidec/bin/Example Data/POPC_Nanodiscs.txt` at the same commit
-  (UniDec licence).
 - Variant A borrows the beam motif of the RforMassSpectrometry
   stickers, which are CC-BY-SA 4.0
   (<https://github.com/rformassspectrometry/stickers>). If variant A is

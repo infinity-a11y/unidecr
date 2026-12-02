@@ -24,6 +24,5 @@ Package logo
 ------------
 man/figures/logo.svg and logo.png contain a vector trace of the UniDec
 logo (unidec/bin/UniDecLogoMR.png, UniDec commit 6ab6d99), copyright
-of the UniDec copyright holders listed above, and a spectrum
-silhouette derived from UniDec's example data (POPC_Nanodiscs.txt). Used to indicate that
+of the UniDec copyright holders listed above. Used to indicate that
 UniDec is used; see tools/logo/README.md.

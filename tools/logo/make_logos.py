@@ -149,20 +149,74 @@ def border(colour, width=BORDER):
 
 
 ## --------------------------------------------------------------------
-## Real native MS spectrum (UniDec example data, see bin_spectrum.py)
+## Stylised native MS spectrum
 ## --------------------------------------------------------------------
-def load_spectrum(path=os.path.join(HERE, "nanodisc-spectrum.csv")):
-    mz, inten = [], []
-    with open(path) as fh:
-        next(fh)
-        for line in fh:
-            m, v = line.split(",")
-            mz.append(float(m))
-            inten.append(float(v))
-    return mz, inten
+def native_ms(nbins=1100, oversample=12, seed=11):
+    """Stylised raw native MS spectrum, built from the features experts
+    recognise (compare membrane-protein or nanodisc spectra):
+
+    - a broad, noisy raised baseline ("hump") of unresolved species
+      that rises steeply at low m/z and decays slowly;
+    - a dense forest of narrow peaks from overlapping charge-state
+      series, each under its own envelope, with ragged heights;
+    - a few tall needle peaks standing out of the forest;
+    - a sparse tail of small peaks towards high m/z.
+
+    Sampled finely and reduced with a per-bin maximum so the needles
+    survive. Returns lists (x in 0..1, intensity with max 1).
+    """
+    import random
+    rng = random.Random(seed)
+    n = nbins * oversample
+    xs = [i / (n - 1) for i in range(n)]
+    y = [0.0] * n
+
+    def add_peak(c, h, sd):
+        lo = max(0, int((c - 5 * sd) * (n - 1)))
+        hi = min(n, int((c + 5 * sd) * (n - 1)) + 2)
+        for i in range(lo, hi):
+            y[i] += h * math.exp(-0.5 * ((xs[i] - c) / sd) ** 2)
+
+    ## raised baseline hump: steep rise, slow decay, ragged
+    for i, x in enumerate(xs):
+        rise = 1 / (1 + math.exp(-(x - 0.07) / 0.012))
+        decay = math.exp(-max(0.0, x - 0.12) / 0.33)
+        dip = 1 - 0.55 * math.exp(-0.5 * ((x - 0.47) / 0.012) ** 2)
+        y[i] += 0.24 * rise * decay * dip
+    ## charge-state series: (start, spacing growth, envelope centre,
+    ## envelope sd, height)
+    series = [(0.10, 0.0105, 0.33, 0.13, 0.42),
+              (0.16, 0.0145, 0.58, 0.14, 0.46),
+              (0.30, 0.0230, 0.70, 0.12, 0.30)]
+    for start, step, ec, esd, h in series:
+        c = start
+        while c < 1.0:
+            env = math.exp(-0.5 * ((c - ec) / esd) ** 2)
+            add_peak(c, h * env * rng.uniform(0.55, 1.2), 0.0013)
+            ## adduct shoulder
+            add_peak(c + 0.0028, 0.35 * h * env, 0.0016)
+            c += step * (1 + 0.6 * c)        ## spacing grows with m/z
+    ## grass: many small unresolved peaks on the hump
+    for _ in range(420):
+        c = rng.uniform(0.06, 0.98)
+        env = math.exp(-max(0.0, c - 0.15) / 0.35)
+        add_peak(c, rng.uniform(0.02, 0.11) * env, 0.0009)
+    ## tall needles
+    for c, h in [(0.11, 0.95), (0.20, 0.72), (0.25, 0.78), (0.36, 0.55),
+                 (0.48, 1.0), (0.62, 0.70), (0.66, 0.62), (0.73, 0.48),
+                 (0.85, 0.30)]:
+        add_peak(c, h, 0.0011)
+    ## per-bin maximum
+    out_x, out_y = [], []
+    for b in range(nbins):
+        seg = y[b * oversample:(b + 1) * oversample]
+        out_x.append((b + 0.5) / nbins)
+        out_y.append(max(seg))
+    top = max(out_y)
+    return out_x, [v / top for v in out_y]
 
 
-MZ, INT = load_spectrum()
+MZ, INT = native_ms()
 
 
 def spectrum_path(xs, ys, x0, x1, base, height):
@@ -175,16 +229,17 @@ def spectrum_path(xs, ys, x0, x1, base, height):
 GAP = 26  ## gap between ground and border band
 
 
-def ground(colour, base=1600, height=340):
+def ground(colour, base=1590, height=380):
     """The spectrum as a landscape filled down towards the bottom of
     the hex in the border colour, inset by a thin gap so the border
     band (with the URL) stays visible as its own frame."""
     r_in = (R * math.cos(math.radians(30)) - BORDER - GAP) \
         / math.cos(math.radians(30))
-    d = spectrum_path(MZ, INT, -20, W + 20, base, height)
+    d = spectrum_path(MZ, INT, 280, 1470, base, height)
     return (f'<clipPath id="inner"><path d="{poly(hex_points(r_in))}"/>'
             f'</clipPath><path clip-path="url(#inner)" '
-            f'd="{d}L{W + 20},{H + 20}L-20,{H + 20}Z" fill="{colour}"/>')
+            f'd="M-20,{base}L{d[1:]}L{W + 20},{base}'
+            f'L{W + 20},{H + 20}L-20,{H + 20}Z" fill="{colour}"/>')
 
 
 def name(txt, rtxt, size, y, col, rcol):
