@@ -252,9 +252,9 @@ def variant_a():
                  f'fill-opacity="0.25"/>')
     b.append(ground(GREY))
     b.append('</g>')
-    b.append(name("unidec", "r", 320, 640, NAVY, R_BLUE))
+    b.append(name("unidec", "r", 300, 730, NAVY, R_BLUE))
     lw = 600
-    b.append(logo(CX - lw / 2, 765, lw))
+    b.append(logo(CX - lw / 2, 840, lw))
     b.append(border(GREY))
     b.append(url_low("www.bioconductor.org", "#ffffff"))
     return svg("\n".join(b), "unidecr")
@@ -267,9 +267,9 @@ def variant_b():
     b = [CLIP, f'<path d="{poly(hex_points(R))}" fill="{NAVY}"/>',
          '<g clip-path="url(#hexclip)">', ground(YELLOW), '</g>']
     ## logo with the U knocked out in white so it reads on navy
-    lw = 780
-    b.append(logo(CX - lw / 2, 330, lw, navy="#ffffff", yellow=YELLOW))
-    b.append(name("unidec", "r", 290, 1150, "#ffffff", YELLOW))
+    lw = 740
+    b.append(logo(CX - lw / 2, 420, lw, navy="#ffffff", yellow=YELLOW))
+    b.append(name("unidec", "r", 280, 1250, "#ffffff", YELLOW))
     b.append(border(YELLOW))
     b.append(url_low("www.bioconductor.org", NAVY))
     return svg("\n".join(b), "unidecr")
@@ -281,9 +281,9 @@ def variant_b():
 def variant_c():
     b = [CLIP, f'<path d="{poly(hex_points(R))}" fill="#ffffff"/>',
          '<g clip-path="url(#hexclip)">', ground(NAVY), '</g>']
-    lw = 780
-    b.append(logo(CX - lw / 2, 330, lw))
-    b.append(name("unidecr", None, 290, 1150, NAVY, None))
+    lw = 740
+    b.append(logo(CX - lw / 2, 420, lw))
+    b.append(name("unidecr", None, 280, 1250, NAVY, None))
     b.append(border(NAVY))
     b.append(url_low("www.bioconductor.org", YELLOW))
     return svg("\n".join(b), "unidecr")
