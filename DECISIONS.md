@@ -2,6 +2,10 @@ Decision log — unidecr
 
 Canonical copy: DECISIONS.md in the repo root. This Project file is a mirror; when they differ, the repo wins. Newest entries first. Status is one of Accepted, Proposed, or Superseded by D-xxx. Never edit an old entry's decision; add a new entry that supersedes it.
 
+D-008 · 2026-12-02 · Maintainer email and commit identity · Accepted
+
+Decision: the Authors@R maintainer uses a personal email address; commits use the GitHub noreply address and GitHub's "block pushes that expose my email" is on. The developer is always the commit author: no --author override and no Co-Authored-By trailers; AI assistance is disclosed only by the "Assisted-by: Claude" trailer. Rationale: the maintainer address must stay valid for the life of the package, independent of any employer, and match the Bioconductor support-site and bioc-devel registration; the noreply address cannot receive build notices. Rejected: a work address (ties the package to an employer); noreply as maintainer; Claude as co-author. CLAUDE.md: yes.
+
 D-007 · 2026-12-02 · Decision log lives in the repo · Accepted
 
 Decision: DECISIONS.md in the repo root is the canonical decision log (newest first, excluded via .Rbuildignore). The claude.ai Project keeps a mirror. CLAUDE.md stays short and points here. Rationale: versioned with the code (git records who changed what and when); readable by Claude Code sessions; travels with the repo. Rejected: Project knowledge file only (invisible to Claude Code and collaborators); Claude Doc (not versioned with the code). CLAUDE.md: yes (pointer).

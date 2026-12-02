@@ -24,6 +24,9 @@ wrapping UniDec's C core (Marty et al., Anal. Chem. 2015) through Rcpp.
 - `##` for comments, `#'` for roxygen
 - Commits: Conventional Commits with trailer `Assisted-by: Claude`;
   copied code also gets `Code copied from: UniDec <tag>`.
+- Commits use the repo-local GitHub noreply identity (D-008). The
+  author is always the developer: no `--author`, no `Co-Authored-By`
+  trailers; AI help is disclosed only by the trailer.
 
 ## Licensing
 
@@ -48,6 +51,5 @@ existing entry; propose a new entry instead and ask the user.
 ## Open items
 
 - Final package name.
-- Final repository home (URL/BugReports are `OWNER` placeholders).
 - UniDec release tag to pin.
 - fftw3f availability on Bioconductor builders (ask bioc-devel).
