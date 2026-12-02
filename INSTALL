@@ -1,9 +1,16 @@
 Installing the system requirements of unidecr
 =============================================
 
-unidecr will require the single-precision build of FFTW 3 (libfftw3f,
-header fftw3.h). The current skeleton does not link against it yet,
-but installing it now avoids surprises later.
+unidecr requires the single-precision build of FFTW 3 (libfftw3f,
+header fftw3.h). On Linux and macOS, the configure script looks for it
+in this order:
+
+1. the FFTW_CFLAGS and FFTW_LIBS environment variables, if either is
+   set;
+2. pkg-config (`pkg-config --cflags --libs fftw3f`);
+3. a plain `-lfftw3f` with the compiler's default search paths.
+
+On Windows, the copy bundled with Rtools is used.
 
 Linux
 -----
@@ -23,10 +30,14 @@ macOS
 
 With Homebrew:
 
-    brew install fftw
+    brew install fftw pkgconf
 
-The Homebrew formula includes the single-precision library.
-On Apple Silicon, Homebrew installs to /opt/homebrew.
+The Homebrew formula includes the single-precision library. On Apple
+Silicon, Homebrew installs to /opt/homebrew, which is not on the
+default search path of CRAN's R build; pkg-config supplies the flags.
+
+With the CRAN macOS libraries (https://mac.r-project.org/bin/), use
+the "fftw-s" recipe: the plain "fftw" recipe lacks single precision.
 
 Windows
 -------
@@ -36,9 +47,19 @@ Install Rtools matching your R version
 including the single-precision library, so no separate installation
 is needed.
 
+Non-standard locations
+----------------------
+
+    FFTW_CFLAGS="-I/opt/fftw/include" \
+    FFTW_LIBS="-L/opt/fftw/lib -lfftw3f" R CMD INSTALL unidecr
+
 Verifying the installation
 --------------------------
 
 On Linux and macOS, if pkg-config is available:
 
     pkg-config --modversion fftw3f
+
+After installation, in R:
+
+    unidecr::fftwVersion()

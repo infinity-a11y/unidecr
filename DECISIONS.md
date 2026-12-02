@@ -2,6 +2,10 @@ Decision log — unidecr
 
 Canonical copy: DECISIONS.md in the repo root. This Project file is a mirror; when they differ, the repo wins. Newest entries first. Status is one of Accepted, Proposed, or Superseded by D-xxx. Never edit an old entry's decision; add a new entry that supersedes it.
 
+D-010 · 2026-12-02 · Locate FFTW with a hand-written configure · Accepted
+
+Decision: a POSIX configure (FFTW_CFLAGS/FFTW_LIBS, then pkg-config fftw3f, then -lfftw3f, with a link test) writes src/Makevars. Windows uses Makevars.win with the libfftw3f from Rtools. Rationale: works with Homebrew, Debian and the CRAN macOS libraries; small; pkg-config is what the CRAN macOS maintainer recommends. Rejected: fixed Makevars (fails with Homebrew on arm64); autoconf configure.ac (large generated file, extra tooling). CLAUDE.md: no.
+
 D-008 · 2026-12-02 · Maintainer email and commit identity · Accepted
 
 Decision: the Authors@R maintainer uses a personal email address; commits use the GitHub noreply address and GitHub's "block pushes that expose my email" is on. The developer is always the commit author: no --author override and no Co-Authored-By trailers; AI assistance is disclosed only by the "Assisted-by: Claude" trailer. Rationale: the maintainer address must stay valid for the life of the package, independent of any employer, and match the Bioconductor support-site and bioc-devel registration; the noreply address cannot receive build notices. Rejected: a work address (ties the package to an employer); noreply as maintainer; Claude as co-author. CLAUDE.md: yes.

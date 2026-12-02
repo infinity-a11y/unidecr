@@ -1,0 +1,3 @@
+## Windows: Rtools ships the static single-precision FFTW library
+## (libfftw3f.a) and fftw3.h on the default compiler search paths.
+PKG_LIBS = -lfftw3f

@@ -10,6 +10,16 @@ Rcpp::Rostream<true>&  Rcpp::Rcout = Rcpp::Rcpp_cout_get();
 Rcpp::Rostream<false>& Rcpp::Rcerr = Rcpp::Rcpp_cerr_get();
 #endif
 
+// fftwVersion
+std::string fftwVersion();
+RcppExport SEXP _unidecr_fftwVersion() {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    rcpp_result_gen = Rcpp::wrap(fftwVersion());
+    return rcpp_result_gen;
+END_RCPP
+}
 // unidecrVersion
 std::string unidecrVersion();
 RcppExport SEXP _unidecr_unidecrVersion() {
@@ -22,6 +32,7 @@ END_RCPP
 }
 
 static const R_CallMethodDef CallEntries[] = {
+    {"_unidecr_fftwVersion", (DL_FUNC) &_unidecr_fftwVersion, 0},
     {"_unidecr_unidecrVersion", (DL_FUNC) &_unidecr_unidecrVersion, 0},
     {NULL, NULL, 0}
 };

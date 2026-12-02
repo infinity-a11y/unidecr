@@ -1,0 +1,4 @@
+#!/bin/sh
+## Windows: nothing to configure; src/Makevars.win links the libfftw3f
+## bundled with Rtools.
+exit 0

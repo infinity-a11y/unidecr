@@ -1,0 +1,5 @@
+## Shell scripts run on Linux/macOS: keep LF line endings.
+configure text eol=lf
+cleanup text eol=lf
+src/Makevars.in text eol=lf
+configure.win text eol=lf

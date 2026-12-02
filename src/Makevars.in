@@ -1,0 +1,3 @@
+## Template for src/Makevars; filled in by ./configure.
+PKG_CPPFLAGS = @FFTW_CFLAGS@
+PKG_LIBS = @FFTW_LIBS@

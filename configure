@@ -1,0 +1,78 @@
+#!/bin/sh
+## Locate the single-precision FFTW library (libfftw3f) and write
+## src/Makevars from src/Makevars.in. Windows uses src/Makevars.win
+## instead and does not run this script.
+##
+## Lookup order:
+##   1. FFTW_CFLAGS / FFTW_LIBS environment variables, if either is set
+##   2. pkg-config --cflags/--libs fftw3f
+##   3. plain -lfftw3f with the compiler's default search paths
+
+: ${R_HOME=`R RHOME`}
+if test -z "${R_HOME}"; then
+    echo "configure: could not determine R_HOME" >&2
+    exit 1
+fi
+RBIN="${R_HOME}/bin/R"
+
+CC=`"${RBIN}" CMD config CC`
+CFLAGS=`"${RBIN}" CMD config CFLAGS`
+CPPFLAGS=`"${RBIN}" CMD config CPPFLAGS`
+LDFLAGS=`"${RBIN}" CMD config LDFLAGS`
+
+if test -n "${FFTW_CFLAGS}${FFTW_LIBS}"; then
+    echo "configure: using FFTW_CFLAGS and FFTW_LIBS from the environment"
+    PKG_FFTW_CFLAGS="${FFTW_CFLAGS}"
+    PKG_FFTW_LIBS="${FFTW_LIBS:--lfftw3f}"
+elif pkg-config --exists fftw3f 2>/dev/null; then
+    echo "configure: found fftw3f `pkg-config --modversion fftw3f`" \
+        "via pkg-config"
+    PKG_FFTW_CFLAGS=`pkg-config --cflags fftw3f`
+    PKG_FFTW_LIBS=`pkg-config --libs fftw3f`
+else
+    echo "configure: pkg-config cannot find fftw3f; trying -lfftw3f"
+    PKG_FFTW_CFLAGS=""
+    PKG_FFTW_LIBS="-lfftw3f"
+fi
+
+echo "configure: FFTW cflags: ${PKG_FFTW_CFLAGS}"
+echo "configure: FFTW libs:   ${PKG_FFTW_LIBS}"
+
+## Compile and link a test program against libfftw3f.
+cat > conftest.c <<EOF
+#include <fftw3.h>
+int main(void) { return fftwf_version[0] == '\0'; }
+EOF
+if ${CC} ${CPPFLAGS} ${PKG_FFTW_CFLAGS} ${CFLAGS} conftest.c \
+    -o conftest ${LDFLAGS} ${PKG_FFTW_LIBS} >conftest.log 2>&1; then
+    echo "configure: linking against libfftw3f works"
+    rm -f conftest.c conftest conftest.log
+else
+    cat conftest.log >&2
+    rm -f conftest.c conftest conftest.log
+    cat >&2 <<EOF
+------------------------------------------------------------------
+configure: ERROR: cannot compile and link against libfftw3f, the
+single-precision FFTW 3 library (header fftw3.h).
+
+  Debian/Ubuntu: sudo apt-get install libfftw3-dev
+  Fedora/RHEL:   sudo dnf install fftw-devel
+  macOS (brew):  brew install fftw pkgconf
+
+If FFTW is installed in a non-standard location, set FFTW_CFLAGS
+and FFTW_LIBS, for example:
+
+  FFTW_CFLAGS="-I/opt/fftw/include" \\
+  FFTW_LIBS="-L/opt/fftw/lib -lfftw3f" R CMD INSTALL unidecr
+
+See the INSTALL file for details.
+------------------------------------------------------------------
+EOF
+    exit 1
+fi
+
+sed -e "s|@FFTW_CFLAGS@|${PKG_FFTW_CFLAGS}|" \
+    -e "s|@FFTW_LIBS@|${PKG_FFTW_LIBS}|" \
+    src/Makevars.in > src/Makevars
+
+exit 0

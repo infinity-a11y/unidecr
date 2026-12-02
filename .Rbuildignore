@@ -12,3 +12,4 @@
 ^inst/scripts/\.gitkeep$
 ^src/unidec/README\.md$
 ^LICENSE\.md$
+^\.gitattributes$
