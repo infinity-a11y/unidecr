@@ -38,7 +38,8 @@ fi
 echo "configure: FFTW cflags: ${PKG_FFTW_CFLAGS}"
 echo "configure: FFTW libs:   ${PKG_FFTW_LIBS}"
 
-## Compile and link a test program against libfftw3f.
+## Compile and link a test program against libfftw3f. Apple clang
+## also writes a conftest.dSYM debug-symbol directory, removed below.
 cat > conftest.c <<EOF
 #include <fftw3.h>
 int main(void) { return fftwf_version[0] == '\0'; }
@@ -46,10 +47,10 @@ EOF
 if ${CC} ${CPPFLAGS} ${PKG_FFTW_CFLAGS} ${CFLAGS} conftest.c \
     -o conftest ${LDFLAGS} ${PKG_FFTW_LIBS} >conftest.log 2>&1; then
     echo "configure: linking against libfftw3f works"
-    rm -f conftest.c conftest conftest.log
+    rm -rf conftest.c conftest conftest.log conftest.dSYM
 else
     cat conftest.log >&2
-    rm -f conftest.c conftest conftest.log
+    rm -rf conftest.c conftest conftest.log conftest.dSYM
     cat >&2 <<EOF
 ------------------------------------------------------------------
 configure: ERROR: cannot compile and link against libfftw3f, the
