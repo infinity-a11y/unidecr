@@ -1,7 +1,8 @@
 # Build the pkgdown website (reference manual, vignettes, NEWS).
-# The site is not deployed:
-# it is uploaded as the workflow artifact "pkgdown-site". Runs on
-# pushes to main, on demand, and on pull requests that touch the docs.
+# Every build uploads the site as the workflow artifact "pkgdown-site".
+# Builds of main also commit it to the gh-pages branch, which can serve
+# GitHub Pages. Runs on pushes to main, on demand, and on pull requests
+# that touch the docs.
 name: pkgdown
 
 on:
@@ -28,6 +29,8 @@ concurrency:
 jobs:
   pkgdown:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     timeout-minutes: 30
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
@@ -74,3 +77,12 @@ jobs:
           name: pkgdown-site
           path: docs/
           retention-days: 30
+
+      - name: Commit site to gh-pages
+        if: github.event_name != 'pull_request'
+        uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          branch: gh-pages
+          folder: docs
+          clean: true
+          single-commit: true
