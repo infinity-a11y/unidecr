@@ -1,5 +1,7 @@
 # unidecr 0.99.1
 
+- Package website: `_pkgdown.yml` and a GitHub Actions workflow that
+  builds the reference manual, vignette and NEWS with pkgdown.
 - Link the single-precision FFTW library: a `configure` script finds
   it via pkg-config on Linux and macOS, Rtools supplies it on Windows.
   New probe `fftwVersion()` returns the linked FFTW version.

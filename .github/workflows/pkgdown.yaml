@@ -1,0 +1,64 @@
+# Build the pkgdown website (reference manual, vignettes, NEWS).
+# The site is not deployed:
+# it is uploaded as the workflow artifact "pkgdown-site". Runs on
+# pushes to main, on demand, and on pull requests that touch the docs.
+name: pkgdown
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - "_pkgdown.yml"
+      - "DESCRIPTION"
+      - "NEWS.md"
+      - "README.md"
+      - "R/**"
+      - "man/**"
+      - "vignettes/**"
+      - ".github/workflows/pkgdown.yaml"
+  workflow_dispatch:
+
+permissions: read-all
+
+concurrency:
+  group: pkgdown-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pkgdown:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install FFTW
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libfftw3-dev pkg-config
+
+      - uses: r-lib/actions/setup-pandoc@v2
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: any::pkgdown, local::.
+          needs: website
+
+      - name: Build site
+        run: |
+          pkgdown::build_site(new_process = FALSE, install = FALSE)
+        shell: Rscript {0}
+
+      - name: Upload site
+        uses: actions/upload-artifact@v4
+        with:
+          name: pkgdown-site
+          path: docs/
+          retention-days: 30

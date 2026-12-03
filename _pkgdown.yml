@@ -1,0 +1,26 @@
+## pkgdown website configuration.
+## The site is built by .github/workflows/pkgdown.yaml, uploaded as a
+## workflow artifact and committed to the gh-pages branch. Add `url:`
+## once the site is hosted publicly.
+template:
+  bootstrap: 5
+
+home:
+  title: "unidecr: R interface to the UniDec deconvolution engine"
+
+navbar:
+  structure:
+    left: [intro, reference, articles, news]
+    right: [search, github]
+
+reference:
+  - title: Toolchain checks
+    desc: >
+      Functions that confirm the compiled code and the FFTW library
+      were built and linked correctly.
+    contents:
+      - unidecrVersion
+      - fftwVersion
+
+news:
+  cran_dates: false

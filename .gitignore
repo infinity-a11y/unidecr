@@ -38,3 +38,6 @@ src/Makevars
 conftest*
 __pycache__/
 .venv-parity/
+
+# pkgdown site output
+docs/
