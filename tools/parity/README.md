@@ -43,15 +43,45 @@ UniDec ships for it:
 | `config.dat` | configuration exactly as passed to the UniDec core |
 | `input_raw.txt.gz` | spectrum as loaded (m/z, intensity) |
 | `input_processed.txt.gz` | spectrum after UniDec preprocessing |
+| `engine_input.txt.gz` | exact float32 input the C core read |
 | `mass.txt.gz` | deconvolved mass distribution (core output) |
 | `fit.txt.gz` | fitted spectrum on the processed m/z grid |
 | `peaks.tsv` | picked peaks with DScore components |
-| `summary.dcf` | R squared, UniScore, number of peaks, input checksum |
+| `summary.dcf` | R squared, UniScore, number of peaks, input checksum, conditioning (`MassSensitivity`, `FitSensitivity`) |
 
 `PROVENANCE` records the tag, Python UniDec version, engine checksum
 and platform.
 
 Three steps are stored separately (preprocessing, core, peaks), so a
-mismatch can be traced to the step that caused it. In UniDec 9.0.2,
+mismatch can be traced to the step that caused it.
+
+### Exact core input and tolerances (D-013)
+
+Python UniDec writes the processed spectrum to a text file with six
+decimals, and the C core reads it back into single-precision floats
+(`strtof`). So the core never sees `input_processed` itself.
+`engine_input.txt.gz` holds the values it does see, read with the C
+library's `strtof` and written with 9 significant digits, which
+reproduces float32 values exactly in C and in R. The core test feeds
+this file to unidecr's core.
+
+Some spectra are ill-conditioned: 50 to 100 iterations amplify tiny
+input changes. The script measures this by rerunning the core with
+every nonzero intensity moved by one float32 step (three fixed seeds)
+and stores the largest relative change of the mass distribution and the
+fit in `summary.dcf`. A different compiler, FFTW plan or platform
+rounds differently, which has the same effect, so the core tolerance is
+`max(1e-3, 5 * sensitivity)` (see `.coreTolerance()` in
+`tests/testthat/helper-parity.R`).
+
+| Spectrum | Mass sensitivity | Core tolerance | Experimental build |
+|----------|------------------|----------------|--------------------|
+| GroEL | 2.7e-7 | 1e-3 | 1.4e-7 |
+| BSA | 1.4e-3 | 7.2e-3 | 9.4e-4 |
+| POPC nanodisc | 3.4e-3 | 1.7e-2 | 2.9e-3 |
+
+The last column is the mass-distribution difference of an R build of
+the core (v.9.0.2 plus the upstream fork patches, Linux, gcc 13) on
+`engine_input`, 2 December 2026. In UniDec 9.0.2,
 preprocessing, peak picking and DScore run in Python; only the
 deconvolution runs in the C core.

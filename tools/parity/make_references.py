@@ -15,6 +15,8 @@
 ## See tools/parity/README.md for details and platform notes.
 
 import argparse
+import ctypes
+import ctypes.util
 import datetime
 import gzip
 import hashlib
@@ -42,6 +44,21 @@ PEAK_FIELDS = ["mass", "height", "errorFWHM", "dscore", "mscore", "uscore",
 
 ## float32 needs 9 significant digits to round-trip exactly.
 FMT = "%.9g"
+
+## Conditioning probe: the core is run again on its input with every
+## nonzero intensity moved by one float32 step (direction from a fixed
+## seed, so reruns stay byte-identical). The resulting change of the mass
+## distribution and fit, relative to their maxima, says how strongly this
+## spectrum amplifies rounding differences such as another compiler's.
+## The R tests derive their tolerances from it (D-013).
+PROBE_SEEDS = [1, 2, 3]
+
+## The C library's strtof(), which the UniDec core uses to read its input
+## file (readfile() in udio.c). Calling it here gives the exact float32
+## values the core works on, without a detour through double precision.
+_libc = ctypes.CDLL(ctypes.util.find_library("c"))
+_libc.strtof.restype = ctypes.c_float
+_libc.strtof.argtypes = [ctypes.c_char_p, ctypes.POINTER(ctypes.c_char_p)]
 
 
 def sha256(path):
@@ -92,6 +109,56 @@ def check_versions(unidec_mod, tag, sums):
     return pyver
 
 
+def read_engine_input(path):
+    """Return the core's input file as the float32 values the core reads.
+
+    Python UniDec writes the processed spectrum for the core with
+    fmt='%f' (six decimals), so the core never sees the full-precision
+    spectrum. These are the values it does see. The check against
+    float32(double(text)) guarantees that R, which reads the stored
+    values as double and converts them to float, gets the same bits."""
+    vals = []
+    with open(path, "rb") as f:
+        for tok in f.read().split():
+            v = np.float32(_libc.strtof(tok, None))
+            if v != np.float32(float(tok)):
+                sys.exit("Double rounding in %s: %s" % (path, tok.decode()))
+            vals.append(v)
+    x = np.array(vals, dtype=np.float32).reshape(-1, 2)
+    return x
+
+
+def max_rel_diff(obs, ref):
+    return float(np.max(np.abs(obs - ref)) / np.max(np.abs(ref)))
+
+
+def write_engine_input(path, x):
+    ## %.9g reproduces float32 values exactly through strtof().
+    np.savetxt(path, x.astype(np.float64), fmt=FMT, delimiter=" ")
+
+
+def probe_conditioning(eng, engine_input, massdat, fitdat):
+    """Largest relative change of mass and fit after a one-ulp nudge."""
+    dmass, dfit = 0.0, 0.0
+    for seed in PROBE_SEEDS:
+        rng = np.random.default_rng(seed)
+        x = engine_input.copy()
+        y = x[:, 1]
+        up = rng.random(y.shape) < 0.5
+        target = np.where(up, np.float32(np.inf), np.float32(-np.inf))
+        nz = y != 0
+        y[nz] = np.nextafter(y[nz], target[nz]).astype(np.float32)
+        write_engine_input(eng.config.infname, x)
+        if eng.run_unidec(silent=True) != 0:
+            sys.exit("Conditioning run failed")
+        m = np.asarray(eng.data.massdat)
+        if m.shape != massdat.shape:
+            sys.exit("Conditioning run changed the mass axis length")
+        dmass = max(dmass, max_rel_diff(m[:, 1], massdat[:, 1]))
+        dfit = max(dfit, max_rel_diff(np.asarray(eng.data.fitdat), fitdat))
+    return dmass, dfit
+
+
 def write_matrix(path, x, header):
     x = np.atleast_2d(np.asarray(x, dtype=np.float64))
     ## Fixed gzip mtime keeps reruns byte-identical.
@@ -113,12 +180,24 @@ def run_one(engine, example_dir, filename, outdir):
         eng = engine.UniDec()
         eng.open_file(filename, work, silent=True)
         eng.process_data(silent=True)
+        ## The exact input of the core, read before run_unidec() can
+        ## touch it.
+        engine_input = read_engine_input(eng.config.infname)
+        if engine_input.shape != eng.data.data2.shape:
+            sys.exit("Core input and processed data differ in size for "
+                     + filename)
         if eng.run_unidec(silent=True) != 0:
             sys.exit("UniDec run failed for " + filename)
         ## Core output before pick_peaks() rescales it in place.
         massdat = np.array(eng.data.massdat, copy=True)
         fitdat = np.array(eng.data.fitdat, copy=True)
         eng.pick_peaks()
+        peaks = [[float(getattr(p, k)) for k in PEAK_FIELDS]
+                 for p in eng.pks.peaks]
+        uniscore = eng.pks.uniscore
+        rsquared = eng.config.error
+        ## Last, because it reruns the core and overwrites eng.data.
+        dmass, dfit = probe_conditioning(eng, engine_input, massdat, fitdat)
 
         os.makedirs(outdir, exist_ok=True)
         ## The exact configuration UniDec used, as written for the core.
@@ -127,6 +206,8 @@ def run_one(engine, example_dir, filename, outdir):
                      eng.data.rawdata[:, :2], ["mz", "intensity"])
         write_matrix(os.path.join(outdir, "input_processed.txt.gz"),
                      eng.data.data2, ["mz", "intensity"])
+        write_matrix(os.path.join(outdir, "engine_input.txt.gz"),
+                     engine_input, ["mz", "intensity"])
         write_matrix(os.path.join(outdir, "mass.txt.gz"),
                      massdat, ["mass", "intensity"])
         write_matrix(os.path.join(outdir, "fit.txt.gz"),
@@ -134,16 +215,17 @@ def run_one(engine, example_dir, filename, outdir):
                      ["mz", "fit"])
         with open(os.path.join(outdir, "peaks.tsv"), "w") as f:
             f.write("\t".join(PEAK_FIELDS) + "\n")
-            for p in eng.pks.peaks:
-                f.write("\t".join(FMT % float(getattr(p, k))
-                                  for k in PEAK_FIELDS) + "\n")
+            for p in peaks:
+                f.write("\t".join(FMT % v for v in p) + "\n")
         with open(os.path.join(outdir, "summary.dcf"), "w") as f:
             f.write("Spectrum: %s\n" % filename)
             f.write("InputSHA256: %s\n"
                     % sha256(os.path.join(example_dir, filename)))
-            f.write("RSquared: %s\n" % (FMT % eng.config.error))
-            f.write("UniScore: %s\n" % (FMT % eng.pks.uniscore))
-            f.write("NumPeaks: %d\n" % len(eng.pks.peaks))
+            f.write("RSquared: %s\n" % (FMT % rsquared))
+            f.write("UniScore: %s\n" % (FMT % uniscore))
+            f.write("NumPeaks: %d\n" % len(peaks))
+            f.write("MassSensitivity: %s\n" % ("%.3g" % dmass))
+            f.write("FitSensitivity: %s\n" % ("%.3g" % dfit))
     finally:
         shutil.rmtree(work, ignore_errors=True)
 
@@ -156,6 +238,9 @@ def main():
                                                   "ref"))
     ap.add_argument("--only", nargs="*", choices=sorted(SPECTRA))
     args = ap.parse_args()
+    ## UniDec's engine parses sys.argv itself (getopt in UniDec.__init__)
+    ## and would treat our --out as its own output option.
+    sys.argv = sys.argv[:1]
 
     import unidec
     from unidec import engine

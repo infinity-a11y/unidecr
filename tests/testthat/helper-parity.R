@@ -2,7 +2,7 @@
 ##
 ## The reference files in tests/testthat/ref/ are written by
 ## tools/parity/make_references.py, which is run by hand (never in CI).
-## See tools/parity/README.md.
+## See tools/parity/README.md, D-012 and D-013.
 
 .parityDir <- function(...) test_path("ref", ...)
 
@@ -23,25 +23,35 @@
         config = file.path(d, "config.dat"),
         raw = .readGz(file.path(d, "input_raw.txt.gz")),
         processed = .readGz(file.path(d, "input_processed.txt.gz")),
+        engineInput = .readGz(file.path(d, "engine_input.txt.gz")),
         mass = .readGz(file.path(d, "mass.txt.gz")),
         fit = .readGz(file.path(d, "fit.txt.gz")),
         peaks = utils::read.delim(file.path(d, "peaks.tsv")),
         rsquared = as.numeric(summ[, "RSquared"]),
         uniscore = as.numeric(summ[, "UniScore"]),
-        npeaks = as.integer(summ[, "NumPeaks"])
+        npeaks = as.integer(summ[, "NumPeaks"]),
+        massSensitivity = as.numeric(summ[, "MassSensitivity"]),
+        fitSensitivity = as.numeric(summ[, "FitSensitivity"])
     )
 }
 
-## The function that runs unidecr on a reference spectrum, or NULL while
-## the engine binding does not exist. Contract for the future internal
-## .parityRun(raw, config): `raw` is the m/z-intensity data frame and
-## `config` the path to UniDec's config.dat; it returns a list with the
-## same elements as .readParityRef() (processed, mass, fit, peaks,
-## rsquared, uniscore).
-.parityEngine <- function() {
+## Internal unidecr function `name`, or NULL while it does not exist.
+## Contracts (all internal, none exported):
+## - .parityPreprocess(raw, config): `raw` is the m/z-intensity data frame
+##   of input_raw, `config` the path to UniDec's config.dat. Returns the
+##   processed spectrum as a data frame (mz, intensity).
+## - .parityCore(input, config): runs the deconvolution core on `input`
+##   (data frame mz, intensity; the exact engine_input). Returns a list
+##   with `mass` (data frame mass, intensity, trimmed like the core's
+##   _mass.txt), `fit` (numeric, one value per input point) and
+##   `rsquared`.
+## - .parityRun(raw, config): the whole pipeline from raw data. Returns a
+##   list with the elements of .readParityRef() it produces (processed,
+##   mass, fit, peaks, rsquared, uniscore).
+.parityFun <- function(name) {
     ns <- asNamespace("unidecr")
-    if (exists(".parityRun", envir = ns, inherits = FALSE))
-        get(".parityRun", envir = ns)
+    if (exists(name, envir = ns, inherits = FALSE))
+        get(name, envir = ns)
     else NULL
 }
 
@@ -50,4 +60,17 @@
 ## tiny differences that a plain all.equal() would flag.
 .maxRelDiff <- function(obs, ref) {
     max(abs(obs - ref)) / max(abs(ref))
+}
+
+## Tolerance for the core output of one spectrum (D-013). `sensitivity`
+## is how much the reference engine's output moved when every input
+## intensity was nudged by one float32 step (summary.dcf). A different
+## compiler, FFTW plan or platform rounds differently, which acts like
+## such a nudge, so the tolerance is a multiple of it. The floor covers
+## well-conditioned spectra, where the six-decimal text output of the
+## core and platform differences dominate.
+.PARITY_FACTOR <- 5
+.PARITY_FLOOR <- 1e-3
+.coreTolerance <- function(sensitivity) {
+    max(.PARITY_FLOOR, .PARITY_FACTOR * sensitivity)
 }
