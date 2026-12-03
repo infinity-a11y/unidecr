@@ -11,7 +11,7 @@ Use [Conventional Commits](https://www.conventionalcommits.org/):
 
 - All changes go through a pull request and need review before merge.
 - `R CMD check`, `BiocCheck::BiocCheckGitClone()` and
-  `BiocCheck::BiocCheck(\`new-package\` = TRUE)` must pass without
+  ``BiocCheck::BiocCheck(`new-package` = TRUE)`` must pass without
   errors or warnings; justify any remaining notes in the PR.
 - Bump the patch version in `DESCRIPTION` and add a `NEWS.md` entry.
 
