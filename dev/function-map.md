@@ -63,19 +63,19 @@ flowchart TB
 
     subgraph api["User entry point"]
         direction TB
-        A1["deconvolute(object, param)<br/>methods: Spectra, matrix, data.frame"]:::planned
+        A1["deconvolute(object, param, ..., BPPARAM)<br/>S4 generic; methods: Spectra, matrix"]:::planned
     end
 
     subgraph params["Parameters"]
         direction TB
-        P1["UniDecParam(...)<br/>S4 class + constructor"]:::planned
-        P2["readUniDecConfig(file)<br/>config.dat to UniDecParam"]:::planned
-        P3["writeUniDecConfig(param, file)"]:::later
+        P1["UniDecParam(...)<br/>S4 class (ProtGenerics Param),<br/>constructor, validity, show"]:::exists
+        P2["readUniDecConfig(file)<br/>config.dat to UniDecParam"]:::exists
+        P4[".paramToConfig / .configToParam<br/>UniDecParam to and from keywords"]:::exists
     end
 
     subgraph prep["Preprocessing (port of Python tools.dataprep)"]
         direction TB
-        R0["preprocessUniDec(object, param)<br/>public entry point"]:::planned
+        R0["preprocessUniDec(Spectra, param)<br/>lazy, via addProcessing()"]:::planned
         R00[".preprocessUniDec(x, config)<br/>runs the steps below in order"]:::exists
         R1[".cropMz"]:::exists
         R1b[".smashMz"]:::exists
@@ -123,20 +123,22 @@ flowchart TB
 
     subgraph result["Result object and accessors"]
         direction TB
-        O1["UniDecResult()<br/>S4 class + constructor"]:::planned
-        O2["massDistribution()"]:::planned
-        O3["peaks()<br/>ProtGenerics generic"]:::planned
-        O4["fitted()<br/>stats generic"]:::planned
-        O5["rSquared()  uniScore()"]:::planned
-        O6["as(result, 'Spectra')"]:::planned
+        O1["UniDecResult()<br/>S4 class + constructor, provenance"]:::planned
+        O2["spectra()  processedSpectra()"]:::planned
+        O3["massSpectra(result, type)<br/>profile or centroided Spectra"]:::planned
+        O4["massPeaks()<br/>DataFrame of peaks and scores"]:::planned
+        O5["rSquared()  uniScore()  param()"]:::planned
+        O6["fitted()<br/>stats generic"]:::planned
+        O7["pickPeaks(result, param)<br/>re-pick and re-score"]:::planned
     end
 
     subgraph plots["Plots (ggplot2)"]
         direction TB
-        G1["plotUniDec(result)<br/>overview panel"]:::planned
-        G2["plotMassDistribution()"]:::planned
+        G1["plotUniDec(result)<br/>overview, facets"]:::planned
+        G2["plotMassSpectrum()"]:::planned
         G3["plotFit()<br/>data vs fit in m/z"]:::planned
-        G4["plotMzGrid()<br/>m/z by charge"]:::later
+        G4["plotChargeStates()<br/>mass by charge"]:::planned
+        G5["plotMassPeaks()"]:::planned
     end
 
     subgraph utils["Utilities and attribution"]
@@ -160,10 +162,12 @@ flowchart TB
 
     subgraph future["After the MVP"]
         direction TB
-        F1["batch, MetaUniDec-like"]:::later
+        F1["batch, MetaUniDec-like<br/>deconvolute(MsExperiment, param)"]:::later
         F2["LC-MS, UniChrom-like"]:::later
         F3["IM-MS"]:::later
         F4["autotune<br/>RunAutotune in C"]:::later
+        F5["OpenMP in the core<br/>after a benchmark"]:::later
+        F6["writeUniDecConfig()"]:::later
     end
 
     api --> prep --> engine --> peaks --> scores --> result --> plots
