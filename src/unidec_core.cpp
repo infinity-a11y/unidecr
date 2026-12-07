@@ -50,6 +50,18 @@ Rcpp::NumericVector floatsToR(const float *x, int n) {
     return out;
 }
 
+// A grid the core keeps as a row-major float array (index2D(ncol, i, j)
+// in udtools.h) as an R matrix with nrow rows and ncol columns.
+Rcpp::NumericMatrix gridToR(const float *x, int nrow, int ncol) {
+    if (x == NULL || nrow <= 0 || ncol <= 0)
+        return Rcpp::NumericMatrix(0, 0);
+    Rcpp::NumericMatrix out(nrow, ncol);
+    for (int i = 0; i < nrow; i++)
+        for (int j = 0; j < ncol; j++)
+            out(i, j) = x[static_cast<size_t>(i) * ncol + j];
+    return out;
+}
+
 float *rToFloats(const Rcpp::NumericVector &x) {
     float *out = static_cast<float *>(std::calloc(x.size(), sizeof(float)));
     if (out == NULL)
@@ -124,6 +136,17 @@ Rcpp::List udRunCore(std::string configFile, Rcpp::NumericVector mz,
     });
 
     const Decon &d = out.decon;
+    // The grids the core writes to _grid.bin and _massgrid.bin, which
+    // Python UniDec reads for its peak scores: intensity per data point
+    // (or mass) and charge state. rawflag 0 keeps the reconvolved grid
+    // (newblur), rawflag 1 the raw one (blur); other modes keep none.
+    const int keepGrids = !config.meta_fast &&
+        (config.rawflag == 0 || config.rawflag == 1);
+    const float *mzgrid = !keepGrids ? NULL :
+        (config.rawflag == 0 ? d.newblur : d.blur);
+    Rcpp::IntegerVector charges(config.numz);
+    for (int j = 0; j < config.numz; j++)
+        charges[j] = in.inp.nztab[j];
     Rcpp::DataFrame mass = Rcpp::DataFrame::create(
         Rcpp::Named("mass") = floatsToR(d.massaxis, d.mlen),
         Rcpp::Named("intensity") = floatsToR(d.massaxisval, d.mlen));
@@ -136,6 +159,11 @@ Rcpp::List udRunCore(std::string configFile, Rcpp::NumericVector mz,
         Rcpp::Named("fit") = floatsToR(d.fitdat, config.lengthmz),
         Rcpp::Named("baseline") = floatsToR(d.baseline, config.lengthmz),
         Rcpp::Named("peaks") = peaks,
+        Rcpp::Named("charges") = charges,
+        Rcpp::Named("mzgrid") = gridToR(mzgrid, config.lengthmz,
+            config.numz),
+        Rcpp::Named("massgrid") = gridToR(keepGrids ? d.massgrid : NULL,
+            d.mlen, config.numz),
         Rcpp::Named("rsquared") = static_cast<double>(d.rsquared),
         Rcpp::Named("uniscore") = static_cast<double>(d.uniscore),
         Rcpp::Named("error") = static_cast<double>(d.error),

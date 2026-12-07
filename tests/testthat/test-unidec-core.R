@@ -22,8 +22,9 @@
 test_that(".runUniDecCore recovers the mass of a simulated protein", {
     sp <- .toySpectrum()
     res <- unidecr:::.runUniDecCore(sp$mz, sp$intensity, .toyConfig)
-    expect_named(res, c("mass", "fit", "baseline", "peaks", "rsquared",
-        "uniscore", "error", "iterations"))
+    expect_named(res, c("mass", "fit", "baseline", "peaks", "charges",
+        "mzgrid", "massgrid", "rsquared", "uniscore", "error",
+        "iterations"))
     expect_s3_class(res$mass, "data.frame")
     expect_named(res$mass, c("mass", "intensity"))
     expect_true(nrow(res$mass) > 0L)

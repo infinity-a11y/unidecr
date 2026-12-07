@@ -5,8 +5,8 @@
 #'
 #' Internal. Runs only the deconvolution step of UniDec on a spectrum that
 #' is already preprocessed (cropped, smoothed, normalised, ...), exactly
-#' as Python UniDec hands it to its C core. Preprocessing, peak picking
-#' and the public interface come later.
+#' as Python UniDec hands it to its C core. `.runUniDec()` runs the
+#' whole workflow.
 #'
 #' @param mz `numeric`, m/z values in increasing order.
 #'
@@ -27,7 +27,16 @@
 #'     - `fit`: `numeric`, the fitted spectrum, one value per input point;
 #'     - `baseline`: `numeric`, the fitted baseline (empty if none);
 #'     - `peaks`: `data.frame` with columns `mass`, `height` and `dscore`,
-#'       the peaks the core picks with its own peak picking;
+#'       the peaks the core picks and scores with its own C code
+#'       (UD_score.c). Python UniDec does not use these; unidecr picks and
+#'       scores peaks with `.pickPeaks()` and `.scorePeaks()`, ports of
+#'       the Python code;
+#'     - `charges`: `integer`, the charge states of the grid columns;
+#'     - `mzgrid`: `matrix`, intensity per input point (rows) and charge
+#'       state (columns), as in UniDec's _grid.bin;
+#'     - `massgrid`: `matrix`, intensity per mass (rows of `mass`) and
+#'       charge state, as in UniDec's _massgrid.bin. Both grids are empty
+#'       unless `rawflag` is 0 or 1;
 #'     - `rsquared`, `uniscore`, `error`: `numeric(1)` fit statistics;
 #'     - `iterations`: `integer(1)`, iterations run.
 #'
