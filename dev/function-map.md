@@ -75,16 +75,22 @@ flowchart TB
 
     subgraph prep["Preprocessing (port of Python tools.dataprep)"]
         direction TB
-        R0["preprocessUniDec(object, param)<br/>runs the steps below in order"]:::planned
-        R1[".cropMz"]:::planned
+        R0["preprocessUniDec(object, param)<br/>public entry point"]:::planned
+        R00[".preprocessUniDec(x, config)<br/>runs the steps below in order"]:::exists
+        R1[".cropMz"]:::exists
+        R1b[".smash"]:::planned
         R2[".correctDetectorEfficiency"]:::planned
-        R3[".smoothGaussian"]:::planned
-        R4[".linearizeMz"]:::planned
-        R5[".subtractBackground<br/>subtype 0 to 5"]:::planned
+        R3[".smoothIntensity<br/>method: UniDec Gaussian or MsCoreUtils"]:::planned
+        R4[".linearizeMz<br/>linflag 0 to 4"]:::planned
+        R5[".subtractBackground<br/>UniDec subtypes 0 to 3"]:::exists
+        R5b[".subtractBackground<br/>subtypes 4, 5; MsCoreUtils methods"]:::planned
         R6[".reduceData"]:::planned
-        R7[".normalizeIntensity"]:::planned
-        R8[".thresholdIntensity"]:::planned
-        R0 --> R1 --> R2 --> R3 --> R4 --> R5 --> R6 --> R7 --> R8
+        R7[".normalizeIntensity"]:::exists
+        R8[".thresholdIntensity"]:::exists
+        R9[".removeMiddleZeros<br/>.removeDuplicateMz"]:::exists
+        H1[".gaussianFilter1d<br/>port of SciPy, used by R3 and R5"]:::exists
+        H2[".readUniDecConfig(file)"]:::exists
+        R0 --> R00 --> R1 --> R1b --> R2 --> R3 --> R4 --> R5 --> R6 --> R7 --> R8 --> R9
     end
 
     subgraph engine["Engine binding (src/, Rcpp)"]
@@ -136,6 +142,7 @@ flowchart TB
         U4["unidecVersion()<br/>pinned UniDec tag"]:::planned
         U5[".onAttach<br/>suppressible citation message"]:::planned
         U6[".parityRun(raw, config)<br/>test hook"]:::planned
+        U7[".parityPreprocess(raw, config)<br/>test hook"]:::exists
     end
 
     subgraph dev["Developer tooling (not in the package)"]
