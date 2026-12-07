@@ -1,3 +1,25 @@
+# unidecr 0.99.5
+
+- Internal peak picking `.pickPeaks()` with a `method` argument:
+  `"unidec"` (default) is a port of Python UniDec's `peakdetect()`;
+  `"localMaxima"` is the peak picking of `Spectra::pickPeaks()`
+  (MsCoreUtils `localMaxima()`, `noise()` and `refineCentroids()`).
+- Port of Python UniDec's peak normalisation, FWHM (`peaks_error_FWHM()`)
+  and DScore/UniScore (`dscore()`): `.normalizePeaks()`, `.peaksFwhm()`,
+  `.scorePeaks()`. Peaks from any picking method are scored the same
+  way.
+- `.runUniDecCore()` also returns the charge states and the m/z and
+  mass grids per charge state, which the scores need.
+- `.runUniDec()` runs the whole workflow on a raw spectrum:
+  preprocessing, deconvolution, peak picking and scores.
+- `.preprocessUniDec()` now also runs peak detection for a negative
+  `reductionpercent`; only isotope mode is left out of the
+  preprocessing port.
+- Two more parity references from UniDec's example data, ADH and GroEL
+  HCD, and a preprocessing variant for peak detection. The pipeline
+  parity test runs on all five spectra.
+- Unit tests ported from UniDec's `tests/test_tools_peaks.py`.
+
 # unidecr 0.99.4
 
 - `.preprocessUniDec()` now runs every step of Python UniDec's
