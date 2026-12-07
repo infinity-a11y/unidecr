@@ -1,3 +1,17 @@
+# unidecr 0.99.6
+
+- New parameter class `UniDecParam` (extends ProtGenerics' `Param`) with
+  a same-name constructor, validity checks and a grouped `show()`
+  method. It holds every setting of the 1D UniDec workflow:
+  preprocessing, deconvolution and peak picking, with Python UniDec's
+  defaults. Everyday settings have descriptive names (`chargeRange`,
+  `massRange`, `peakWidth`, ...); expert settings keep UniDec's keyword
+  in camelCase. The help page lists the UniDec keyword of every setting.
+- `readUniDecConfig()` reads a UniDec configuration file into a
+  `UniDecParam`; it stops for ion mobility, charge detection, isotope
+  mode and double deconvolution.
+- Decision D-023 records the design of the public API.
+
 # unidecr 0.99.5
 
 - Internal peak picking `.pickPeaks()` with a `method` argument:
