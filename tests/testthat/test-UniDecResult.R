@@ -238,3 +238,26 @@ test_that("accessors handle a spectrum without peaks", {
     expect_identical(length(pk), 1L)
     expect_identical(lengths(pk), 0L)
 })
+
+test_that("pickPeaks() picks and scores peaks again", {
+    sp <- .simSpectra()
+    p <- .simParam()
+    r <- deconvolute(sp, p)
+    ## Same settings: same peaks and scores.
+    expect_identical(pickPeaks(r)@results, r@results)
+    expect_identical(pickPeaks(r, p)@results, r@results)
+    ## New peak settings: as if deconvolute() had used them.
+    for (p2 in list(.simParam(peakThreshold = 0.01, peakWindow = 200),
+        .simParam(peakMethod = "localMaxima", snr = 3))) {
+        a <- pickPeaks(r, p2)
+        b <- deconvolute(sp, p2)
+        expect_identical(a@results, b@results)
+        expect_identical(param(a), p2)
+    }
+    expect_error(pickPeaks(r, .simParam(peakWidth = 1)),
+        "only the peak settings.*peakWidth")
+    expect_error(pickPeaks(r, list()), "UniDecParam")
+    g <- deconvolute(sp[1L], p, keepGrids = FALSE)
+    expect_error(pickPeaks(g), "spectrum 1: the charge state grids")
+    expect_identical(length(pickPeaks(UniDecResult())), 0L)
+})

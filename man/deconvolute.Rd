@@ -9,7 +9,14 @@
 \usage{
 deconvolute(object, param, ...)
 
-\S4method{deconvolute}{Spectra,UniDecParam}(object, param, keepGrids = TRUE, BPPARAM = SerialParam(), ...)
+\S4method{deconvolute}{Spectra,UniDecParam}(
+  object,
+  param,
+  preprocess = TRUE,
+  keepGrids = TRUE,
+  BPPARAM = SerialParam(),
+  ...
+)
 
 \S4method{deconvolute}{matrix,UniDecParam}(object, param, ...)
 
@@ -23,6 +30,11 @@ profile (not centroided) data with m/z in increasing order.}
 \item{param}{a \link{UniDecParam} object with the settings.}
 
 \item{...}{ignored.}
+
+\item{preprocess}{\code{logical(1)}, run UniDec's preprocessing (default
+\code{TRUE}). Set it to \code{FALSE} for spectra that were already
+preprocessed, for example with \code{\link[=preprocessUniDec]{preprocessUniDec()}}; their m/z
+values must then be strictly increasing.}
 
 \item{keepGrids}{\code{logical(1)}, keep the charge state grids (intensity
 per data point or mass and charge state) in the result. They are

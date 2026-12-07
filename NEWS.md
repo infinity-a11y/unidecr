@@ -1,3 +1,14 @@
+# unidecr 0.99.9
+
+- `preprocessUniDec(object, param)` adds UniDec's preprocessing to the
+  processing queue of a `Spectra` (lazy, through `addProcessing()`).
+  `deconvolute()` gains `preprocess = TRUE`; use `preprocess = FALSE`
+  for spectra preprocessed this way. `deconvolute()` warns if UniDec
+  preprocessing is queued and would run twice.
+- `pickPeaks(object, param)` on a `UniDecResult` picks and scores peaks
+  again with new peak settings, from the stored mass distributions and
+  grids, without deconvolving again.
+
 # unidecr 0.99.8
 
 - Accessors on `UniDecResult`: `processedSpectra()`, `fitted()` and

@@ -75,7 +75,7 @@ flowchart TB
 
     subgraph prep["Preprocessing (port of Python tools.dataprep)"]
         direction TB
-        R0["preprocessUniDec(Spectra, param)<br/>lazy, via addProcessing()"]:::planned
+        R0["preprocessUniDec(Spectra, param)<br/>lazy, via addProcessing()"]:::exists
         R00[".preprocessUniDec(x, config)<br/>runs the steps below in order"]:::exists
         R1[".cropMz"]:::exists
         R1b[".smashMz"]:::exists
@@ -129,7 +129,7 @@ flowchart TB
         O4["massPeaks()<br/>DataFrame of peaks and scores"]:::exists
         O5["rSquared()  uniScore()  param()"]:::exists
         O6["fitted()<br/>stats generic"]:::exists
-        O7["pickPeaks(result, param)<br/>re-pick and re-score"]:::planned
+        O7["pickPeaks(result, param)<br/>re-pick and re-score"]:::exists
     end
 
     subgraph plots["Plots (ggplot2)"]

@@ -20,6 +20,9 @@
 #'     `.pickPeaks()`: `"unidec"` (default) uses the peak keywords of
 #'     `config` (peakwindow, peakthresh, normthresh, massbins).
 #'
+#' @param preprocess `logical(1)`, run `.preprocessUniDec()` (default);
+#'     `FALSE` hands `x` to the core as it is.
+#'
 #' @param smoothMethod,backgroundMethod `character(1)`, preprocessing
 #'     methods of `.preprocessUniDec()`; `"unidec"` (default) as in UniDec.
 #'
@@ -40,7 +43,7 @@
 #' @noRd
 .runUniDec <- function(x, config = list(), peakMethod = c("unidec",
     "localMaxima"), smoothMethod = "unidec", backgroundMethod = "unidec",
-    ...) {
+    preprocess = TRUE, ...) {
     peakMethod <- match.arg(peakMethod)
     if (is.character(config)) {
         coreConfig <- config
@@ -54,8 +57,9 @@
             logical(1))
         coreConfig <- coreConfig[!unset]
     }
-    processed <- .preprocessUniDec(x, config, smoothMethod = smoothMethod,
-        backgroundMethod = backgroundMethod)
+    processed <- if (preprocess) .preprocessUniDec(x, config,
+        smoothMethod = smoothMethod, backgroundMethod = backgroundMethod)
+        else .checkPeaksMatrix(x)
     core <- .runUniDecCore(processed[, "mz"], processed[, "intensity"],
         coreConfig)
     pk <- .unidecPeaks(core, processed[, "mz"], config,

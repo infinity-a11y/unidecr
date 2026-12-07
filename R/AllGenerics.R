@@ -43,3 +43,9 @@ setGeneric("rSquared", function(object, ...)
 #' @export
 setGeneric("param", function(object, ...)
     standardGeneric("param"))
+
+#' @rdname preprocessUniDec
+#'
+#' @export
+setGeneric("preprocessUniDec", function(object, param, ...)
+    standardGeneric("preprocessUniDec"))
