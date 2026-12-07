@@ -86,8 +86,8 @@ test_that(".preprocessUniDec runs crop, background, normalisation", {
 
 test_that(".preprocessUniDec stops on settings it cannot run", {
     x <- pm(1:5, c(2, 3, 6, 4, 9))
-    expect_error(unidecr:::.preprocessUniDec(x,
-        list(reductionpercent = -1)), "not implemented yet")
+    expect_error(unidecr:::.preprocessUniDec(pm(1:3, c(0, 0, 0)),
+        list(reductionpercent = -1)), "found no peaks")
     expect_error(unidecr:::.preprocessUniDec(x, list(isomode = 1)),
         "not implemented")
     expect_error(unidecr:::.preprocessUniDec(x, list(minmz = 10,
@@ -127,4 +127,19 @@ test_that("MsCoreUtils baselines are subtracted from the intensities", {
         expect_identical(r[, "mz"], x[, "mz"], info = m)
         expect_true(r[251, "intensity"] > r[1, "intensity"], info = m)
     }
+})
+
+test_that("a negative reductionpercent keeps only the local maxima", {
+    x <- pm(1:9, c(1, 5, 2, 2, 8, 3, 1, 1, 4))
+    r <- unidecr:::.preprocessUniDec(x, list(reductionpercent = -1,
+        linflag = 0))
+    expect_equal(r, pm(c(2, 5, 9), c(5, 8, 4) / 8))
+    ## A wider window drops the maximum at m/z 2, and intthresh drops
+    ## the maxima below 0.7 of the largest intensity.
+    r <- unidecr:::.preprocessUniDec(x, list(reductionpercent = -3,
+        linflag = 0))
+    expect_equal(r[, "mz"], c(5, 9))
+    r <- unidecr:::.preprocessUniDec(x, list(reductionpercent = -1,
+        intthresh = 0.7, linflag = 0))
+    expect_equal(unname(r[, "mz"]), 5)
 })

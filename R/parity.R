@@ -11,3 +11,13 @@
     x <- .preprocessUniDec(as.matrix(raw[, c("mz", "intensity")]), config)
     data.frame(mz = x[, "mz"], intensity = x[, "intensity"])
 }
+
+## The whole pipeline from a raw spectrum (data frame mz, intensity):
+## preprocessing, deconvolution, peak picking and scores.
+.parityRun <- function(raw, config) {
+    res <- .runUniDec(as.matrix(raw[, c("mz", "intensity")]), config)
+    list(processed = data.frame(mz = res$processed[, "mz"],
+            intensity = res$processed[, "intensity"]),
+        mass = res$mass, fit = res$fit, peaks = res$peaks,
+        rsquared = res$rsquared, uniscore = res$uniscore)
+}

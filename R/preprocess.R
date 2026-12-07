@@ -11,8 +11,7 @@
 ## Every function takes and returns a peaks matrix: a two-column numeric
 ## matrix with columns "mz" and "intensity", m/z in increasing order.
 ##
-## Steps not ported (isotope mode, and the peak detection that a
-## negative reductionpercent asks for) stop with an error, so that
+## The step not ported (isotope mode) stops with an error, so that
 ## unidecr never silently ignores a setting.
 
 #' Preprocess a spectrum as Python UniDec does
@@ -20,8 +19,9 @@
 #' Internal. Runs UniDec's 1D preprocessing on one spectrum, in the order
 #' of `tools.dataprep()`: crop, smash, detector-efficiency correction,
 #' Gaussian smoothing, linearisation, background subtraction, data
-#' reduction, normalisation, intensity threshold, removal of inner zeros
-#' and merging of duplicate m/z values.
+#' reduction, normalisation, intensity threshold, peak detection (with a
+#' negative reductionpercent), removal of inner zeros and merging of
+#' duplicate m/z values.
 #'
 #' @param x peaks matrix: numeric matrix with columns `mz` and
 #'     `intensity`, m/z in increasing order.
@@ -82,6 +82,19 @@
     ## negative intensities to 0.
     x <- .thresholdIntensity(x, if (cfg$intthresh > 0) cfg$intthresh else 0)
 
+    ## Peak detection: a negative reductionpercent keeps only the local
+    ## maxima within -reductionpercent points on either side that lie
+    ## above intthresh times the largest intensity (UniDec's peakdetect()
+    ## with these settings, see .peakDetectUniDec()).
+    if (cfg$reductionpercent < 0) {
+        p <- .peakDetectUniDec(x, window = -cfg$reductionpercent,
+            threshold = cfg$intthresh, norm = 1)
+        if (!nrow(p))
+            stop("peak detection (negative reductionpercent) found no ",
+                "peaks")
+        x <- cbind(mz = p$mass, intensity = p$height)
+    }
+
     ## Clean-up.
     if (cfg$linflag == 2)
         x <- .removeMiddleZeros(x)
@@ -133,9 +146,6 @@
 .stopIfNotPorted <- function(cfg) {
     if (cfg$isomode != 0)
         stop("isotope mode (isomode) is not implemented in unidecr")
-    if (cfg$reductionpercent < 0)
-        stop("a negative reductionpercent (peak detection) is not ",
-            "implemented yet in unidecr")
     if (cfg$smashflag == 1 && !nrow(cfg$smashlist))
         stop("smashflag is 1 but 'smashlist' is empty")
     if (cfg$mzbins > 0 && !cfg$linflag %in% 0:4)
