@@ -14,19 +14,23 @@ exportMethods(show)
 exportMethods(spectra)
 importClassesFrom(ProtGenerics,Param)
 importClassesFrom(Spectra,Spectra)
-importFrom(BiocParallel,SerialParam)
-importFrom(BiocParallel,bpmapply)
+importFrom(BiocParallel,
+  SerialParam,
+  bpmapply
+)
 importFrom(Rcpp,sourceCpp)
-importFrom(methods,is)
-importFrom(methods,new)
-importFrom(methods,prototype)
-importFrom(methods,setClass)
-importFrom(methods,setGeneric)
-importFrom(methods,setMethod)
-importFrom(methods,setValidity)
-importFrom(methods,show)
-importFrom(methods,slot)
-importFrom(methods,validObject)
+importFrom(methods,
+  is,
+  new,
+  prototype,
+  setClass,
+  setGeneric,
+  setMethod,
+  setValidity,
+  show,
+  slot,
+  validObject
+)
 importMethodsFrom(ProtGenerics,peaksData)
 importMethodsFrom(ProtGenerics,spectra)
 useDynLib(unidecr, .registration = TRUE)

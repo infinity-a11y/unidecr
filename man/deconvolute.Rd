@@ -29,8 +29,8 @@ per data point or mass and charge state) in the result. They are
 needed to re-score peaks; \code{FALSE} saves memory with many spectra.
 Default \code{TRUE}.}
 
-\item{BPPARAM}{a \link[BiocParallel:BiocParallelParam-class]{BiocParallel::BiocParallelParam} to deconvolve
-spectra in parallel. Default \code{\link[BiocParallel:SerialParam-class]{BiocParallel::SerialParam()}}.}
+\item{BPPARAM}{a \link[BiocParallel:BiocParallelParam]{BiocParallel::BiocParallelParam} to deconvolve
+spectra in parallel. Default \code{\link[BiocParallel:SerialParam]{BiocParallel::SerialParam()}}.}
 }
 \value{
 A \link{UniDecResult}.
