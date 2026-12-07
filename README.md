@@ -1,6 +1,6 @@
 # unidecr <img src="man/figures/logo.png" align="right" height="200" alt="unidecr logo" />
 
-> Working name. Development status: **pre-alpha skeleton**. No
+> Development status: **pre-alpha**. No user-facing
 > deconvolution functionality yet.
 
 `unidecr` will provide an R interface, via Rcpp, to the C core of
@@ -26,7 +26,7 @@ Building from source requires the single-precision FFTW library; see
 ## UniDec attribution
 
 UniDec was developed by Michael T. Marty and colleagues. Its C sources
-will be vendored unmodified under `src/unidec/` and remain under their
+are vendored unmodified under `src/unidec/` and remain under their
 original copyright and license.
 
 ## Citation

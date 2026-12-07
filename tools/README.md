@@ -46,7 +46,18 @@ scope), build scripts, the prebuilt `libunideclib.so`, and
 not compile as released (see below); our own bridge in `src/` will
 reproduce their call path (D-003).
 
-### What blocks building the vendored core (v.9.0.2)
+### Development pin (D-018)
+
+The release tags up to v.9.0.2 cannot be built inside R (see below).
+The changes that fix this (`udcompat.h` with `-DUNIDEC_R`, and
+`-DUNIDEC_NO_HDF5`) are not in a public release yet, so `src/unidec/`
+currently holds a development commit of UniDec, copied by hand and
+recorded in `UPSTREAM` with `Mode: manual` and SHA-256 sums. Syncing a
+tag over it needs `--force`; `--check` works as before and still runs
+in CI. Before the first release or a Bioconductor submission,
+`src/unidec/` is synced again from a public release tag.
+
+### What blocked building the vendored core (v.9.0.2)
 
 These need upstream changes, not local patches:
 

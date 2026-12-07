@@ -1,3 +1,16 @@
+# unidecr 0.99.2
+
+- The vendored UniDec 1D core in `src/unidec/` is now compiled into the
+  package (`-DUNIDEC_R -DUNIDEC_NO_HDF5`, linked only against FFTW).
+  It is pinned to a development commit of UniDec until a public
+  release contains the changes this needs.
+- Internal binding `.runUniDecCore()` runs the deconvolution core on a
+  preprocessed spectrum with a UniDec configuration file or a list of
+  its keywords. The core parity test against Python UniDec now runs
+  (GroEL, BSA, POPC nanodisc) and compares masses on the shared axis.
+- Object files are no longer left in source tarballs built on Windows
+  (`cleanup.win`, `.Rbuildignore`).
+
 # unidecr 0.99.1
 
 - Package website: `_pkgdown.yml` and a GitHub Actions workflow that

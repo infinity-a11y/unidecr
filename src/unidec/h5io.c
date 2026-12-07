@@ -16,18 +16,19 @@
 
 #include "h5io.h"
 
+#ifndef UNIDEC_NO_HDF5
 
 int check_group(const hid_t file_id, char *dataname)
 {
 	const int status = H5Lexists(file_id, dataname, H5P_DEFAULT);
-	if (status == 0) { printf("Dataset %s does not exist. Error.\n", dataname); exit(12); }
+	if (status == 0) { UD_PRINTF("Dataset %s does not exist. Error.\n", dataname); UD_EXIT(12); }
 	return status;
 }
 
 int check_group_noexit(const hid_t file_id, char* dataname, const int silent)
 {
 	const int status = H5Lexists(file_id, dataname, H5P_DEFAULT);
-	if (status == 0 && silent==0) { printf("Dataset %s does not exist.\n", dataname);}
+	if (status == 0 && silent==0) { UD_PRINTF("Dataset %s does not exist.\n", dataname);}
 	return status;
 }
 
@@ -261,7 +262,7 @@ int int_attr(const hid_t file_id, const char *gname, char * attr_name, int value
 	int attr[1] = { 0 };
 	if (x == 1){
 		const herr_t y = H5LTget_attribute_int(file_id, gname, attr_name, attr);
-		if (y < 0) { printf("Error with: %s\n", attr_name); }
+		if (y < 0) { UD_PRINTF("Error with: %s\n", attr_name); }
 		else{ value = attr[0]; }
 	}
 	H5Gclose(dset_id);
@@ -275,7 +276,7 @@ float float_attr(const hid_t file_id, const char *gname, char * attr_name, float
 	float attr[1] = { 0 };
 	if (x == 1){
 		const herr_t y = H5LTget_attribute_float(file_id, gname, attr_name, attr);
-		if (y < 0) { printf("Error with: %s\n", attr_name); }
+		if (y < 0) { UD_PRINTF("Error with: %s\n", attr_name); }
 		else { value = attr[0]; }
 	}
 	H5Gclose(dset_id);
@@ -336,11 +337,14 @@ Config mh5LoadConfig(Config config, hid_t file_id)
 	config.nativezub=float_attr(file_id, "/config", "nativezub", config.nativezub);
 	config.nativezlb=float_attr(file_id, "/config", "nativezlb", config.nativezlb);
 	config.intthresh=float_attr(file_id, "/config", "intthresh", config.intthresh);
-	config.peakshapeinflate=float_attr(file_id, "/config", "peakshapeinflate", config.peakshapeinflate);
 	//IM Parameters
 	config.csig =float_attr(file_id, "/config", "csig", config.csig);
-	// Shared chromatography peak width used by UCCD and HDF5 UniChrom.
 	config.dtsig = float_attr(file_id, "/config", "dtsig", config.dtsig);
+	const int im_project = int_attr(file_id, "/config", "imflag", 0);
+	const int cd_project = int_attr(file_id, "/config", "cdmsflag", 0);
+	if (im_project == 1) {
+		config.csig = float_attr(file_id, "/config", "ccssig", config.csig);
+	}
 	config.UClineardecon = int_attr(file_id, "/config", "UClineardecon", 1);
 	config.UCtype = int_attr(file_id, "/config", "UCtype", 0);
 	config.ccsub = float_attr(file_id, "/config", "ccsub", config.ccsub);
@@ -356,6 +360,8 @@ Config mh5LoadConfig(Config config, hid_t file_id)
 	config.tcal3 = float_attr(file_id, "/config", "tcal3", config.tcal3);
 	config.tcal4 = float_attr(file_id, "/config", "tcal4", config.tcal4);
 	config.edc = float_attr(file_id, "/config", "edc", config.edc);
+	config.nativeccsub = float_attr(file_id, "/config", "nativeccsub", config.nativeccsub);
+	config.nativeccslb = float_attr(file_id, "/config", "nativeccslb", config.nativeccslb);
 	config.nativeccsub = float_attr(file_id, "/config", "ubnativeccs", config.nativeccsub);
 	config.nativeccslb = float_attr(file_id, "/config", "lbnativeccs", config.nativeccslb);
 	config.len = float_attr(file_id, "/config", "driftlength", config.len);
@@ -366,6 +372,20 @@ Config mh5LoadConfig(Config config, hid_t file_id)
 	config.noiseflag = int_attr(file_id, "/config", "noiseflag", config.noiseflag);
 
 	config.metamode = int_attr(file_id, "/config", "metamode", config.metamode);
+	if (config.metamode != -2 && !im_project && !cd_project) {
+		const int legacy_fast = config.rawflag == 2 || config.rawflag == 3;
+		config.meta_fast = int_attr(file_id, "/config", "meta_fast", legacy_fast) == 1;
+		if (legacy_fast) { config.rawflag -= 2; }
+		if (H5Aexists_by_name(file_id, "/config", "chromsig", H5P_DEFAULT) > 0) {
+			config.chromsig = float_attr(file_id, "/config", "chromsig", config.chromsig);
+		} else if (H5Lexists(file_id, "/ms_dataset", H5P_DEFAULT) > 0 &&
+		           H5Lexists(file_id, "/ms_dataset/0", H5P_DEFAULT) > 0 &&
+		           H5Aexists_by_name(file_id, "/ms_dataset/0", "scanmid", H5P_DEFAULT) > 0 &&
+		           H5Aexists_by_name(file_id, "/ms_dataset/0", "timestart", H5P_DEFAULT) > 0) {
+			// Generic scan collections may have scanstart, but UniChrom also writes scanmid.
+			config.chromsig = config.dtsig;
+		}
+	}
 	config.minmz = float_attr(file_id, "/config", "minmz", config.minmz);
 	config.maxmz = float_attr(file_id, "/config", "maxmz", config.maxmz);
 	config.mzbins = float_attr(file_id, "/config", "mzbins", config.mzbins);
@@ -395,11 +415,15 @@ Config mh5LoadConfig(Config config, hid_t file_id)
 
 }
 
+#endif // UNIDEC_NO_HDF5
+
 void strjoin(const char *s1, const char *s2, char *newstring)
 {
 	strcpy(newstring,  s1);
 	strcat(newstring,  s2);
 }
+
+#ifndef UNIDEC_NO_HDF5
 
 void makegroup(const hid_t file_id, const char *dataset)
 {
@@ -437,3 +461,56 @@ int question_rawgrid(const hid_t file_id)
 	return int_attr(file_id, "/config", "gridsflag", 0);
 }
 
+hid_t mh5openfile(const char *filename)
+{
+	return H5Fopen(filename, H5F_ACC_RDWR, H5P_DEFAULT);
+}
+
+void mh5closefile(const hid_t file_id)
+{
+	H5Fclose(file_id);
+}
+
+int mh5pathvalid(const hid_t file_id, const char *path)
+{
+	return (int)H5LTpath_valid(file_id, path, 1);
+}
+
+#else // UNIDEC_NO_HDF5
+
+// Built without HDF5 (UNIDEC_NO_HDF5). The 1D core reads its input from
+// memory or text files, so none of these functions are reached in normal
+// use. If one is, stop with a clear message instead of failing silently.
+static void no_hdf5(const char *function)
+{
+	UD_EPRINTF("UniDec was built without HDF5 support; %s() is unavailable.\n", function);
+	UD_EXIT(15);
+}
+
+int check_group(const hid_t file_id, char *dataname) { no_hdf5("check_group"); return 0; }
+int check_group_noexit(const hid_t file_id, char *dataname, const int silent) { no_hdf5("check_group_noexit"); return 0; }
+void delete_group(const hid_t file_id, const char *dataname) { no_hdf5("delete_group"); }
+int mh5getfilelength(const hid_t file_id, char *dataname) { no_hdf5("mh5getfilelength"); return 0; }
+int mh5readfile2d_axis_bounds(const hid_t file_id, const char *dataname, int *length, float *first, float *last) { no_hdf5("mh5readfile2d_axis_bounds"); return 0; }
+void mh5readfile2dcolumn(const hid_t file_id, char *dataname, float *outdata, const int col) { no_hdf5("mh5readfile2dcolumn"); }
+void mh5readfile2d(const hid_t file_id, char *dataname, const int lengthmz, float *dataMZ, float *dataInt) { no_hdf5("mh5readfile2d"); }
+void mh5readfile3d(const hid_t file_id, char *dataname, const int lengthmz, float *dataMZ, float *dataInt, float *data3) { no_hdf5("mh5readfile3d"); }
+void mh5readfile1d(const hid_t file_id, char *dataname, float *data) { no_hdf5("mh5readfile1d"); }
+void mh5writefile1d(const hid_t file_id, const char *dataname, const int length, const float *data1) { no_hdf5("mh5writefile1d"); }
+void mh5writefile2d(const hid_t file_id, const char *dataname, const int length, const float *data1, const float *data2) { no_hdf5("mh5writefile2d"); }
+void mh5writefile2d_grid(const hid_t file_id, const char *dataname, const int length1, const int length2, const float *data1) { no_hdf5("mh5writefile2d_grid"); }
+int int_attr(const hid_t file_id, const char *gname, char *attr_name, int value) { no_hdf5("int_attr"); return value; }
+float float_attr(const hid_t file_id, const char *gname, char *attr_name, float value) { no_hdf5("float_attr"); return value; }
+void write_attr_int(const hid_t file_id, const char *gname, const char *attr_name, const int value) { no_hdf5("write_attr_int"); }
+void write_attr_float(const hid_t file_id, const char *gname, const char *attr_name, const float value) { no_hdf5("write_attr_float"); }
+Config mh5LoadConfig(Config config, hid_t file_id) { no_hdf5("mh5LoadConfig"); return config; }
+void makegroup(const hid_t file_id, const char *dataset) { no_hdf5("makegroup"); }
+void set_needs_grids(const hid_t file_id) { no_hdf5("set_needs_grids"); }
+void set_got_grids(const hid_t file_id) { no_hdf5("set_got_grids"); }
+int question_grids(const hid_t file_id) { no_hdf5("question_grids"); return 0; }
+int question_rawgrid(const hid_t file_id) { no_hdf5("question_rawgrid"); return 0; }
+hid_t mh5openfile(const char *filename) { no_hdf5("mh5openfile"); return -1; }
+void mh5closefile(const hid_t file_id) { no_hdf5("mh5closefile"); }
+int mh5pathvalid(const hid_t file_id, const char *path) { no_hdf5("mh5pathvalid"); return 0; }
+
+#endif // UNIDEC_NO_HDF5

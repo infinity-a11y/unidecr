@@ -57,6 +57,10 @@ jobs:
           r-version: ${{ matrix.config.r }}
           use-public-rspm: true
 
+      ## Offline check: compares src/unidec/ with the SHA-256 sums in
+      ## src/unidec/UPSTREAM, so hand edits fail here. It fetches
+      ## nothing; automated syncing from upstream is paused while the
+      ## core is pinned by hand to a development commit (D-018).
       - name: Check vendored UniDec sources match src/unidec/UPSTREAM
         if: runner.os == 'Linux'
         run: Rscript tools/sync_unidec.R --check

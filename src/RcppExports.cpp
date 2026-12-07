@@ -20,6 +20,20 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// udRunCore
+Rcpp::List udRunCore(std::string configFile, Rcpp::NumericVector mz, Rcpp::NumericVector intensity, bool verbose);
+RcppExport SEXP _unidecr_udRunCore(SEXP configFileSEXP, SEXP mzSEXP, SEXP intensitySEXP, SEXP verboseSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< std::string >::type configFile(configFileSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type mz(mzSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type intensity(intensitySEXP);
+    Rcpp::traits::input_parameter< bool >::type verbose(verboseSEXP);
+    rcpp_result_gen = Rcpp::wrap(udRunCore(configFile, mz, intensity, verbose));
+    return rcpp_result_gen;
+END_RCPP
+}
 // unidecrVersion
 std::string unidecrVersion();
 RcppExport SEXP _unidecr_unidecrVersion() {
@@ -33,6 +47,7 @@ END_RCPP
 
 static const R_CallMethodDef CallEntries[] = {
     {"_unidecr_fftwVersion", (DL_FUNC) &_unidecr_fftwVersion, 0},
+    {"_unidecr_udRunCore", (DL_FUNC) &_unidecr_udRunCore, 4},
     {"_unidecr_unidecrVersion", (DL_FUNC) &_unidecr_unidecrVersion, 0},
     {NULL, NULL, 0}
 };

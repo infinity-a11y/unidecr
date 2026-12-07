@@ -17,7 +17,7 @@ exists to verify that the compiled-code toolchain works.
 \section{UniDec attribution}{
 
 UniDec was developed by Michael T. Marty and colleagues. Its C sources
-will be vendored unmodified under \verb{src/unidec/} and remain under their
+are vendored unmodified under \verb{src/unidec/} and remain under their
 original copyright and license. If you use this package, please cite
 the original UniDec publication (see \code{citation("unidecr")}):
 

@@ -1,3 +1,16 @@
 ## Template for src/Makevars; filled in by ./configure.
-PKG_CPPFLAGS = @FFTW_CFLAGS@
-PKG_LIBS = @FFTW_LIBS@
+##
+## Builds the vendored UniDec 1D core in src/unidec/ together with our
+## own C++ files in src/. R compiles only what OBJECTS lists, so the
+## UniDec sources are named here explicitly.
+##   -DUNIDEC_R        route UniDec's printing and exits to R
+##                     (Rprintf/REprintf/Rf_error; see unidec/udcompat.h)
+##   -DUNIDEC_NO_HDF5  build without HDF5 file I/O (R passes data in
+##                     memory, so HDF5 is never needed)
+## The core is built serially (no OpenMP) for now.
+UD_SRC = UD_analysis.c UD_dataproc.c UD_score.c h5io.c udcore.c \
+    udio.c udmain.c udstruct.c udtools.c
+OBJECTS = RcppExports.o fftw_probe.o unidecr_stub.o unidec_core.o \
+    $(UD_SRC:%.c=unidec/%.o)
+PKG_CPPFLAGS = @FFTW_CFLAGS@ -DUNIDEC_R -DUNIDEC_NO_HDF5 -Iunidec
+PKG_LIBS = @FFTW_LIBS@ -lm

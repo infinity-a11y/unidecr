@@ -89,8 +89,8 @@ flowchart TB
 
     subgraph engine["Engine binding (src/, Rcpp)"]
         direction TB
-        E1[".udConfig(param)<br/>SetDefaultConfig + fill"]:::blocked
-        E2[".udRunCore(config, mz, intensity)<br/>run_unidec_core"]:::experimental
+        E1[".writeUniDecConfig(list, file)<br/>keywords to config file"]:::exists
+        E2[".runUniDecCore(mz, intensity, config)<br/>run_unidec_core via .udRunCore"]:::exists
         E3[".trimMassAxis<br/>as the UniDec CLI writer"]:::planned
         E1 --> E2 --> E3
     end
@@ -176,7 +176,10 @@ flowchart TB
   ports of UniDec's own algorithms, because parity needs UniDec's exact
   smoothing, linearisation and background subtraction rather than the
   MsCoreUtils variants.
-- `.udRunCore` exists only on the throwaway branch
-  `claude/project-thread-xzj37e` (hand-patched `src/unidec/`, not
-  mergeable under D-011). It moves to `main` once a UniDec tag contains
-  the shim and HDF5-optional changes. `.udConfig` needs the same tag.
+- `.runUniDecCore()` (R) checks its arguments and calls `.udRunCore()`
+  (C++, `src/unidec_core.cpp`). The configuration is a UniDec config
+  file or a named list of its keywords, written to a temporary file and
+  read by UniDec's own `LoadConfig()`; a `UniDecParam` class will later
+  produce that list. The vendored core is a development commit pinned
+  by hand (D-018) until a public release contains the R shim and the
+  HDF5-free build.
