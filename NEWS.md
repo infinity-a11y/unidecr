@@ -1,3 +1,17 @@
+# unidecr 0.99.3
+
+- Internal preprocessing `.preprocessUniDec()`, a port of Python
+  UniDec's `tools.dataprep()` for the steps the parity spectra use: m/z
+  crop, background subtraction (UniDec subtypes 0 to 3), normalisation,
+  intensity threshold, removal of inner zeros and merging of duplicate
+  m/z. Settings of steps not ported yet stop with an error. The
+  preprocessing parity test now runs and matches Python UniDec exactly
+  on GroEL, BSA and POPC nanodisc.
+- `make_references.py` writes the raw and preprocessed spectra with 17
+  significant digits (full double precision); the reference files were
+  regenerated accordingly.
+- New dependency: MsCoreUtils.
+
 # unidecr 0.99.2
 
 - The vendored UniDec 1D core in `src/unidec/` is now compiled into the

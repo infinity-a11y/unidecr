@@ -41,8 +41,8 @@ UniDec ships for it:
 | File | Content |
 |------|---------|
 | `config.dat` | configuration exactly as passed to the UniDec core |
-| `input_raw.txt.gz` | spectrum as loaded (m/z, intensity) |
-| `input_processed.txt.gz` | spectrum after UniDec preprocessing |
+| `input_raw.txt.gz` | spectrum as loaded (m/z, intensity), 17 significant digits |
+| `input_processed.txt.gz` | spectrum after UniDec preprocessing, 17 significant digits |
 | `engine_input.txt.gz` | exact float32 input the C core read |
 | `mass.txt.gz` | deconvolved mass distribution (core output) |
 | `fit.txt.gz` | fitted spectrum on the processed m/z grid |

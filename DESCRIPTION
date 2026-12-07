@@ -1,7 +1,7 @@
 Package: unidecr
 Type: Package
 Title: Placeholder: R Interface to the UniDec Deconvolution Engine
-Version: 0.99.2
+Version: 0.99.3
 Authors@R: c(
     person("Marian", "Freisleben",
         email = "marian-freisleben@outlook.com",
@@ -18,7 +18,10 @@ Description: Placeholder. This package will provide an R interface to the
     toolchain.
 License: GPL-3
 Depends: R (>= 4.7.0)
-Imports: Rcpp
+Imports:
+    MsCoreUtils,
+    Rcpp,
+    stats
 LinkingTo: Rcpp
 Suggests: testthat (>= 3.0.0), knitr, rmarkdown, BiocStyle
 SystemRequirements: fftw3 (single precision, libfftw3f; GPL-2-or-later)
