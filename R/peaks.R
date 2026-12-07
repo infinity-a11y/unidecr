@@ -1,0 +1,366 @@
+## Peak picking and peak scores on the deconvolved mass distribution: a
+## port of Python UniDec's pick_peaks(), peakdetect(), setup_peaks(),
+## peaks_error_FWHM() and dscore() (UniDec v.9.0.2, unidec/engine.py and
+## unidec/tools.py) to R.
+##
+## Python UniDec picks and scores peaks in Python, after its C core has
+## run. The core's own C scoring (UD_score.c) finds the same peaks but
+## computes the scores in a slightly different way, so unidecr uses this
+## port, which matches Python UniDec, the parity reference (D-012).
+## Picking and scoring are separate steps: peaks from any picking method
+## can be scored, and peaks can be picked again with other settings
+## without running the deconvolution again.
+##
+## A mass distribution is a two-column numeric matrix with columns "mass"
+## and "intensity", masses in increasing order. Peaks are a data frame
+## with columns "mass" and "height".
+
+## UniDec's defaults for the keywords of peak picking and scoring
+## (unidec/modules/unidecstructure.py, v.9.0.2).
+.UNIDEC_PEAK_DEFAULTS <- list(peakwindow = 500, peakthresh = 0.1,
+    normthresh = 1, peaknorm = 1, massbins = 10, adductmass = 1.007276467,
+    orbimode = 0)
+
+## Fill in defaults and check the peak keywords of a UniDec configuration.
+.peakConfig <- function(config) {
+    if (!is.list(config))
+        stop("'config' must be a named list")
+    cfg <- .UNIDEC_PEAK_DEFAULTS
+    given <- intersect(names(config), names(cfg))
+    cfg[given] <- config[given]
+    for (k in names(cfg)) {
+        v <- suppressWarnings(as.numeric(cfg[[k]]))
+        if (length(v) != 1L || is.na(v))
+            stop("configuration keyword '", k, "' must be a single number")
+        cfg[[k]] <- v
+    }
+    if (cfg$massbins <= 0)
+        stop("'massbins' must be positive")
+    cfg
+}
+
+.checkMassMatrix <- function(x) {
+    if (is.data.frame(x))
+        x <- as.matrix(x)
+    if (!is.matrix(x) || !is.numeric(x) || ncol(x) != 2L)
+        stop("'x' must be a numeric matrix with two columns ",
+            "(mass, intensity)")
+    colnames(x) <- c("mass", "intensity")
+    if (anyNA(x) || !all(is.finite(x)))
+        stop("'x' must not contain missing or infinite values")
+    if (is.unsorted(x[, "mass"]))
+        stop("masses must be in increasing order")
+    x
+}
+
+#' Pick peaks in a deconvolved mass distribution
+#'
+#' Internal. `method = "unidec"` (the default) is UniDec's peak
+#' detection (peakdetect()): a point is a peak if it is the largest
+#' within `window` (in Da) on either side, no earlier point in that
+#' window has the same intensity, and it lies above `threshold`:
+#' - with `normthresh = 1` and `threshold <= 1`: above `threshold` times
+#'   the largest intensity;
+#' - with `normthresh = 1` and `threshold > 1`: above `threshold` times
+#'   a noise level, the 90 % quantile of the nonzero intensities (UniDec
+#'   picks the value at position round(0.9 n) of the sorted values);
+#' - with `normthresh = 0`: above `threshold` itself.
+#' `binsize` is the spacing of the mass axis (UniDec's massbins); the
+#' window in points is `window / binsize`, as in UniDec.
+#'
+#' `method = "localMaxima"` is the peak picking of
+#' `Spectra::pickPeaks()` from RforMassSpectrometry: local maxima within
+#' `halfWindowSize` points on either side ([MsCoreUtils::localMaxima()])
+#' that lie above `snr` times the noise ([MsCoreUtils::noise()], method
+#' `noise`, `"MAD"` or `"SuperSmoother"`). With `k > 0`, the mass of each
+#' peak is refined to the intensity-weighted mean of the `k` neighbouring
+#' points on either side ([MsCoreUtils::refineCentroids()], with
+#' `refineThreshold` and `descending`).
+#'
+#' @return `data.frame` with columns `mass` and `height`.
+#'
+#' @noRd
+.pickPeaks <- function(x, method = c("unidec", "localMaxima"),
+    window = 500, threshold = 0.1, normthresh = 1, binsize = 10,
+    halfWindowSize = 2L, noise = c("MAD", "SuperSmoother"), snr = 0,
+    k = 0L, refineThreshold = 0, descending = FALSE, ...) {
+    method <- match.arg(method)
+    x <- .checkMassMatrix(x)
+    if (method == "localMaxima") {
+        y <- x[, "intensity"]
+        n <- MsCoreUtils::noise(x[, "mass"], y, method = match.arg(noise),
+            ...)
+        p <- which(MsCoreUtils::localMaxima(y, hws = halfWindowSize) &
+            y > snr * n)
+        mass <- if (k > 0L) MsCoreUtils::refineCentroids(x[, "mass"], y,
+            p = p, k = k, threshold = refineThreshold,
+            descending = descending) else x[p, "mass"]
+        return(data.frame(mass = unname(mass), height = unname(y[p])))
+    }
+    .peakDetectUniDec(x, window = window / binsize, threshold = threshold,
+        norm = normthresh)
+}
+
+## Port of peakdetect() with a window in points, for a two-column matrix
+## (position, intensity) in increasing order of position; returns a
+## data frame (mass, height). Indices below are 1-based; the comments
+## give UniDec's 0-based expressions.
+.peakDetectUniDec <- function(x, window, threshold, norm) {
+    y <- x[, 2L]
+    n <- length(y)
+    none <- data.frame(mass = numeric(), height = numeric())
+    if (!n)
+        return(none)
+    if (norm == 1 && threshold > 1) {
+        ## Noise level: sdat[round(l1 * 90 / 100.)] of the sorted
+        ## nonzero intensities (R's round() also rounds half to even).
+        s <- sort(y[y > 0])
+        noiseLevel <- s[round(length(s) * 90 / 100) + 1L]
+        threshold <- noiseLevel * threshold / max(s)
+    }
+    maxval <- if (norm != 0) max(y) else 1
+    keep <- logical(n)
+    for (i in which(y > maxval * threshold)) {
+        ## start = int(i - window), end = int(i + window) + 1, clipped
+        ## to [0, length]; int() truncates towards 0.
+        i0 <- i - 1L
+        start <- max(0, trunc(i0 - window))
+        end <- min(n, trunc(i0 + window) + 1)
+        w <- y[(start + 1):end]
+        before <- if (start < i0) y[(start + 1):i0] else numeric()
+        keep[i] <- y[i] == max(w) && all(y[i] != before)
+    }
+    data.frame(mass = unname(x[keep, 1L]), height = unname(y[keep]))
+}
+
+## Position of the element of sorted `a` nearest to `target`, as
+## UniDec's nearest() (bisect_left, ties to the lower index); 1-based.
+.nearest <- function(a, target) {
+    i <- sum(a < target)
+    n <- length(a)
+    if (i <= 0L)
+        return(1L)
+    if (i >= n)
+        return(n)
+    if (abs(a[i + 1L] - target) > abs(a[i] - target)) i else i + 1L
+}
+
+## Normalise peak heights and the mass distribution as setup_peaks():
+## peaknorm 1 scales the highest peak to 100, peaknorm 2 the sum of the
+## peaks to 100, and any other value scales the peaks so that the
+## highest peak keeps its height relative to the largest intensity of
+## the mass distribution. Returns both.
+.normalizePeaks <- function(peaks, x, peaknorm = 1) {
+    norm <- switch(as.character(peaknorm),
+        "1" = max(peaks$height) / 100,
+        "2" = sum(peaks$height) / 100,
+        max(peaks$height) / max(x[, "intensity"]))
+    if (norm == 0)
+        norm <- 1
+    peaks$height <- peaks$height / norm
+    x[, "intensity"] <- x[, "intensity"] / norm
+    list(peaks = peaks, mass = x)
+}
+
+## Full width at half maximum of each peak, as peaks_error_FWHM(): from
+## the peak, walk outwards to the first point on either side at or below
+## half the peak's height. An interval more than 3:1 asymmetric is
+## shortened on its long side and flagged (badFWHM). Adds columns
+## errorFWHM, fwhmLow, fwhmHigh and badFWHM.
+.peaksFwhm <- function(peaks, x, level = 0.5) {
+    m <- x[, "mass"]
+    y <- x[, "intensity"]
+    n <- length(y)
+    div <- max(y) / max(peaks$height)
+    lo <- hi <- numeric(nrow(peaks))
+    bad <- logical(nrow(peaks))
+    for (p in seq_len(nrow(peaks))) {
+        idx <- .nearest(m, peaks$mass[p])
+        val <- peaks$height[p] * div * level
+        ## First point on either side at or below val; the edge of the
+        ## data if there is none.
+        left <- which(y[seq_len(idx - 1L)] <= val)
+        right <- which(y[seq_len(n - idx) + idx] <= val)
+        iStart <- if (length(left)) max(left) else 1L
+        iEnd <- if (length(right)) idx + min(right) else n
+        mlow <- m[iStart]
+        mhigh <- m[iEnd]
+        diff <- abs(c(mlow, mhigh) - peaks$mass[p])
+        width <- mhigh - mlow
+        r <- if (width != 0) diff / width else diff * 0
+        cutoff <- 0.75
+        if (r[1L] > cutoff) {
+            mlow <- peaks$mass[p] - diff[2L] * cutoff / (1 - cutoff)
+            bad[p] <- TRUE
+        } else if (r[2L] > cutoff) {
+            mhigh <- peaks$mass[p] + diff[1L] * cutoff / (1 - cutoff)
+            bad[p] <- TRUE
+        }
+        lo[p] <- mlow
+        hi[p] <- mhigh
+    }
+    peaks$errorFWHM <- hi - lo
+    peaks$fwhmLow <- lo
+    peaks$fwhmHigh <- hi
+    peaks$badFWHM <- bad
+    peaks
+}
+
+## np.average(values, weights) with UniDec's weighted_avg() guard.
+.weightedAvg <- function(values, weights) {
+    if (sum(weights) == 0)
+        return(0)
+    sum(values * weights) / sum(weights)
+}
+
+## a / b, or 0 if b is 0 (safedivide1()).
+.safeDivide <- function(a, b) if (b != 0) a / b else a * 0
+
+## score_minimum(): 1 if the dip `minimum` between a peak and its
+## neighbour reaches half the peak's height, falling linearly to 0 as the
+## dip rises to the full height.
+.scoreMinimum <- function(height, minimum) {
+    x1 <- height / 2
+    if (minimum > x1) 1 - (minimum - x1) / (height - x1) else 1
+}
+
+## Mass window around a peak for the scores: the FWHM interval widened
+## xfwhm times on either side; a side of zero width becomes
+## massbins * xfwhm.
+.scoreWindow <- function(peak, massbins, xfwhm) {
+    d <- abs(c(peak$fwhmLow, peak$fwhmHigh) - peak$mass) * xfwhm
+    d[d == 0] <- massbins * xfwhm
+    c(peak$mass - d[1L], peak$mass + d[2L])
+}
+
+#' Score peaks as UniDec's DScore
+#'
+#' Internal. Port of dscore() with its defaults (xfwhm = 2, power = 2,
+#' scores on the fit). For each peak, the DScore is the product of four
+#' scores between 0 and 1:
+#' - `mscore` (peak shape): how well each charge state's mass
+#'   distribution around the peak matches their sum;
+#' - `uscore` (uniqueness): how much of the fitted spectrum at the peak's
+#'   m/z values, per charge state, this peak explains;
+#' - `fscore` (FWHM): penalises peaks that are not separated from their
+#'   neighbours by a dip to half height;
+#' - `cs_score` (charge states): penalises charge-state distributions
+#'   with more than one maximum.
+#' The UniScore is the mean DScore, weighted by squared peak height,
+#' times the R squared of the fit.
+#'
+#' @param peaks `data.frame` from `.peaksFwhm()`.
+#' @param mass mass distribution matrix (mass, intensity), the one the
+#'     peaks were normalised with.
+#' @param massgrid,mzgrid intensity per mass (or per data point) and
+#'     charge state, from `.runUniDecCore()`.
+#' @param mz `numeric`, m/z values of the spectrum the core received.
+#' @param fit `numeric`, the core's fit at `mz`.
+#' @param charges `integer`, the charge states (columns of the grids).
+#' @param cfg list from `.peakConfig()`.
+#' @param rsquared `numeric(1)`, R squared of the fit.
+#'
+#' @return `list` with `peaks` (with columns `dscore`, `mscore`,
+#'     `uscore`, `fscore`, `cs_score` added) and `uniscore`.
+#'
+#' @noRd
+.scorePeaks <- function(peaks, mass, massgrid, mzgrid, mz, fit, charges,
+    cfg, rsquared, xfwhm = 2, power = 2) {
+    np <- nrow(peaks)
+    if (!np)
+        return(list(peaks = peaks, uniscore = 0))
+    if (nrow(massgrid) != nrow(mass) || nrow(mzgrid) != length(mz) ||
+        ncol(massgrid) != length(charges) || ncol(mzgrid) != length(charges))
+        stop("grids do not match the mass distribution or the spectrum")
+    m <- mass[, "mass"]
+    sc <- matrix(NA_real_, np, 4L,
+        dimnames = list(NULL, c("mscore", "uscore", "fscore", "cs_score")))
+    for (p in seq_len(np)) {
+        pk <- peaks[p, ]
+        win <- .scoreWindow(pk, cfg$massbins, xfwhm)
+        ## Mass grid around the peak: rows are masses, columns charges.
+        ints <- massgrid[m < win[2L] & m > win[1L], , drop = FALSE]
+        sc[p, "mscore"] <- .mscore(ints, power)
+        sc[p, "cs_score"] <- .csscore(ints)
+        sc[p, "uscore"] <- .uscore(win, mz, fit, mzgrid, charges,
+            cfg$adductmass, cfg$orbimode, power)
+        sc[p, "fscore"] <- .fscore(pk, mass, peaks$mass, cfg$massbins)
+    }
+    peaks$dscore <- apply(sc, 1L, prod)
+    peaks <- cbind(peaks, sc)
+    uniscore <- .weightedAvg(peaks$dscore, peaks$height^power) * rsquared
+    list(peaks = peaks, uniscore = uniscore)
+}
+
+## pks_mscore(): per charge state, 1 - sum |Y - X| / sum X, where Y is
+## that charge state's intensities over the masses and X the sum over all
+## charge states scaled to the same total; mean weighted by total^power.
+.mscore <- function(ints, power) {
+    msum <- rowSums(ints)
+    msum <- msum / max(msum)
+    sY <- colSums(ints)
+    rats <- vapply(seq_len(ncol(ints)), function(j) {
+        X <- msum * sY[j] / sum(msum)
+        1 - .safeDivide(sum(abs(ints[, j] - X)), sum(X))
+    }, numeric(1))
+    .weightedAvg(rats, sY^power)
+}
+
+## pks_csscore(): area of the summed charge-state distribution that rises
+## again on the way down from its maximum, relative to its total.
+.csscore <- function(ints) {
+    sumz <- colSums(ints)
+    sumz <- sumz / max(sumz)
+    zm <- which.max(sumz)
+    bad <- 0
+    for (path in list(seq.int(zm, length(sumz)), seq.int(zm, 1L))) {
+        low <- sumz[zm]
+        for (v in sumz[path[-1L]]) {
+            if (v < low) low <- v else bad <- bad + v - low
+        }
+    }
+    1 - .safeDivide(bad, sum(sumz))
+}
+
+## pks_uscore() with get_mzstack(fitdat = True): per charge state z, over
+## the m/z values of the peak's mass window, 1 - sum |fit - grid| /
+## sum fit; mean weighted by sum(grid)^power.
+.uscore <- function(win, mz, fit, mzgrid, charges, adductmass, orbimode,
+    power) {
+    rats <- weights <- numeric(length(charges))
+    for (j in seq_along(charges)) {
+        z <- charges[j]
+        w <- (win + z * adductmass) / z
+        sel <- mz <= w[2L] & mz >= w[1L]
+        X <- fit[sel]
+        Y <- mzgrid[sel, j]
+        if (orbimode == 1)
+            Y <- Y * z
+        rats[j] <- 1 - .safeDivide(sum(abs(X - Y)), sum(X))
+        weights[j] <- sum(Y)
+    }
+    .weightedAvg(rats, weights^power)
+}
+
+## pks_fscore(): penalise a flagged (asymmetric) FWHM by the dip on its
+## long side, and each other peak inside the FWHM interval by the dip
+## between the two peaks (score_minimum()).
+.fscore <- function(pk, mass, allMasses, massbins) {
+    m <- mass[, "mass"]
+    y <- mass[, "intensity"]
+    height <- y[.nearest(m, pk$mass)]
+    chopMin <- function(a, b) min(y[m <= b & m >= a])
+    f <- 1
+    lo <- pk$fwhmLow
+    hi <- pk$fwhmHigh
+    if (pk$badFWHM) {
+        f <- if (abs(lo - pk$mass) > abs(hi - pk$mass))
+            .scoreMinimum(height, chopMin(lo - massbins, pk$mass))
+        else .scoreMinimum(height, chopMin(pk$mass, hi + massbins))
+    }
+    for (o in allMasses[lo < allMasses & allMasses < pk$mass])
+        f <- f * .scoreMinimum(height, chopMin(o, pk$mass))
+    for (o in allMasses[pk$mass < allMasses & allMasses < hi])
+        f <- f * .scoreMinimum(height, chopMin(pk$mass, o))
+    f
+}
