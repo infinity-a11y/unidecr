@@ -35,12 +35,12 @@ results come back as `Spectra` objects and tables.
 The workflow has three parts, each as in UniDec:
 
 1. **Preprocessing**: crop the m/z range, subtract the background,
-   normalise, and other optional steps.
+    normalise, and other optional steps.
 2. **Deconvolution**: UniDec's core turns the m/z spectrum into a mass
-   distribution and a fitted spectrum.
+    distribution and a fitted spectrum.
 3. **Peak picking and scoring**: peaks in the mass distribution, each
-   with a DScore that rates how well it is supported, and a UniScore
-   for the whole spectrum.
+    with a DScore that rates how well it is supported, and a UniScore
+    for the whole spectrum.
 
 # Installation
 
