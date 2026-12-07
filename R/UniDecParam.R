@@ -86,8 +86,9 @@
 #'   detector-efficiency correction of TOF data; 0 (default) switches it
 #'   off.
 #' - `smoothWidth`: `numeric(1)`, width of the smoothing; for the UniDec
-#'   method the standard deviation of a Gaussian in data points. 0
-#'   (default) switches smoothing off.
+#'   method the standard deviation of a Gaussian in data points, for the
+#'   other methods the half window size in points (rounded). 0 (default)
+#'   switches smoothing off.
 #' - `smoothMethod`: `character(1)`, `"unidec"` (default, Gaussian
 #'   filter as in UniDec), `"MovingAverage"`, `"WeightedMovingAverage"`
 #'   or `"SavitzkyGolay"` (from [MsCoreUtils::smooth()]).
@@ -99,7 +100,10 @@
 #' - `backgroundType`: `integer(1)`, UniDec's background subtraction
 #'   type 0 to 5 (default 2, a curved minimum filter).
 #' - `backgroundWidth`: `numeric(1)`, width of the background
-#'   subtraction; 0 (default) switches it off.
+#'   subtraction; 0 (default) switches it off. For the UniDec method its
+#'   meaning depends on `backgroundType`; for `"SNIP"` it is the number of
+#'   iterations, for `"TopHat"` and `"median"` the half window size in
+#'   points (rounded); `"ConvexHull"` only needs it to be non-zero.
 #' - `backgroundMethod`: `character(1)`, `"unidec"` (default) or a
 #'   baseline method of [MsCoreUtils::estimateBaseline()]: `"SNIP"`,
 #'   `"TopHat"`, `"ConvexHull"`, `"median"`.

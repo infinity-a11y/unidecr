@@ -63,7 +63,7 @@ flowchart TB
 
     subgraph api["User entry point"]
         direction TB
-        A1["deconvolute(object, param, ..., BPPARAM)<br/>S4 generic; methods: Spectra, matrix"]:::planned
+        A1["deconvolute(object, param, ..., BPPARAM)<br/>S4 generic; methods: Spectra, matrix, data.frame"]:::exists
     end
 
     subgraph params["Parameters"]
@@ -118,13 +118,13 @@ flowchart TB
 
     subgraph run["Whole workflow (internal)"]
         direction TB
-        W1[".runUniDec(x, config, peakMethod)<br/>preprocess, core, peaks, scores"]:::exists
+        W1[".runUniDec(x, config, peakMethod, smoothMethod, backgroundMethod)<br/>preprocess, core, peaks, scores"]:::exists
     end
 
     subgraph result["Result object and accessors"]
         direction TB
-        O1["UniDecResult()<br/>S4 class + constructor, provenance"]:::planned
-        O2["spectra()  processedSpectra()"]:::planned
+        O1["UniDecResult()<br/>S4 class, constructor, provenance,<br/>length, [, show, spectra()"]:::exists
+        O2["processedSpectra()"]:::planned
         O3["massSpectra(result, type)<br/>profile or centroided Spectra"]:::planned
         O4["massPeaks()<br/>DataFrame of peaks and scores"]:::planned
         O5["rSquared()  uniScore()  param()"]:::planned

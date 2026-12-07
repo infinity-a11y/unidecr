@@ -142,8 +142,9 @@ half-widths whose intensities are set to 0. Default: none.
 detector-efficiency correction of TOF data; 0 (default) switches it
 off.
 \item \code{smoothWidth}: \code{numeric(1)}, width of the smoothing; for the UniDec
-method the standard deviation of a Gaussian in data points. 0
-(default) switches smoothing off.
+method the standard deviation of a Gaussian in data points, for the
+other methods the half window size in points (rounded). 0 (default)
+switches smoothing off.
 \item \code{smoothMethod}: \code{character(1)}, \code{"unidec"} (default, Gaussian
 filter as in UniDec), \code{"MovingAverage"}, \code{"WeightedMovingAverage"}
 or \code{"SavitzkyGolay"} (from \code{\link[MsCoreUtils:smooth]{MsCoreUtils::smooth()}}).
@@ -155,7 +156,10 @@ axis, 3 linear interpolation, 4 constant-resolution interpolation.
 \item \code{backgroundType}: \code{integer(1)}, UniDec's background subtraction
 type 0 to 5 (default 2, a curved minimum filter).
 \item \code{backgroundWidth}: \code{numeric(1)}, width of the background
-subtraction; 0 (default) switches it off.
+subtraction; 0 (default) switches it off. For the UniDec method its
+meaning depends on \code{backgroundType}; for \code{"SNIP"} it is the number of
+iterations, for \code{"TopHat"} and \code{"median"} the half window size in
+points (rounded); \code{"ConvexHull"} only needs it to be non-zero.
 \item \code{backgroundMethod}: \code{character(1)}, \code{"unidec"} (default) or a
 baseline method of \code{\link[MsCoreUtils:estimateBaseline]{MsCoreUtils::estimateBaseline()}}: \code{"SNIP"},
 \code{"TopHat"}, \code{"ConvexHull"}, \code{"median"}.

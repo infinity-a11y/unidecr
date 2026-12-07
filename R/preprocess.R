@@ -32,13 +32,22 @@
 #'     keeps it in a separate file) is a two-column matrix of window
 #'     centres and half-widths.
 #'
+#' @param smoothMethod,backgroundMethod `character(1)`, `"unidec"`
+#'     (default) for UniDec's own smoothing and background subtraction,
+#'     or one of the MsCoreUtils methods (see `.smoothStep()` and
+#'     `.backgroundStep()`); the widths still come from `smooth` and
+#'     `subbuff`.
+#'
 #' @return The preprocessed peaks matrix.
 #'
 #' @noRd
-.preprocessUniDec <- function(x, config = list()) {
+.preprocessUniDec <- function(x, config = list(),
+    smoothMethod = "unidec", backgroundMethod = "unidec") {
     x <- .checkPeaksMatrix(x)
     cfg <- .preprocessConfig(config)
     .stopIfNotPorted(cfg)
+    cfg$smoothMethod <- match.arg(smoothMethod, .SMOOTH_METHODS)
+    cfg$backgroundMethod <- match.arg(backgroundMethod, .BACKGROUND_METHODS)
 
     x <- .preprocessMz(x, cfg)
     x <- .preprocessIntensity(x, cfg)
@@ -69,9 +78,9 @@
     if (cfg$detectoreffva != 0)
         x <- .correctDetectorEfficiency(x, cfg$detectoreffva)
 
-    ## Gaussian smoothing, width in points.
+    ## Smoothing: UniDec's Gaussian filter, width in points.
     if (cfg$smooth > 0)
-        x <- .smoothIntensity(x, method = "gaussian", sigma = cfg$smooth)
+        x <- .smoothStep(x, cfg$smooth, cfg$smoothMethod)
 
     ## Linearisation (linflag 0, 1, 3, 4) or compression (linflag 2).
     if (cfg$mzbins > 0)
@@ -84,8 +93,8 @@
 .preprocessIntensity <- function(x, cfg) {
     ## Background subtraction; runs only if subbuff is not 0.
     if (cfg$subbuff != 0)
-        x <- .subtractBackground(x, method = "unidec",
-            subtype = cfg$subtype, subbuff = abs(cfg$subbuff))
+        x <- .backgroundStep(x, cfg$subtype, abs(cfg$subbuff),
+            cfg$backgroundMethod)
 
     ## Data reduction: zero the lowest reductionpercent % of points.
     if (cfg$reductionpercent > 0)
@@ -112,6 +121,32 @@
         x <- cbind(mz = p$mass, intensity = p$height)
     }
     x
+}
+
+## Smoothing with the method chosen in UniDecParam: "unidec" is UniDec's
+## Gaussian filter with standard deviation `width` points; the
+## MsCoreUtils methods use `width` (rounded) as their half window size.
+.smoothStep <- function(x, width, method = "unidec") {
+    if (method == "unidec")
+        return(.smoothIntensity(x, method = "gaussian", sigma = width))
+    .smoothIntensity(x, method = method,
+        halfWindowSize = max(1L, as.integer(round(width))))
+}
+
+## Background subtraction with the method chosen in UniDecParam: "unidec"
+## is UniDec's subtraction of type `subtype`; for the MsCoreUtils methods
+## `width` (rounded) is the number of iterations (SNIP) or the half
+## window size (TopHat, median); ConvexHull takes no width.
+.backgroundStep <- function(x, subtype, width, method = "unidec") {
+    if (method == "unidec")
+        return(.subtractBackground(x, method = "unidec", subtype = subtype,
+            subbuff = width))
+    w <- max(1L, as.integer(round(width)))
+    args <- switch(method,
+        SNIP = list(iterations = w),
+        TopHat = , median = list(halfWindowSize = w),
+        list())
+    do.call(.subtractBackground, c(list(x, method = method), args))
 }
 
 ## UniDec's defaults for the preprocessing keywords

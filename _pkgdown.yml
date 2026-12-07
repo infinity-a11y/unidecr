@@ -14,6 +14,12 @@ navbar:
     right: [search, github]
 
 reference:
+  - title: Deconvolution
+    desc: >
+      Run UniDec on spectra and hold its results.
+    contents:
+      - deconvolute
+      - UniDecResult
   - title: Parameters
     desc: >
       Settings of the UniDec workflow and import of UniDec
