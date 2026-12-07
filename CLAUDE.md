@@ -2,7 +2,7 @@
 
 ## Purpose
 
-`unidecr` (working name): Bioconductor / RforMassSpectrometry package
+`unidecr`: Bioconductor / RforMassSpectrometry package
 wrapping UniDec's C core (Marty et al., Anal. Chem. 2015) through Rcpp.
 
 ## Architecture
@@ -11,6 +11,8 @@ wrapping UniDec's C core (Marty et al., Anal. Chem. 2015) through Rcpp.
 - UniDec C sources vendored in `src/unidec/`, managed only by
   `tools/sync_unidec.R` (pinned tag, provenance recorded). Never edit
   them by hand.
+- `src/unidec/` may be pinned by hand to a development commit of UniDec
+  (D-018); switch to a public release tag before the first release.
 - No git submodules. No binaries in the repository.
 - Parity with Python UniDec (D-012): references in
   `tests/testthat/ref/` come only from `tools/parity/make_references.py`,
@@ -34,28 +36,40 @@ wrapping UniDec's C core (Marty et al., Anal. Chem. 2015) through Rcpp.
   author is always the developer: no `--author`, no `Co-Authored-By`
   trailers; AI help is disclosed only by the trailer.
 
+## Public text
+
+The repository will be public (D-019). Everything in it, and every
+commit message, branch name, PR title and PR body, contains technical
+content only:
+
+- No personal names, and no notes on collaborations, approvals,
+  meetings, people's availability, employers, private repositories or
+  other organisational arrangements. Write "the maintainer" or
+  "upstream" where a role is needed.
+- Exception: legally required or standard attribution, i.e. UniDec's
+  copyright holders as `cph` in `Authors@R`, `inst/COPYRIGHTS`, license
+  texts, citations of UniDec, and the package maintainer in
+  `Authors@R`, `inst/CITATION` and the vignette header.
+- Vendored upstream files in `src/unidec/` and UniDec's example data
+  are copied unchanged, whatever they contain.
+
 ## Licensing
 
 - Package: GPL-3.
-- UniDec code keeps its own license; check its clause 4 for
-  compatibility and attribution obligations before vendoring.
-- Add UniDec copyright holders as `cph` in `Authors@R` when sources
-  are vendored; confirm the list first. Placeholder (kept here because
-  `##` comments inside `Authors@R` break roxygen2):
-
-  ```
-  person("Michael T.", "Marty", role = "cph",
-      comment = c(ORCID = "0000-0001-8115-1772"))
-  ```
+- UniDec code keeps its own license; its clause 4 requires stating
+  that UniDec is used and passing on its citation request.
+- UniDec's copyright holders are listed as `cph` in `Authors@R` and in
+  `inst/COPYRIGHTS`; keep both in step with `src/unidec/LICENSE`.
 
 ## Decisions
 
-DECISIONS.md is the canonical log. Read it before changing
-architecture, dependencies, license or repository layout. Never edit an
-existing entry; propose a new entry instead and ask the user.
+DECISIONS.md is the canonical log of technical decisions. Read it
+before changing architecture, dependencies, license or repository
+layout. Never edit an existing entry; propose a new entry instead and
+ask the user.
 
 ## Open items
 
-- Final package name.
-- UniDec release tag to pin.
+- Public UniDec release tag to pin, replacing the development pin
+  (D-018).
 - fftw3f availability on Bioconductor builders (ask bioc-devel).
