@@ -214,7 +214,9 @@ based on MsCoreUtils).
 \item \code{peakWindow}: \code{numeric(1)}, for the UniDec method the window (Da) in
 which a peak must be the highest point. Default 500.
 \item \code{peakThreshold}: \code{numeric(1)}, for the UniDec method the minimum
-peak height relative to the highest peak. Default 0.1.
+peak height relative to the highest peak. Default 0.1. As in UniDec,
+a value above 1 (with \code{normThresh} 1) is a multiple of a noise level
+instead, the 90th percentile of the non-zero intensities.
 \item \code{normThresh} (1) and \code{peakNorm} (1): UniDec's peak normalisation
 settings.
 \item \code{halfWindowSize} (\code{2L}), \code{noise} (\code{"MAD"} or \code{"SuperSmoother"}),

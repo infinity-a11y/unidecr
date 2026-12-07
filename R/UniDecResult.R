@@ -19,32 +19,78 @@
 #' UniDec's result for each spectrum. The result of one spectrum is its
 #' preprocessed spectrum, the deconvolved mass distribution, the fitted
 #' spectrum, the charge state grids, the picked peaks with their scores,
-#' and the fit statistics (R-squared, UniScore). The masses are kept
-#' apart from the input spectra; they are never put into the m/z values
-#' of a `Spectra`, where m/z-based functions would misread them.
+#' and the fit statistics (R-squared, UniScore).
 #'
-#' Accessors that return these parts as `Spectra` objects and tables
-#' come with a later version. Available now:
-#' - `length(x)`: the number of spectra.
-#' - `spectra(x)`: the input spectra.
-#' - `x[i]`: the results of spectra `i` only.
+#' The input spectra stay as they are: masses are never written into
+#' their m/z values. The accessors below hand out the results as new
+#' `Spectra` objects and tables. Each new `Spectra` has one spectrum per
+#' input spectrum, in the same order, with the input's spectra variables
+#' (such as `rtime` or `dataOrigin`) and an in-memory backend.
 #'
 #' `UniDecResult()` returns an empty object.
+#'
+#' @section Accessors:
+#'
+#' - `length(object)`: the number of spectra.
+#' - `spectra(object)`: the input spectra.
+#' - `processedSpectra(object)`: the preprocessed spectra (m/z and
+#'   intensity as handed to the deconvolution, normalised if
+#'   `normalizeData = TRUE`).
+#' - `fitted(object)`: the spectra fitted by UniDec, at the m/z values of
+#'   the preprocessed spectra and on their intensity scale.
+#' - `massSpectra(object, type = "profile")`: the deconvolved mass
+#'   distributions. **The `mz` values of these spectra are neutral masses
+#'   in Da**, not m/z; use them only with functions that do not assume
+#'   m/z (plotting, `combineSpectra()`, export, ...). Spectra variables
+#'   `uniScore` and `rSquared` hold the fit statistics.
+#'   `type = "peaks"` returns the picked peaks instead, as centroided
+#'   spectra (mass, height), with the peak scores (`dScore`, `uScore`,
+#'   `mScore`, `csScore`, `fScore`) and the peak width (`fwhm`) as peaks
+#'   variables.
+#' - `massPeaks(object)`: a `DataFrame` with one row per peak of all
+#'   spectra: `spectrumIndex` (position of the spectrum in `object`),
+#'   `mass`, `height`, the full width at half maximum (`fwhm`) and its
+#'   bounds (`fwhmLow`, `fwhmHigh`), `badFwhm` (`TRUE` if the width could
+#'   not be measured on both sides), the DScore (`dScore`) and its
+#'   components: uniqueness and fit (`uScore`), mass peak shape
+#'   (`mScore`), charge state distribution (`csScore`) and FWHM
+#'   (`fScore`).
+#' - `uniScore(object)`, `rSquared(object)`: `numeric`, one value per
+#'   spectrum: UniDec's UniScore and the R-squared of the fit.
+#' - `param(object)`: the [UniDecParam] used.
+#' - `object[i]`: the results of spectra `i` only.
 #'
 #' @param x,object a `UniDecResult`.
 #'
 #' @param i `integer` or `logical`, the spectra to keep.
 #'
+#' @param type for `massSpectra()`: `"profile"` (default) for the mass
+#'     distributions, `"peaks"` for the picked peaks.
+#'
 #' @param j,drop,... ignored.
 #'
-#' @return `UniDecResult()` and `[` return a `UniDecResult`; `length()`
-#'     an `integer(1)`; `spectra()` a `Spectra`.
+#' @return See section *Accessors*. `UniDecResult()` returns an empty
+#'     `UniDecResult`.
 #'
 #' @seealso [deconvolute()], [UniDecParam()]
 #'
-#'
 #' @examples
 #' UniDecResult()
+#'
+#' ## A simulated spectrum of a 20 kDa protein with charges 10 to 20.
+#' mz <- seq(900, 2200, by = 0.5)
+#' centres <- (20000 + 10:20 * 1.007276467) / 10:20
+#' intensity <- rowSums(sapply(centres, function(m)
+#'     exp(-(mz - m)^2 / (2 * 1.5^2))))
+#' res <- deconvolute(cbind(mz = mz, intensity = intensity),
+#'     UniDecParam(chargeRange = c(5, 30), massRange = c(10000, 30000)))
+#'
+#' massPeaks(res)
+#' uniScore(res)
+#' rSquared(res)
+#' massSpectra(res)
+#' pk <- massSpectra(res, type = "peaks")
+#' Spectra::peaksData(pk, columns = Spectra::peaksVariables(pk))[[1L]]
 #'
 #' @name UniDecResult
 NULL
@@ -152,6 +198,123 @@ setMethod("show", "UniDecResult", function(object) {
             sep = "")
     invisible(NULL)
 })
+
+## ---- Accessors ----------------------------------------------------------
+
+#' @rdname UniDecResult
+#'
+#' @exportMethod param
+setMethod("param", "UniDecResult", function(object, ...) object@param)
+
+#' @rdname UniDecResult
+#'
+#' @exportMethod uniScore
+setMethod("uniScore", "UniDecResult", function(object, ...)
+    vapply(object@results, function(r) r$uniscore, numeric(1)))
+
+#' @rdname UniDecResult
+#'
+#' @exportMethod rSquared
+setMethod("rSquared", "UniDecResult", function(object, ...)
+    vapply(object@results, function(r) r$rsquared, numeric(1)))
+
+#' @rdname UniDecResult
+#'
+#' @exportMethod processedSpectra
+setMethod("processedSpectra", "UniDecResult", function(object, ...) {
+    .resultSpectra(object@spectra,
+        lapply(object@results, function(r) r$processed))
+})
+
+#' @rdname UniDecResult
+#'
+#' @importFrom stats fitted
+#'
+#' @exportMethod fitted
+setMethod("fitted", "UniDecResult", function(object, ...) {
+    .resultSpectra(object@spectra, lapply(object@results, function(r)
+        cbind(mz = r$processed[, "mz"], intensity = r$fit)))
+})
+
+#' @rdname UniDecResult
+#'
+#' @exportMethod massSpectra
+setMethod("massSpectra", "UniDecResult", function(object,
+    type = c("profile", "peaks"), ...) {
+    type <- match.arg(type)
+    stats <- list(uniScore = uniScore(object), rSquared = rSquared(object))
+    if (type == "profile") {
+        pk <- lapply(object@results, function(r)
+            cbind(mz = r$mass[, "mass"], intensity = r$mass[, "intensity"]))
+        return(.resultSpectra(object@spectra, pk, extra = stats))
+    }
+    pk <- lapply(object@results, function(r) {
+        p <- .peakTable(r$peaks)
+        p <- p[order(p$mass), , drop = FALSE]
+        data.frame(mz = p$mass, intensity = p$height,
+            p[, .PEAK_SCORE_VARIABLES, drop = FALSE])
+    })
+    .resultSpectra(object@spectra, pk, centroided = TRUE, extra = stats,
+        peaksVariables = c("mz", "intensity", .PEAK_SCORE_VARIABLES))
+})
+
+#' @rdname UniDecResult
+#'
+#' @importFrom S4Vectors DataFrame
+#'
+#' @exportMethod massPeaks
+setMethod("massPeaks", "UniDecResult", function(object, ...) {
+    pk <- lapply(seq_along(object@results), function(i) {
+        p <- .peakTable(object@results[[i]]$peaks)
+        cbind(spectrumIndex = rep(i, nrow(p)), p)
+    })
+    if (!length(pk))
+        pk <- list(cbind(spectrumIndex = integer(), .peakTable(NULL)))
+    DataFrame(do.call(rbind, pk), check.names = FALSE)
+})
+
+## Peak table columns: public name = internal name of .scorePeaks().
+.PEAK_COLUMNS <- c(mass = "mass", height = "height", fwhm = "errorFWHM",
+    fwhmLow = "fwhmLow", fwhmHigh = "fwhmHigh", badFwhm = "badFWHM",
+    dScore = "dscore", uScore = "uscore", mScore = "mscore",
+    csScore = "cs_score", fScore = "fscore")
+
+## Numeric peak variables of massSpectra(type = "peaks").
+.PEAK_SCORE_VARIABLES <- c("fwhm", "dScore", "uScore", "mScore",
+    "csScore", "fScore")
+
+## The peaks of one spectrum with the public column names. Columns that
+## the peak picking did not produce (no peaks found) are NA.
+.peakTable <- function(p) {
+    n <- if (is.null(p)) 0L else nrow(p)
+    out <- lapply(names(.PEAK_COLUMNS), function(nm) {
+        v <- if (!is.null(p)) p[[.PEAK_COLUMNS[[nm]]]]
+        if (is.null(v))
+            v <- if (nm == "badFwhm") rep(NA, n) else rep(NA_real_, n)
+        if (nm == "badFwhm") as.logical(v) else as.numeric(v)
+    })
+    names(out) <- names(.PEAK_COLUMNS)
+    as.data.frame(out, optional = TRUE)
+}
+
+## A Spectra with the spectra variables of `sp` (in-memory backend) and
+## the peaks in `peaks` (a list of matrices or data frames, one per
+## spectrum, with columns mz and intensity and any `peaksVariables`).
+## `extra` is a named list of further spectra variables.
+#' @importMethodsFrom ProtGenerics spectraVariables spectraData
+#' @noRd
+.resultSpectra <- function(sp, peaks, centroided = FALSE, extra = list(),
+    peaksVariables = c("mz", "intensity")) {
+    drop <- c(ProtGenerics::peaksVariables(sp), "mz", "intensity",
+        "dataStorage", "centroided", names(extra))
+    sd <- spectraData(sp, columns = setdiff(spectraVariables(sp), drop))
+    sd$centroided <- rep(centroided, nrow(sd))
+    for (nm in names(extra))
+        sd[[nm]] <- extra[[nm]]
+    for (v in peaksVariables)
+        sd[[v]] <- lapply(peaks, function(p) unname(as.numeric(p[, v])))
+    Spectra::Spectra(sd, peaksVariables = peaksVariables)
+}
 
 ## "a" for one distinct value, "a to b" otherwise, 3 significant digits.
 .formatRange <- function(x) {

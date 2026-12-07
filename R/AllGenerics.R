@@ -7,3 +7,39 @@
 #' @export
 setGeneric("deconvolute", function(object, param, ...)
     standardGeneric("deconvolute"))
+
+#' @rdname UniDecResult
+#'
+#' @export
+setGeneric("processedSpectra", function(object, ...)
+    standardGeneric("processedSpectra"))
+
+#' @rdname UniDecResult
+#'
+#' @export
+setGeneric("massSpectra", function(object, ...)
+    standardGeneric("massSpectra"))
+
+#' @rdname UniDecResult
+#'
+#' @export
+setGeneric("massPeaks", function(object, ...)
+    standardGeneric("massPeaks"))
+
+#' @rdname UniDecResult
+#'
+#' @export
+setGeneric("uniScore", function(object, ...)
+    standardGeneric("uniScore"))
+
+#' @rdname UniDecResult
+#'
+#' @export
+setGeneric("rSquared", function(object, ...)
+    standardGeneric("rSquared"))
+
+#' @rdname UniDecResult
+#'
+#' @export
+setGeneric("param", function(object, ...)
+    standardGeneric("param"))
