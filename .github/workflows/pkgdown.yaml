@@ -2,13 +2,14 @@
 # Every build uploads the site as the workflow artifact "pkgdown-site".
 # Builds of main also commit it to the gh-pages branch, which can serve
 # GitHub Pages. Runs on pushes to main, on demand, and on pull requests
-# that touch the docs.
+# that touch the docs once they are ready for review (not drafts).
 name: pkgdown
 
 on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - "_pkgdown.yml"
       - "DESCRIPTION"
@@ -28,6 +29,7 @@ concurrency:
 
 jobs:
   pkgdown:
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     permissions:
       contents: write
