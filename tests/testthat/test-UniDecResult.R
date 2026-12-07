@@ -10,7 +10,8 @@
     UniDecParam(chargeRange = c(5, 30), massRange = c(10000, 30000), ...)
 
 .simSpectra <- function(masses = c(20000, 18000)) {
-    sd <- S4Vectors::DataFrame(msLevel = rep(1L, length(masses)))
+    sd <- S4Vectors::DataFrame(msLevel = rep(1L, length(masses)),
+        rtime = seq_along(masses) * 10)
     pk <- lapply(masses, .simSpectrum)
     sd$mz <- lapply(pk, function(p) p[, "mz"])
     sd$intensity <- lapply(pk, function(p) p[, "intensity"])
@@ -149,4 +150,91 @@ test_that("deconvolute() reproduces the parity pipeline on all refs", {
         expect_identical(res$uniscore, exp$uniscore,
             label = paste(s, "UniScore"))
     }
+})
+
+test_that("accessors work on an empty result", {
+    r <- UniDecResult()
+    expect_identical(uniScore(r), numeric())
+    expect_identical(rSquared(r), numeric())
+    expect_s4_class(param(r), "UniDecParam")
+    for (f in list(processedSpectra, fitted, massSpectra))
+        expect_identical(length(f(r)), 0L)
+    expect_identical(length(massSpectra(r, type = "peaks")), 0L)
+    mp <- massPeaks(r)
+    expect_s4_class(mp, "DataFrame")
+    expect_identical(nrow(mp), 0L)
+    expect_identical(colnames(mp), c("spectrumIndex",
+        names(unidecr:::.PEAK_COLUMNS)))
+})
+
+test_that("accessors return the stored results", {
+    sp <- .simSpectra()
+    p <- .simParam()
+    r <- deconvolute(sp, p)
+    res <- r@results
+    expect_identical(param(r), p)
+    expect_identical(uniScore(r), c(res[[1L]]$uniscore, res[[2L]]$uniscore))
+    expect_identical(rSquared(r), c(res[[1L]]$rsquared, res[[2L]]$rsquared))
+
+    ps <- processedSpectra(r)
+    expect_s4_class(ps, "Spectra")
+    expect_identical(length(ps), 2L)
+    expect_identical(ps$rtime, c(10, 20))
+    expect_identical(ps$centroided, c(FALSE, FALSE))
+    expect_identical(Spectra::mz(ps)[[2L]],
+        unname(res[[2L]]$processed[, "mz"]))
+    expect_identical(Spectra::intensity(ps)[[2L]],
+        unname(res[[2L]]$processed[, "intensity"]))
+
+    ft <- fitted(r)
+    expect_identical(Spectra::mz(ft)[[1L]], unname(res[[1L]]$processed[,
+        "mz"]))
+    expect_identical(Spectra::intensity(ft)[[1L]], res[[1L]]$fit)
+
+    ms <- massSpectra(r)
+    expect_identical(Spectra::mz(ms)[[1L]], unname(res[[1L]]$mass[, "mass"]))
+    expect_identical(Spectra::intensity(ms)[[2L]],
+        unname(res[[2L]]$mass[, "intensity"]))
+    expect_identical(ms$uniScore, uniScore(r))
+    expect_identical(ms$rSquared, rSquared(r))
+    expect_identical(ms$rtime, c(10, 20))
+    ## The input spectra are untouched.
+    expect_identical(spectra(r), sp)
+
+    mp <- massPeaks(r)
+    expect_identical(mp$spectrumIndex, rep(1:2, vapply(res, function(x)
+        nrow(x$peaks), integer(1))))
+    expect_identical(mp$mass, c(res[[1L]]$peaks$mass, res[[2L]]$peaks$mass))
+    expect_identical(mp$dScore, c(res[[1L]]$peaks$dscore,
+        res[[2L]]$peaks$dscore))
+    expect_identical(mp$csScore, c(res[[1L]]$peaks$cs_score,
+        res[[2L]]$peaks$cs_score))
+    expect_identical(mp$fwhm, c(res[[1L]]$peaks$errorFWHM,
+        res[[2L]]$peaks$errorFWHM))
+
+    pk <- massSpectra(r, type = "peaks")
+    expect_identical(pk$centroided, c(TRUE, TRUE))
+    expect_true(all(unidecr:::.PEAK_SCORE_VARIABLES %in%
+        Spectra::peaksVariables(pk)))
+    pd <- Spectra::peaksData(pk, columns = Spectra::peaksVariables(pk))
+    expect_identical(pd[[1L]]$mz, sort(res[[1L]]$peaks$mass))
+    expect_identical(pd[[1L]]$dScore,
+        res[[1L]]$peaks$dscore[order(res[[1L]]$peaks$mass)])
+
+    ## Subsetting keeps accessors in step.
+    expect_identical(uniScore(r[2L]), uniScore(r)[2L])
+    expect_identical(massPeaks(r[2L])$mass, res[[2L]]$peaks$mass)
+})
+
+test_that("accessors handle a spectrum without peaks", {
+    ## When nothing is found, the peak picking returns only mass and
+    ## height.
+    r <- deconvolute(.simSpectrum(), .simParam())
+    r@results[[1L]]$peaks <- data.frame(mass = numeric(), height = numeric())
+    mp <- massPeaks(r)
+    expect_identical(nrow(mp), 0L)
+    expect_identical(ncol(mp), 12L)
+    pk <- massSpectra(r, type = "peaks")
+    expect_identical(length(pk), 1L)
+    expect_identical(lengths(pk), 0L)
 })

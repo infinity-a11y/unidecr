@@ -4,33 +4,46 @@ export(UniDecParam)
 export(UniDecResult)
 export(deconvolute)
 export(fftwVersion)
+export(massPeaks)
+export(massSpectra)
+export(param)
+export(processedSpectra)
+export(rSquared)
 export(readUniDecConfig)
+export(uniScore)
 export(unidecrVersion)
 exportClasses(UniDecParam)
 exportClasses(UniDecResult)
 exportMethods("[")
+exportMethods(fitted)
 exportMethods(length)
+exportMethods(massPeaks)
+exportMethods(massSpectra)
+exportMethods(param)
+exportMethods(processedSpectra)
+exportMethods(rSquared)
 exportMethods(show)
 exportMethods(spectra)
+exportMethods(uniScore)
 importClassesFrom(ProtGenerics,Param)
 importClassesFrom(Spectra,Spectra)
-importFrom(BiocParallel,
-  SerialParam,
-  bpmapply
-)
+importFrom(BiocParallel,SerialParam)
+importFrom(BiocParallel,bpmapply)
 importFrom(Rcpp,sourceCpp)
-importFrom(methods,
-  is,
-  new,
-  prototype,
-  setClass,
-  setGeneric,
-  setMethod,
-  setValidity,
-  show,
-  slot,
-  validObject
-)
+importFrom(S4Vectors,DataFrame)
+importFrom(methods,is)
+importFrom(methods,new)
+importFrom(methods,prototype)
+importFrom(methods,setClass)
+importFrom(methods,setGeneric)
+importFrom(methods,setMethod)
+importFrom(methods,setValidity)
+importFrom(methods,show)
+importFrom(methods,slot)
+importFrom(methods,validObject)
+importFrom(stats,fitted)
 importMethodsFrom(ProtGenerics,peaksData)
 importMethodsFrom(ProtGenerics,spectra)
+importMethodsFrom(ProtGenerics,spectraData)
+importMethodsFrom(ProtGenerics,spectraVariables)
 useDynLib(unidecr, .registration = TRUE)

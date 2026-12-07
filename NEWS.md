@@ -1,3 +1,15 @@
+# unidecr 0.99.8
+
+- Accessors on `UniDecResult`: `processedSpectra()`, `fitted()` and
+  `massSpectra()` return `Spectra` objects (one spectrum per input
+  spectrum, with the input's spectra variables); `massSpectra(type =
+  "peaks")` returns the picked peaks as centroided spectra with the peak
+  scores as peaks variables. `massPeaks()` returns one `DataFrame` of
+  all peaks and scores; `uniScore()`, `rSquared()` and `param()` return
+  the fit statistics and the parameters.
+- The help of `UniDecParam` explains `peakThreshold` values above 1
+  (noise multiples, as in UniDec).
+
 # unidecr 0.99.7
 
 - New generic `deconvolute(object, param, ...)` with methods for

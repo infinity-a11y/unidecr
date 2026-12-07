@@ -152,7 +152,9 @@
 #' - `peakWindow`: `numeric(1)`, for the UniDec method the window (Da) in
 #'   which a peak must be the highest point. Default 500.
 #' - `peakThreshold`: `numeric(1)`, for the UniDec method the minimum
-#'   peak height relative to the highest peak. Default 0.1.
+#'   peak height relative to the highest peak. Default 0.1. As in UniDec,
+#'   a value above 1 (with `normThresh` 1) is a multiple of a noise level
+#'   instead, the 90th percentile of the non-zero intensities.
 #' - `normThresh` (1) and `peakNorm` (1): UniDec's peak normalisation
 #'   settings.
 #' - `halfWindowSize` (`2L`), `noise` (`"MAD"` or `"SuperSmoother"`),

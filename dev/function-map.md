@@ -124,11 +124,11 @@ flowchart TB
     subgraph result["Result object and accessors"]
         direction TB
         O1["UniDecResult()<br/>S4 class, constructor, provenance,<br/>length, [, show, spectra()"]:::exists
-        O2["processedSpectra()"]:::planned
-        O3["massSpectra(result, type)<br/>profile or centroided Spectra"]:::planned
-        O4["massPeaks()<br/>DataFrame of peaks and scores"]:::planned
-        O5["rSquared()  uniScore()  param()"]:::planned
-        O6["fitted()<br/>stats generic"]:::planned
+        O2["processedSpectra()"]:::exists
+        O3["massSpectra(result, type)<br/>profile or centroided Spectra"]:::exists
+        O4["massPeaks()<br/>DataFrame of peaks and scores"]:::exists
+        O5["rSquared()  uniScore()  param()"]:::exists
+        O6["fitted()<br/>stats generic"]:::exists
         O7["pickPeaks(result, param)<br/>re-pick and re-score"]:::planned
     end
 
