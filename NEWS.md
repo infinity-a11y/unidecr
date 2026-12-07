@@ -1,3 +1,19 @@
+# unidecr 0.99.7
+
+- New generic `deconvolute(object, param, ...)` with methods for
+  `Spectra` and for a peaks matrix or data frame (columns `mz`,
+  `intensity`) with a `UniDecParam`. It runs UniDec's 1D workflow on
+  each spectrum (preprocessing, deconvolution, peak picking and
+  scoring), optionally in parallel through BiocParallel (`BPPARAM`,
+  default `SerialParam()`); `keepGrids = FALSE` drops the charge state
+  grids.
+- New result class `UniDecResult`: the input `Spectra`, the
+  `UniDecParam`, one result per spectrum and the versions used, with
+  `length()`, `spectra()`, `[` and `show()`.
+- The preprocessing now honours `smoothMethod` and `backgroundMethod` of
+  `UniDecParam`: the MsCoreUtils methods take their width from
+  `smoothWidth` and `backgroundWidth`.
+
 # unidecr 0.99.6
 
 - New parameter class `UniDecParam` (extends ProtGenerics' `Param`) with

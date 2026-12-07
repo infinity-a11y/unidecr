@@ -1,7 +1,7 @@
 Package: unidecr
 Type: Package
 Title: Placeholder: R Interface to the UniDec Deconvolution Engine
-Version: 0.99.6
+Version: 0.99.7
 Authors@R: c(
     person("Marian", "Freisleben",
         email = "marian-freisleben@outlook.com",
@@ -19,11 +19,15 @@ Description: Placeholder. This package will provide an R interface to the
 License: GPL-3
 Depends: R (>= 4.7.0)
 Imports:
+    BiocParallel,
     methods,
     MsCoreUtils,
     ProtGenerics,
     Rcpp,
-    stats
+    S4Vectors,
+    Spectra,
+    stats,
+    utils
 LinkingTo: Rcpp
 Suggests: testthat (>= 3.0.0), knitr, rmarkdown, BiocStyle
 SystemRequirements: fftw3 (single precision, libfftw3f; GPL-2-or-later)

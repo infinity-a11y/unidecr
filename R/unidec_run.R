@@ -20,6 +20,9 @@
 #'     `.pickPeaks()`: `"unidec"` (default) uses the peak keywords of
 #'     `config` (peakwindow, peakthresh, normthresh, massbins).
 #'
+#' @param smoothMethod,backgroundMethod `character(1)`, preprocessing
+#'     methods of `.preprocessUniDec()`; `"unidec"` (default) as in UniDec.
+#'
 #' @param ... further arguments for `.pickPeaks()` with
 #'     `peakMethod = "localMaxima"`.
 #'
@@ -36,17 +39,23 @@
 #'
 #' @noRd
 .runUniDec <- function(x, config = list(), peakMethod = c("unidec",
-    "localMaxima"), ...) {
+    "localMaxima"), smoothMethod = "unidec", backgroundMethod = "unidec",
+    ...) {
     peakMethod <- match.arg(peakMethod)
     if (is.character(config)) {
         coreConfig <- config
         config <- .readUniDecConfig(config)
     } else {
         ## The core reads scalar keywords only; smashlist is used by the
-        ## preprocessing alone.
+        ## preprocessing alone, and unset (NA) m/z bounds only by the
+        ## preprocessing.
         coreConfig <- config[setdiff(names(config), "smashlist")]
+        unset <- vapply(coreConfig, function(v) length(v) == 1L && is.na(v),
+            logical(1))
+        coreConfig <- coreConfig[!unset]
     }
-    processed <- .preprocessUniDec(x, config)
+    processed <- .preprocessUniDec(x, config, smoothMethod = smoothMethod,
+        backgroundMethod = backgroundMethod)
     core <- .runUniDecCore(processed[, "mz"], processed[, "intensity"],
         coreConfig)
     pk <- .unidecPeaks(core, processed[, "mz"], config,
