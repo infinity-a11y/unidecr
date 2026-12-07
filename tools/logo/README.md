@@ -1,6 +1,7 @@
 # unidecr hex logo
 
-Provisional. Variant B is the current choice.
+The package logo is variant B, copied to `man/figures/`. The other
+variants are kept for reference.
 
 ## Variants
 
@@ -67,11 +68,10 @@ needs Node with Playwright.
   `6ab6d990aec7f319f1129bf580166d66299c0783`. UniDec's licence
   (modified BSD) covers the software; `inst/COPYRIGHTS` credits its
   copyright holders. Variant B recolours the U to white.
-- Variant A borrows the beam motif of the RforMassSpectrometry
-  stickers, which are CC-BY-SA 4.0
-  (<https://github.com/rformassspectrometry/stickers>). If variant A is
-  chosen, credit that repository and release the sticker under
-  CC-BY-SA 4.0, or agree the use with the RforMassSpectrometry
-  maintainers.
+- Variant A (not used) borrows the beam motif of the
+  RforMassSpectrometry stickers, which are CC-BY-SA 4.0
+  (<https://github.com/rformassspectrometry/stickers>); using it would
+  require crediting that repository and releasing the sticker under
+  CC-BY-SA 4.0.
 - Poppins: SIL Open Font License 1.1. Text is converted to outlines,
   so no font file is distributed.
