@@ -118,11 +118,13 @@ test_that("MsCoreUtils smoothers keep a constant and the m/z values", {
 })
 
 test_that("MsCoreUtils baselines are subtracted from the intensities", {
-    x <- pm(1:50, 3 + c(numeric(20), 10, 20, 10, numeric(27)))
+    ## Long enough for the default windows (TopHat, median: 100 points
+    ## each side).
+    x <- pm(1:501, 3 + c(numeric(249), 10, 20, 10, numeric(249)))
     for (m in c("SNIP", "TopHat", "ConvexHull", "median")) {
         r <- unidecr:::.subtractBackground(x, method = m)
         expect_identical(dim(r), dim(x), info = m)
         expect_identical(r[, "mz"], x[, "mz"], info = m)
-        expect_true(r[22, "intensity"] > r[1, "intensity"], info = m)
+        expect_true(r[251, "intensity"] > r[1, "intensity"], info = m)
     }
 })
