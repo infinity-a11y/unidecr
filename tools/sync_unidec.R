@@ -13,6 +13,9 @@
 ##     Rscript tools/sync_unidec.R <tag>      # vendor release <tag>
 ##     Rscript tools/sync_unidec.R --check    # verify src/unidec/ is clean
 ##
+## While src/unidec/UPSTREAM says "Mode: manual" (a hand-copied
+## development commit, D-018), syncing a tag needs --force.
+##
 ## Example:
 ##
 ##     Rscript tools/sync_unidec.R v.9.0.2
@@ -150,13 +153,23 @@ check <- function() {
         quit(status = 1)
     }
     up <- .readUpstream()
-    message("src/unidec/ is clean",
-        if (!is.null(up)) paste0(" (UniDec ", up$Tag, ")") else "")
+    pin <- if (is.null(up)) "" else if ("Tag" %in% colnames(up))
+        paste0(" (UniDec ", up[, "Tag"], ")")
+    else paste0(" (", basename(up[, "Repository"]), " ",
+        substr(up[, "Commit"], 1, 7), ", pinned by hand)")
+    message("src/unidec/ is clean", pin)
 }
 
-sync <- function(tag) {
+sync <- function(tag, force = FALSE) {
     if (!file.exists("DESCRIPTION") || !dir.exists(DEST))
         stop("Run this script from the package root.")
+    up <- .readUpstream()
+    if (!is.null(up) && identical(unname(up[, "Mode"]), "manual") &&
+        !force)
+        stop("src/unidec/ is pinned by hand to a development commit ",
+            "(see src/unidec/UPSTREAM and DECISIONS.md, D-018); ",
+            "automated sync is paused.\nRe-run with --force to replace ",
+            "it with release ", tag, ".")
     problems <- .checkClean()
     if (length(problems))
         stop("Refusing to sync: src/unidec/ has local changes.\n  ",
@@ -217,8 +230,10 @@ sync <- function(tag) {
 ## ---- Main -----------------------------------------------------------------
 
 args <- commandArgs(trailingOnly = TRUE)
+force <- "--force" %in% args
+args <- setdiff(args, "--force")
 if (length(args) != 1L || args %in% c("-h", "--help")) {
-    message("Usage: Rscript tools/sync_unidec.R <tag> | --check")
+    message("Usage: Rscript tools/sync_unidec.R <tag> [--force] | --check")
     quit(status = if (length(args) == 1L) 0 else 2)
 }
-if (identical(args, "--check")) check() else sync(args)
+if (identical(args, "--check")) check() else sync(args, force = force)

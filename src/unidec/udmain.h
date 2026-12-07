@@ -37,7 +37,6 @@
 #include <string.h>
 #include <time.h>
 
-#include "hdf5.h"
 #include "udcore.h"
 #include "udtools.h"
 #include "udio.h"

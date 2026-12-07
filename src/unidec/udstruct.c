@@ -188,7 +188,7 @@ void SetDefaultConfig(Config *config) {
     config->manualflag = 0;
     config->fwhmfile[0] = '\0';
     config->intthresh = 0;
-    config->peakshapeinflate = 1;
+    config->meta_fast = 0;
     config->fixedmassaxis = 0;
     config->isotopemode = 0;
     config->filetype = 0;
@@ -258,6 +258,7 @@ void SetDefaultConfig(Config *config) {
     config->suppression_startit = 3;
     config->suppression_harmonic = 0;
     config->suppression_satellite = 0;
+    config->chromsig = 0.0f;
 }
 
 void PostImport(Config *config) {
@@ -265,16 +266,18 @@ void PostImport(Config *config) {
     if (config->psfun == 0) { config->mzsig = config->mzsig / 2.35482f; }
     if (config->zpsfun == 0) { config->csig = config->csig / 2.35482f; }
     config->dtsig = config->dtsig / 2.35482f;
+    config->chromsig = config->chromsig / 2.35482f;
     //Check whether to turn off or on the config->limitflag. Limit flag on means it will select only the mass values closest to the mass values from mfile.
     if (config->mflag == 1 && config->mtabsig == 0) { config->limitflag = 1; }
 
     config->numz = config->endz - config->startz + 1;
 
-    //If linflag is active, overwrite speedy}
+    // Only constant-spacing axes can use a kernel sampled at one bin size.
     if (config->linflag != -1) {
-        if (config->linflag != 2) { config->speedyflag = 1; } else { config->speedyflag = 0; }
+        config->speedyflag = config->linflag == 0 || config->linflag == 3;
     }
-    if (config->speedyflag == 1) { printf("Speedy mode: Assuming Linearized Data\n"); }
+    if (config->variablepw != 0) { config->speedyflag = 0; }
+    if (config->speedyflag == 1) { UD_PRINTF("Speedy mode: Assuming Linearized Data\n"); }
     //
     // if (config->filetype == 0) {
     //     //Print inputs for check
@@ -291,7 +294,7 @@ void PostImport(Config *config) {
     }
 
     if (config->twaveflag == -1 && config->imflag == 1) {
-        printf("\n\nNeed to define twaveflag for CCS calculation\n\n");
+        UD_PRINTF("\n\nNeed to define twaveflag for CCS calculation\n\n");
     }
 
     //bug proofing so we don't get a 1/0 problem
@@ -308,16 +311,22 @@ void PostImport(Config *config) {
     if (config->psig < 0) { config->mzsig /= 3; }
 
     //Sets a threshold for m/z values to check. Things that are far away in m/z space don't need to be considered in the iterations.
-    config->psmzthresh = config->psthresh * fabsf(config->mzsig) * config->peakshapeinflate;
+    config->psmzthresh = config->psthresh * fabsf(config->mzsig);
 }
 
 Config LoadConfig(Config config, const char *filename) {
     // We assume argv[1] is a filename to open
     FILE *file;
+    float ccssig = 0;
+    int has_ccssig = 0;
+    float cd_width = 0, cd_smoothing = 0, chrom_width = 0;
+    int has_cd_width = 0, has_cd_smoothing = 0, has_chrom_width = 0, has_dtsig = 0;
+    float legacy_upper_ccs = config.nativeccsub, legacy_lower_ccs = config.nativeccslb;
+    int has_upper_ccs = 0, has_lower_ccs = 0;
     file = fopen(filename, "r");
     if (file == 0) {
-        printf("Error Opening Configuration File: %s\n", filename);
-        exit(1);
+        UD_PRINTF("Error Opening Configuration File: %s\n", filename);
+        UD_EXIT(1);
     }
 
     //Read parameters from configuration file
@@ -328,6 +337,9 @@ Config LoadConfig(Config config, const char *filename) {
         char * endptr;
         //printf("\nRead from file:");
         while (fscanf(file, "%s %500[^\n]", x, y) != EOF) {
+            // Linux text streams retain the carriage return in CRLF config files.
+            const size_t length = strlen(y);
+            if (length > 0 && y[length - 1] == '\r') { y[length - 1] = '\0'; }
             //printf( "read in: %s %s \n", x,y );
             if (strcmp(x, "input") == 0) { strcpy(config.infile, y); } // printf(" input");
             else if (strcmp(x, "output") == 0) { strcpy(config.outfile, y); } //printf(" %s output\n", config.outfile); }
@@ -368,8 +380,6 @@ Config LoadConfig(Config config, const char *filename) {
                 strcpy(config.manualfile, y);
             } //  printf(" manualfile"); }
             else if (strcmp(x, "intthresh") == 0) { config.intthresh = strtof(y, &endptr); } // printf(" intthresh"); }
-            else if (strcmp(x, "peakshapeinflate") == 0) { config.peakshapeinflate = strtof(y, &endptr); }
-            // printf(" peakshapeinflate"); }
             else if (strcmp(x, "isotopemode") == 0) { config.isotopemode = strtol(y, &endptr, 10); } // printf(" isotopemode"); }
             else if (strcmp(x, "orbimode") == 0) { config.orbimode = strtol(y, &endptr, 10); } // printf(" orbimode"); }
             else if (strcmp(x, "datanorm") == 0) { config.datanorm = strtol(y, &endptr, 10); } // printf(" datanorm"); }
@@ -379,7 +389,14 @@ Config LoadConfig(Config config, const char *filename) {
 
             //IM Parameters
             else if (strcmp(x, "csig") == 0) { config.csig = strtof(y, &endptr); } // printf(" csig"); }
-            else if (strcmp(x, "dtsig") == 0) { config.dtsig = strtof(y, &endptr); } // printf(" dtsig"); }
+            else if (strcmp(x, "ccssig") == 0) {
+                ccssig = strtof(y, &endptr);
+                has_ccssig = 1;
+            }
+            else if (strcmp(x, "dtsig") == 0) { config.dtsig = strtof(y, &endptr); has_dtsig = 1; }
+            else if (strcmp(x, "zsig") == 0) { cd_width = strtof(y, &endptr); has_cd_width = 1; }
+            else if (strcmp(x, "cdzsig") == 0) { cd_smoothing = strtof(y, &endptr); has_cd_smoothing = 1; }
+            else if (strcmp(x, "chromsig") == 0) { chrom_width = strtof(y, &endptr); has_chrom_width = 1; }
             else if (strcmp(x, "ccsub") == 0) { config.ccsub = strtof(y, &endptr); } // printf(" ccsub"); }
             else if (strcmp(x, "ccslb") == 0) { config.ccslb = strtof(y, &endptr); } // printf(" ccslb"); }
             else if (strcmp(x, "ccsbins") == 0) { config.ccsbins = strtof(y, &endptr); } // printf(" ccsbins"); }
@@ -395,8 +412,16 @@ Config LoadConfig(Config config, const char *filename) {
             else if (strcmp(x, "edc") == 0) { config.edc = strtof(y, &endptr); } // printf(" edc"); }
             else if (strcmp(x, "zout") == 0) { config.zout = strtol(y, &endptr, 10); } // printf(" zout"); }
             else if (strcmp(x, "twaveflag") == 0) { config.twaveflag = strtol(y, &endptr, 10); } // printf(" twaveflag"); }
-            else if (strcmp(x, "ubnativeccs") == 0) { config.nativeccsub = strtof(y, &endptr); } // printf(" ubnativeccs"); }
-            else if (strcmp(x, "lbnativeccs") == 0) { config.nativeccslb = strtof(y, &endptr); } // printf(" lbnativeccs"); }
+            else if (strcmp(x, "ubnativeccs") == 0) {
+                config.nativeccsub = strtof(y, &endptr);
+                has_upper_ccs = 1;
+            }
+            else if (strcmp(x, "lbnativeccs") == 0) {
+                config.nativeccslb = strtof(y, &endptr);
+                has_lower_ccs = 1;
+            }
+            else if (strcmp(x, "nativeccsub") == 0) { legacy_upper_ccs = strtof(y, &endptr); }
+            else if (strcmp(x, "nativeccslb") == 0) { legacy_lower_ccs = strtof(y, &endptr); }
             else if (strcmp(x, "driftlength") == 0) { config.len = strtof(y, &endptr); } // printf(" driftlength"); }
             else if (strcmp(x, "baselineflag") == 0) { config.baselineflag = strtol(y, &endptr, 10); } // printf(" baselineflag"); }
             else if (strcmp(x, "noiseflag") == 0) { config.noiseflag = strtol(y, &endptr, 10); } // printf(" noiseflag"); }
@@ -421,12 +446,25 @@ Config LoadConfig(Config config, const char *filename) {
     }
     fclose(file);
 
+    if (config.imflag == 1 && has_ccssig) { config.csig = ccssig; }
+    if (config.imflag != 1 && (config.cdmsflag == 1 || config.cdmsflag == 2)) {
+        if (has_cd_width) { config.csig = cd_width; }
+        if (has_cd_smoothing) { config.zsig = cd_smoothing; }
+        if (config.cdmsflag == 2) {
+            if (has_chrom_width) { config.chromsig = chrom_width; }
+            else if (has_dtsig) { config.chromsig = config.dtsig; }
+        }
+    }
+    if (!has_upper_ccs) { config.nativeccsub = legacy_upper_ccs; }
+    if (!has_lower_ccs) { config.nativeccslb = legacy_lower_ccs; }
+
     char directory[500];
     config_directory(filename, directory, sizeof(directory));
     resolve_config_path(config.infile, sizeof(config.infile), directory, 0);
     resolve_config_path(config.outfile, sizeof(config.outfile), directory, 1);
     if (config.mflag) { resolve_config_path(config.mfile, sizeof(config.mfile), directory, 0); }
     if (config.manualflag) { resolve_config_path(config.manualfile, sizeof(config.manualfile), directory, 0); }
+    if (config.variablepw) { resolve_config_path(config.fwhmfile, sizeof(config.fwhmfile), directory, 0); }
     if (config.kernel[0] != '\0') { resolve_config_path(config.kernel, sizeof(config.kernel), directory, 0); }
 
     PostImport(&config);
@@ -437,49 +475,49 @@ Config LoadConfig(Config config, const char *filename) {
 
 //Gives command line help options
 void PrintHelp() {
-    printf(
+    UD_PRINTF(
         "\nUniDec: Universal Deconvolution of Mass and Ion Mobility Spectra\n\nWritten by Michael Marty\n\twith contributions from Erik Marklund and Andrew Baldwin\n");
-    printf("Copyright University of Oxford 2014-2016 and University of Arizona 2016-2025 and University of Texas at Austin 2025-Present\n");
-    printf("\nUniDec runs off a configuration text or hdf5 file.\nExample usage: UniDec.exe conf.txt\n");
-    printf("Text configuration file should be written for each line: keyword argument\n");
-    printf(
+    UD_PRINTF("Copyright University of Oxford 2014-2016 and University of Arizona 2016-2025 and University of Texas at Austin 2025-Present\n");
+    UD_PRINTF("\nUniDec runs off a configuration text or hdf5 file.\nExample usage: UniDec.exe conf.txt\n");
+    UD_PRINTF("Text configuration file should be written for each line: keyword argument\n");
+    UD_PRINTF(
         "HDF5 files should consult the Python API source code for a model of directory and metadata construction.\n");
-    printf("File names should include the path if not in the current directory\n");
-    printf("\nPossible configuration keywords include:\n");
-    printf("\t\"input\" \tInput text file name in x y form (MS) or x y z (IM-MS)\n");
-    printf("\t\"output\" \tHeader for output file names\n");
-    printf("\t\"numit\" \tNumber of iterations\n");
-    printf("\t\"startz\" \tMinimum charge value\n");
-    printf("\t\"endz\"   \tMaximum charge value\n");
-    printf("\t\"mzsig\" \tPeak Full-Width at Half Max\n");
-    printf(
+    UD_PRINTF("File names should include the path if not in the current directory\n");
+    UD_PRINTF("\nPossible configuration keywords include:\n");
+    UD_PRINTF("\t\"input\" \tInput text file name in x y form (MS) or x y z (IM-MS)\n");
+    UD_PRINTF("\t\"output\" \tHeader for output file names\n");
+    UD_PRINTF("\t\"numit\" \tNumber of iterations\n");
+    UD_PRINTF("\t\"startz\" \tMinimum charge value\n");
+    UD_PRINTF("\t\"endz\"   \tMaximum charge value\n");
+    UD_PRINTF("\t\"mzsig\" \tPeak Full-Width at Half Max\n");
+    UD_PRINTF(
         "\t\"psfun\" \tPeak shape function\n\t\t\t\t0=Gaussian\n\t\t\t\t1=Lorentzian\n\t\t\t\t2=Split Gaussian\\Lorentzian\n");
-    printf("\t\"zzsig\" \tCharge state smoothing width parameter\n");
-    printf("\t\"psig\" \tPoint smoothing width parameter\n");
-    printf("\t\"beta\" \tBoltzman/Softmax factor for charge state distributions.\n");
-    printf("\t\"molig\" \tMass to be included in smooth\n");
-    printf("\t\"msig\"   \tWidth of mass smoothing\n");
-    printf("\t\"mfile\" \tText file list of limiting masses\n");
-    printf("\t\"mtabsig\" \tWindow on mass limitations from mfile in Da\n");
-    printf("\t\"massub\" \tUpper bound on mass\n");
-    printf("\t\"masslb\" \tLower bound on mass\n");
-    printf("\t\"massbins\" \tSize of output mass bin in Da\n");
-    printf("\t\"adductmass\" \tMass of electrospray adduct in Da, usually 1\n");
-    printf("\t\"rawflag\" \tTurns on convolution before transformation\n");
-    printf("\t\t\t\t0=Deconvolved outputs\n");
-    printf("\t\t\t\t1=Outputs reconvolved with peak shape\n");
-    printf("\t\"nativezub\" \tLimits to native charge + this upper bound.\n");
-    printf("\t\"nativezlb\" \tLimits to native charge - this lower bound.\n");
-    printf("\t\"manualfile\" \tManual assignments file: M/Zvalue window charge\n");
-    printf("\t\"intthresh\" \tLimits to m/z values with intensities > threshold \n");
+    UD_PRINTF("\t\"zzsig\" \tCharge state smoothing width parameter\n");
+    UD_PRINTF("\t\"psig\" \tPoint smoothing width parameter\n");
+    UD_PRINTF("\t\"beta\" \tBoltzman/Softmax factor for charge state distributions.\n");
+    UD_PRINTF("\t\"molig\" \tMass to be included in smooth\n");
+    UD_PRINTF("\t\"msig\"   \tWidth of mass smoothing\n");
+    UD_PRINTF("\t\"mfile\" \tText file list of limiting masses\n");
+    UD_PRINTF("\t\"mtabsig\" \tWindow on mass limitations from mfile in Da\n");
+    UD_PRINTF("\t\"massub\" \tUpper bound on mass\n");
+    UD_PRINTF("\t\"masslb\" \tLower bound on mass\n");
+    UD_PRINTF("\t\"massbins\" \tSize of output mass bin in Da\n");
+    UD_PRINTF("\t\"adductmass\" \tMass of electrospray adduct in Da, usually 1\n");
+    UD_PRINTF("\t\"rawflag\" \tTurns on convolution before transformation\n");
+    UD_PRINTF("\t\t\t\t0=Deconvolved outputs\n");
+    UD_PRINTF("\t\t\t\t1=Outputs reconvolved with peak shape\n");
+    UD_PRINTF("\t\"nativezub\" \tLimits to native charge + this upper bound.\n");
+    UD_PRINTF("\t\"nativezlb\" \tLimits to native charge - this lower bound.\n");
+    UD_PRINTF("\t\"manualfile\" \tManual assignments file: M/Zvalue window charge\n");
+    UD_PRINTF("\t\"intthresh\" \tLimits to m/z values with intensities > threshold \n");
     // printf(
     //     "\t\"isotopemode\" \t0=off 1=monoisotopic 2=average: Uses isotope distributions in deconvolution (MS Only)\n");
-    printf("\t\"orbimode\" \t0=off 1=on: Uses charge scaling by 1/z to scale intensities based on charge (MS Only)\n");
-    printf("\t\"poolflag\" \tSpecifies how to transform from m/z to mass axis\n");
-    printf("\t\t\t\t0=Integration\n");
-    printf("\t\t\t\t1=Interpolation\n");
-    printf("\t\t\t\t2=Smart blend of interpolation and integration\n");
-    printf("\nEnjoy! Please report bugs to Michael Marty (mtmarty@utexas.edu) build date " __DATE__ "\n");
+    UD_PRINTF("\t\"orbimode\" \t0=off 1=on: Uses charge scaling by 1/z to scale intensities based on charge (MS Only)\n");
+    UD_PRINTF("\t\"poolflag\" \tSpecifies how to transform from m/z to mass axis\n");
+    UD_PRINTF("\t\t\t\t0=Integration\n");
+    UD_PRINTF("\t\t\t\t1=Interpolation\n");
+    UD_PRINTF("\t\t\t\t2=Smart blend of interpolation and integration\n");
+    UD_PRINTF("\nEnjoy! Please report bugs to Michael Marty (mtmarty@utexas.edu) build date " __DATE__ "\n");
     //printf("\nsize of: %d",sizeof(char));
 
     /*
@@ -506,104 +544,103 @@ void PrintHelp() {
     dt = 350;
     ccs = 4755;
 
-    printf("Mass: %f Charge: %f GasM: %f\n", mass, z, hmass);
-    printf("a=%f b=%f c=%f d=%e\n", a, b, c, d);
+    UD_PRINTF("Mass: %f Charge: %f GasM: %f\n", mass, z, hmass);
+    UD_PRINTF("a=%f b=%f c=%f d=%e\n", a, b, c, d);
 
 
     float test2 = calcCCSSLIMpoly2(mass, z, dt, a, b, c, hmass, edc);
-    printf("Test 2nd Order DT: %f => CCS: %f\n", dt, test2);
+    UD_PRINTF("Test 2nd Order DT: %f => CCS: %f\n", dt, test2);
     test2 = calcDtSLIMpoly2(mass, z, ccs, a, b, c, hmass, edc);
-    printf("Test 2nd Order CCS: %f => DT: %f\n", ccs, test2);
+    UD_PRINTF("Test 2nd Order CCS: %f => DT: %f\n", ccs, test2);
 
     float test=calcCCSSLIMpoly3(mass, z, dt, a, b, c, d, hmass, edc);
-    printf("Test 3rd Order DT: %f => CCS: %f\n", dt, test);
+    UD_PRINTF("Test 3rd Order DT: %f => CCS: %f\n", dt, test);
     test = calcDtSLIMpoly3(mass, z, ccs, a, b, c, d, hmass, edc);
-    printf("Test 3rd Order CCS: %f => Dt: %f\n", ccs, test);*/
+    UD_PRINTF("Test 3rd Order CCS: %f => Dt: %f\n", ccs, test);*/
 }
 
 void PrintConfig(Config config) {
-    printf("infile: %s\n", config.infile);
-    printf("outfile: %s\n", config.outfile);
-    printf("mfile: %s\n", config.mfile);
-    printf("numit: %d\n", config.numit);
-    printf("startz: %d\n", config.startz);
-    printf("endz: %d\n", config.endz);
-    printf("zsig: %f\n", config.zsig);
-    printf("psig: %f\n", config.psig);
-    printf("beta: %f\n", config.beta);
-    printf("mzsig: %f\n", config.mzsig);
-    printf("msig: %f\n", config.msig);
-    printf("molig: %f\n", config.molig);
-    printf("massub: %f\n", config.massub);
-    printf("masslb: %f\n", config.masslb);
-    printf("psfun: %d\n", config.psfun);
-    printf("zpsfun: %d\n", config.zpsfun);
-    printf("mtabsig: %f\n", config.mtabsig);
-    printf("massbins: %f\n", config.massbins);
-    printf("psthresh: %f\n", config.psthresh);
-    printf("speedyflag: %d\n", config.speedyflag);
-    printf("aggressiveflag: %d\n", config.aggressiveflag);
-    printf("adductmass: %f\n", config.adductmass);
-    printf("rawflag: %d\n", config.rawflag);
-    printf("nativezub: %f\n", config.nativezub);
-    printf("nativezlb: %f\n", config.nativezlb);
-    printf("poolflag: %d\n", config.poolflag);
-    printf("manualflag: %d manualfile:%s \n", config.manualflag, config.manualfile);
-    printf("intthresh:%f \n", config.intthresh);
-    printf("peakshapeinflate:%f \n", config.peakshapeinflate);
+    UD_PRINTF("infile: %s\n", config.infile);
+    UD_PRINTF("outfile: %s\n", config.outfile);
+    UD_PRINTF("mfile: %s\n", config.mfile);
+    UD_PRINTF("numit: %d\n", config.numit);
+    UD_PRINTF("startz: %d\n", config.startz);
+    UD_PRINTF("endz: %d\n", config.endz);
+    UD_PRINTF("zsig: %f\n", config.zsig);
+    UD_PRINTF("psig: %f\n", config.psig);
+    UD_PRINTF("beta: %f\n", config.beta);
+    UD_PRINTF("mzsig: %f\n", config.mzsig);
+    UD_PRINTF("msig: %f\n", config.msig);
+    UD_PRINTF("molig: %f\n", config.molig);
+    UD_PRINTF("massub: %f\n", config.massub);
+    UD_PRINTF("masslb: %f\n", config.masslb);
+    UD_PRINTF("psfun: %d\n", config.psfun);
+    UD_PRINTF("zpsfun: %d\n", config.zpsfun);
+    UD_PRINTF("mtabsig: %f\n", config.mtabsig);
+    UD_PRINTF("massbins: %f\n", config.massbins);
+    UD_PRINTF("psthresh: %f\n", config.psthresh);
+    UD_PRINTF("speedyflag: %d\n", config.speedyflag);
+    UD_PRINTF("aggressiveflag: %d\n", config.aggressiveflag);
+    UD_PRINTF("adductmass: %f\n", config.adductmass);
+    UD_PRINTF("rawflag: %d\n", config.rawflag);
+    UD_PRINTF("nativezub: %f\n", config.nativezub);
+    UD_PRINTF("nativezlb: %f\n", config.nativezlb);
+    UD_PRINTF("poolflag: %d\n", config.poolflag);
+    UD_PRINTF("manualflag: %d manualfile:%s \n", config.manualflag, config.manualfile);
+    UD_PRINTF("intthresh:%f \n", config.intthresh);
     //IM Parameters
     if (config.imflag == 1) {
-        printf("\nIM-MS Parameters:\n");
-        printf("\tcsig:%f \n\tdtsig:%f \n\tccsub:%f \n\tccslb:%f \n\tccsbins:%f \n",
+        UD_PRINTF("\nIM-MS Parameters:\n");
+        UD_PRINTF("\tcsig:%f \n\tdtsig:%f \n\tccsub:%f \n\tccslb:%f \n\tccsbins:%f \n",
                config.csig, config.dtsig, config.ccsub, config.ccslb, config.ccsbins);
 
-        printf("\ttemp:%f \n\tpress:%f \n\tvolt:%f \n\ttnaught:%f \n",
+        UD_PRINTF("\ttemp:%f \n\tpress:%f \n\tvolt:%f \n\ttnaught:%f \n",
                config.temp, config.press, config.volt, config.to);
 
-        printf("\ttcal1:%f \n\ttcal2:%f \n\ttcal3:%f \n\ttcal4:%f \n",
+        UD_PRINTF("\ttcal1:%f \n\ttcal2:%f \n\ttcal3:%f \n\ttcal4:%f \n",
                config.tcal1, config.tcal2, config.tcal3, config.tcal4);
 
-        printf("\thmass:%f \n\tedc:%f \n", config.hmass, config.edc);
+        UD_PRINTF("\thmass:%f \n\tedc:%f \n", config.hmass, config.edc);
 
-        printf("\ttwaveflag:%d \n\tubnativeccs:%f \n\tlbnativeccs:%f \n",
+        UD_PRINTF("\ttwaveflag:%d \n\tubnativeccs:%f \n\tlbnativeccs:%f \n",
                config.twaveflag, config.nativeccsub, config.nativeccslb);
     }
 
-    printf("isotopemode: %d\n", config.isotopemode);
-    printf("orbimode: %d\n", config.orbimode);
-    printf("imflag: %d\n", config.imflag);
-    printf("cdmsflag: %d\n", config.cdmsflag);
-    printf("linflag: %d\n", config.linflag);
-    printf("fixedmassaxis: %d\n", config.fixedmassaxis);
-    printf("filetype: %d\n", config.filetype);
+    UD_PRINTF("isotopemode: %d\n", config.isotopemode);
+    UD_PRINTF("orbimode: %d\n", config.orbimode);
+    UD_PRINTF("imflag: %d\n", config.imflag);
+    UD_PRINTF("cdmsflag: %d\n", config.cdmsflag);
+    UD_PRINTF("linflag: %d\n", config.linflag);
+    UD_PRINTF("fixedmassaxis: %d\n", config.fixedmassaxis);
+    UD_PRINTF("filetype: %d\n", config.filetype);
     //Experimental
-    printf("\nExperimental Parameters:\n");
-    printf("\tfilterwidth: %d \n\tzerolog: %.1e \n\tlengthmz: %d \n\tmfilelen: %d \n\tisolength: %d \n",
+    UD_PRINTF("\nExperimental Parameters:\n");
+    UD_PRINTF("\tfilterwidth: %d \n\tzerolog: %.1e \n\tlengthmz: %d \n\tmfilelen: %d \n\tisolength: %d \n",
            config.filterwidth, config.zerolog, config.lengthmz, config.mfilelen, config.isolength);
-    printf("\tdoubledec:%d \n", config.doubledec);
-    printf("\tkernel:%s \n", config.kernel);
-    printf("\tsilent:%d \n", config.silent);
-    printf("\tbaselineflag: %d \n", config.baselineflag);
-    printf("\tnoiseflag: %d \n", config.noiseflag);
-    printf("\tmetamode: %d \n", config.metamode);
-    printf("\tminmz: %f \n", config.minmz);
-    printf("\tmaxmz: %f \n", config.maxmz);
-    printf("\tmzres: %f \n", config.mzres);
-    printf("\tmzbins: %f \n", config.mzbins);
-    printf("\tbsub: %f \n", config.bsub);
-    printf("\tdatareduction: %f \n", config.datareduction);
-    printf("\tpeakwin: %f \n", config.peakwin);
-    printf("\tpeakthresh: %.2f \n", config.peakthresh);
-    printf("\texchoice: %d \n", config.exchoice);
-    printf("\texchoicez: %d \n", config.exchoicez);
-    printf("\texthresh: %f \n", config.exthresh);
-    printf("\texnorm: %d \n", config.exnorm);
-    printf("\texnormz: %d \n", config.exnormz);
-    printf("\tnormthresh: %d \n", config.normthresh);
-    printf("\texwindow: %f \n", config.exwindow);
-    printf("\tdatanorm: %d \n", config.datanorm);
-    printf("\tsilent: %d \n", config.silent);
-    printf("\n");
+    UD_PRINTF("\tdoubledec:%d \n", config.doubledec);
+    UD_PRINTF("\tkernel:%s \n", config.kernel);
+    UD_PRINTF("\tsilent:%d \n", config.silent);
+    UD_PRINTF("\tbaselineflag: %d \n", config.baselineflag);
+    UD_PRINTF("\tnoiseflag: %d \n", config.noiseflag);
+    UD_PRINTF("\tmetamode: %d \n", config.metamode);
+    UD_PRINTF("\tminmz: %f \n", config.minmz);
+    UD_PRINTF("\tmaxmz: %f \n", config.maxmz);
+    UD_PRINTF("\tmzres: %f \n", config.mzres);
+    UD_PRINTF("\tmzbins: %f \n", config.mzbins);
+    UD_PRINTF("\tbsub: %f \n", config.bsub);
+    UD_PRINTF("\tdatareduction: %f \n", config.datareduction);
+    UD_PRINTF("\tpeakwin: %f \n", config.peakwin);
+    UD_PRINTF("\tpeakthresh: %.2f \n", config.peakthresh);
+    UD_PRINTF("\texchoice: %d \n", config.exchoice);
+    UD_PRINTF("\texchoicez: %d \n", config.exchoicez);
+    UD_PRINTF("\texthresh: %f \n", config.exthresh);
+    UD_PRINTF("\texnorm: %d \n", config.exnorm);
+    UD_PRINTF("\texnormz: %d \n", config.exnormz);
+    UD_PRINTF("\tnormthresh: %d \n", config.normthresh);
+    UD_PRINTF("\texwindow: %f \n", config.exwindow);
+    UD_PRINTF("\tdatanorm: %d \n", config.datanorm);
+    UD_PRINTF("\tsilent: %d \n", config.silent);
+    UD_PRINTF("\n");
 }
 
 Spectrum InitSpectrum() {
@@ -612,38 +649,38 @@ Spectrum InitSpectrum() {
     // Allocate Config on heap
     spec.config = (Config *)malloc(sizeof(Config));
     if (spec.config == NULL) {
-        fprintf(stderr, "Error: Failed to allocate memory for Config\n");
-        exit(1);
+        UD_EPRINTF("Error: Failed to allocate memory for Config\n");
+        UD_EXIT(1);
     }
     SetDefaultConfig(spec.config);
 
     // Allocate Input on heap
     spec.inp = (Input *)malloc(sizeof(Input));
     if (spec.inp == NULL) {
-        fprintf(stderr, "Error: Failed to allocate memory for Input\n");
+        UD_EPRINTF("Error: Failed to allocate memory for Input\n");
         free(spec.config);
-        exit(1);
+        UD_EXIT(1);
     }
     *spec.inp = InitInputs();
 
     // Allocate Decon on heap
     spec.decon = (Decon *)malloc(sizeof(Decon));
     if (spec.decon == NULL) {
-        fprintf(stderr, "Error: Failed to allocate memory for Decon\n");
+        UD_EPRINTF("Error: Failed to allocate memory for Decon\n");
         free(spec.config);
         free(spec.inp);
-        exit(1);
+        UD_EXIT(1);
     }
     *spec.decon = InitDecon();
 
     // Allocate IntraDecon on heap
     spec.intra = (IntraDecon *)malloc(sizeof(IntraDecon));
     if (spec.intra == NULL) {
-        fprintf(stderr, "Error: Failed to allocate memory for IntraDecon\n");
+        UD_EPRINTF("Error: Failed to allocate memory for IntraDecon\n");
         free(spec.config);
         free(spec.inp);
         free(spec.decon);
-        exit(1);
+        UD_EXIT(1);
     }
     *spec.intra = InitIntraDecon();
 
