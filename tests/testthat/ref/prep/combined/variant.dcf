@@ -1,0 +1,9 @@
+Base: groel
+detectoreffva: 20
+intthresh: 0.01
+linflag: 3
+mzbins: 1
+reductionpercent: 20
+smooth: 1
+subbuff: 3
+subtype: 4

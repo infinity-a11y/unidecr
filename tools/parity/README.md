@@ -55,6 +55,20 @@ and platform.
 Three steps are stored separately (preprocessing, core, peaks), so a
 mismatch can be traced to the step that caused it.
 
+### Preprocessing variants (`--prep`)
+
+The example spectra leave most preprocessing settings off. To test the
+other steps, `make_references.py --prep` reruns UniDec's preprocessing
+on GroEL with one setting switched on at a time (smoothing, detector
+efficiency, smash, each linflag mode, each background subtype, data
+reduction, threshold) and once with several combined. Each variant
+gets a folder in `tests/testthat/ref/prep/` with `config.dat`,
+`input_processed.txt.gz` (17 significant digits) and `variant.dcf`
+(the base spectrum and the changed settings). `ref/prep/PROVENANCE`
+records the versions. This run needs only the installed Python UniDec,
+not the engine checksums, so it also works while `src/unidec/` is
+pinned to a development commit.
+
 ### Exact core input and tolerances (D-013)
 
 Python UniDec writes the processed spectrum to a text file with six
