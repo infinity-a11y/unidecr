@@ -7,5 +7,5 @@ Platform: Linux x86_64
 Python: 3.13.18
 NumPy: 2.5.5
 Created: 2026-12-07
-Spectra: bsa, groel, popc_nanodisc
+Spectra: adh, bsa, groel, groel_hcd, popc_nanodisc
 Source: UniDec 'Example Data' (Modified BSD, see src/unidec/LICENSE)

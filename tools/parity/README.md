@@ -46,7 +46,7 @@ UniDec ships for it:
 | `engine_input.txt.gz` | exact float32 input the C core read |
 | `mass.txt.gz` | deconvolved mass distribution (core output) |
 | `fit.txt.gz` | fitted spectrum on the processed m/z grid |
-| `peaks.tsv` | picked peaks with DScore components |
+| `peaks.tsv` | picked peaks with FWHM, DScore and its four components |
 | `summary.dcf` | R squared, UniScore, number of peaks, input checksum, conditioning (`MassSensitivity`, `FitSensitivity`) |
 
 `PROVENANCE` records the tag, Python UniDec version, engine checksum
@@ -55,13 +55,34 @@ and platform.
 Three steps are stored separately (preprocessing, core, peaks), so a
 mismatch can be traced to the step that caused it.
 
+The spectra are GroEL, GroEL HCD, BSA, ADH and POPC nanodiscs. Between
+them they use background subtypes 0 and 2, Gaussian smoothing,
+linearisation (linflag 3), rawflag 0 and 1, and spectra with one to 48
+peaks.
+
+### Peaks and scores
+
+Python UniDec picks and scores peaks in Python (`pick_peaks()`,
+`dscore()`), so unidecr ports those steps to R. The parity test checks
+them twice: peak picking and FWHM on the reference mass distribution,
+which must match exactly; and the whole pipeline from the raw spectrum.
+In the pipeline the core's output moves with rounding (see below), and
+the core input differs slightly: Python passes the processed spectrum
+with six decimals, unidecr at full precision. On well-conditioned
+spectra (mass sensitivity below 1e-4) peaks and scores match to 5e-4.
+On ill-conditioned ones a flat-topped peak can move by one mass bin,
+which moves its scoring windows; there the test allows one bin for peak
+masses, 0.02 for DScores, 0.05 for their components and 5e-3 for the
+UniScore.
+
 ### Preprocessing variants (`--prep`)
 
 The example spectra leave most preprocessing settings off. To test the
 other steps, `make_references.py --prep` reruns UniDec's preprocessing
 on GroEL with one setting switched on at a time (smoothing, detector
 efficiency, smash, each linflag mode, each background subtype, data
-reduction, threshold) and once with several combined. Each variant
+reduction, threshold, peak detection by a negative reductionpercent)
+and once with several combined. Each variant
 gets a folder in `tests/testthat/ref/prep/` with `config.dat`,
 `input_processed.txt.gz` (17 significant digits) and `variant.dcf`
 (the base spectrum and the changed settings). `ref/prep/PROVENANCE`
@@ -93,6 +114,8 @@ rounds differently, which has the same effect, so the core tolerance is
 | GroEL | 2.7e-7 | 1e-3 | 1.4e-7 |
 | BSA | 1.4e-3 | 7.2e-3 | 9.4e-4 |
 | POPC nanodisc | 3.4e-3 | 1.7e-2 | 2.9e-3 |
+| ADH | 8.0e-4 | 4.0e-3 | |
+| GroEL HCD | 1.1e-5 | 1e-3 | |
 
 The last column is the mass-distribution difference of an R build of
 the core (v.9.0.2 plus the upstream fork patches, Linux, gcc 13) on

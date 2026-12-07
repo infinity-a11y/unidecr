@@ -17,6 +17,13 @@ Upstream: https://github.com/michaelmarty/UniDec
 Reference: Marty MT et al. (2015) Anal. Chem. 87(8):4370-4376,
 doi:10.1021/acs.analchem.5b00140
 
+UniDec example spectra
+----------------------
+tests/testthat/ref/ contains spectra from UniDec's bundled "Example
+Data" (GroEL, GroEL HCD, BSA, ADH, POPC nanodiscs) and results of
+UniDec on them, written by tools/parity/make_references.py. Same
+copyright holders and license as the UniDec sources above.
+
 FFTW
 ----
 GPL-2-or-later. Linked as a system library (libfftw3f); not bundled.

@@ -4,7 +4,8 @@
 ## 1. preprocessing: raw data -> processed spectrum;
 ## 2. deconvolution core: the exact float32 input the C core received ->
 ##    mass distribution, fit, R squared;
-## 3. whole pipeline: raw data -> peaks and scores.
+## 3. peak picking on the reference mass distribution -> peaks, FWHM;
+## 4. whole pipeline: raw data -> peaks and scores.
 
 test_that("parity reference files are complete and readable", {
     spectra <- .paritySpectra()
@@ -88,18 +89,72 @@ test_that("deconvolution core matches Python UniDec", {
     }
 })
 
+test_that("peak picking matches Python UniDec on its mass distribution", {
+    ## Picking, normalisation and FWHM on the reference mass distribution:
+    ## the same input as in Python, so the result must be the same.
+    for (s in .paritySpectra()) {
+        ref <- .readParityRef(s)
+        cfg <- unidecr:::.peakConfig(unidecr:::.readUniDecConfig(
+            ref$config))
+        m <- as.matrix(ref$mass)
+        p <- unidecr:::.pickPeaks(m, window = cfg$peakwindow,
+            threshold = cfg$peakthresh, normthresh = cfg$normthresh,
+            binsize = cfg$massbins)
+        p <- unidecr:::.normalizePeaks(p, m, cfg$peaknorm)
+        p <- unidecr:::.peaksFwhm(p$peaks, p$mass)
+        expect_identical(nrow(p), nrow(ref$peaks), label = s)
+        expect_equal(p$mass, ref$peaks$mass, tolerance = 1e-9,
+            label = paste(s, "peak masses"))
+        expect_equal(p$height, ref$peaks$height, tolerance = 1e-6,
+            label = paste(s, "peak heights"))
+        expect_equal(p$errorFWHM, ref$peaks$errorFWHM, tolerance = 1e-9,
+            label = paste(s, "FWHM"))
+    }
+})
+
+## Tolerances for peaks and scores from the whole pipeline. The core's
+## output moves with rounding (D-013), and its input in Python UniDec is
+## the processed spectrum written with six decimals, while unidecr
+## passes it at full precision. On a well-conditioned spectrum (mass
+## sensitivity below .WELL_CONDITIONED) peaks and scores still match
+## closely. On an ill-conditioned one, a flat-topped peak can move by
+## one mass bin, which shifts its scoring windows; scores then agree to
+## the looser tolerances. The four partial scores move more than their
+## product, the DScore.
+.WELL_CONDITIONED <- 1e-4
+.pipelineTolerance <- function(sensitivity) {
+    if (sensitivity < .WELL_CONDITIONED)
+        list(massBins = 0, dscore = 5e-4, partial = 5e-4, uniscore = 5e-4)
+    else list(massBins = 1, dscore = 0.02, partial = 0.05,
+        uniscore = 5e-3)
+}
+
 test_that("peaks and scores match Python UniDec", {
     run <- .parityFun(".parityRun")
     skip_if(is.null(run), "pipeline not implemented yet")
     for (s in .paritySpectra()) {
         ref <- .readParityRef(s)
+        tol <- .pipelineTolerance(ref$massSensitivity)
+        massbins <- unidecr:::.peakConfig(unidecr:::.readUniDecConfig(
+            ref$config))$massbins
         obs <- run(ref$raw, ref$config)
-        expect_identical(nrow(obs$peaks), nrow(ref$peaks))
-        expect_equal(obs$peaks$mass, ref$peaks$mass, tolerance = 1e-6,
-            label = paste(s, "peak masses"))
-        expect_equal(obs$peaks$dscore, ref$peaks$dscore,
-            tolerance = 1e-3, label = paste(s, "DScore"))
-        expect_equal(obs$uniscore, ref$uniscore, tolerance = 1e-3,
+        expect_lt(.maxRelDiff(obs$processed$intensity,
+            ref$processed$intensity), 1e-4,
+            label = paste(s, "processed intensity"))
+        expect_identical(nrow(obs$peaks), nrow(ref$peaks),
+            label = paste(s, "number of peaks"))
+        if (nrow(obs$peaks) != nrow(ref$peaks))
+            next
+        expect_lte(max(abs(obs$peaks$mass - ref$peaks$mass)),
+            tol$massBins * massbins, label = paste(s, "peak masses"))
+        expect_lte(max(abs(obs$peaks$dscore - ref$peaks$dscore)),
+            tol$dscore, label = paste(s, "DScore"))
+        for (k in c("mscore", "uscore", "fscore", "cs_score"))
+            expect_lte(max(abs(obs$peaks[[k]] - ref$peaks[[k]])),
+                tol$partial, label = paste(s, k))
+        expect_lte(abs(obs$uniscore - ref$uniscore), tol$uniscore,
             label = paste(s, "UniScore"))
+        expect_equal(obs$rsquared, ref$rsquared, tolerance = 1e-3,
+            label = paste(s, "R squared"))
     }
 })

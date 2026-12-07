@@ -36,6 +36,8 @@ SPECTRA = {
     "groel": "GroEL UniDec.txt",
     "bsa": "BSA.txt",
     "popc_nanodisc": "POPC_Nanodiscs.txt",
+    "adh": "ADH.txt",
+    "groel_hcd": "GroEL HCD UniDec.txt",
 }
 
 ## Preprocessing variants: one example spectrum run through Python
@@ -64,6 +66,9 @@ PREP_VARIANTS = {
                            "linflag": 3}),
     "reduction": ("groel", {"reductionpercent": 30}),
     "threshold": ("groel", {"intthresh": 0.02}),
+    ## A negative reductionpercent keeps only local maxima (peakdetect).
+    "peakreduction": ("groel", {"reductionpercent": -10,
+                                "intthresh": 0.01}),
     "combined": ("groel", {"smooth": 1, "detectoreffva": 20, "mzbins": 1,
                            "linflag": 3, "subtype": 4, "subbuff": 3,
                            "reductionpercent": 20, "intthresh": 0.01}),
