@@ -3,6 +3,7 @@ configure text eol=lf
 cleanup text eol=lf
 src/Makevars.in text eol=lf
 configure.win text eol=lf
+cleanup.win text eol=lf
 ## Vendored UniDec sources: store and check out byte for byte, so the
 ## SHA-256 sums in src/unidec/UPSTREAM hold on every platform.
 src/unidec/** -text
