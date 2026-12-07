@@ -8,13 +8,15 @@ exportClasses(UniDecParam)
 exportMethods(show)
 importClassesFrom(ProtGenerics,Param)
 importFrom(Rcpp,sourceCpp)
-importFrom(methods,is)
-importFrom(methods,new)
-importFrom(methods,prototype)
-importFrom(methods,setClass)
-importFrom(methods,setMethod)
-importFrom(methods,setValidity)
-importFrom(methods,show)
-importFrom(methods,slot)
-importFrom(methods,validObject)
+importFrom(methods,
+  is,
+  new,
+  prototype,
+  setClass,
+  setMethod,
+  setValidity,
+  show,
+  slot,
+  validObject
+)
 useDynLib(unidecr, .registration = TRUE)
