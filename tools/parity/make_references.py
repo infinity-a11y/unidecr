@@ -42,8 +42,12 @@ SPECTRA = {
 PEAK_FIELDS = ["mass", "height", "errorFWHM", "dscore", "mscore", "uscore",
                "fscore", "cs_score"]
 
-## float32 needs 9 significant digits to round-trip exactly.
+## float32 needs 9 significant digits to round-trip exactly; float64
+## needs 17. Spectra that Python holds in double precision (raw and
+## preprocessed input) are written with 17, so that no value is rounded,
+## for example a crop bound equal to the last raw m/z.
 FMT = "%.9g"
+FMT_DOUBLE = "%.17g"
 
 ## Conditioning probe: the core is run again on its input with every
 ## nonzero intensity moved by one float32 step (direction from a fixed
@@ -159,14 +163,14 @@ def probe_conditioning(eng, engine_input, massdat, fitdat):
     return dmass, dfit
 
 
-def write_matrix(path, x, header):
+def write_matrix(path, x, header, fmt=FMT):
     x = np.atleast_2d(np.asarray(x, dtype=np.float64))
     ## Fixed gzip mtime keeps reruns byte-identical.
     with open(path, "wb") as raw:
         with gzip.GzipFile(fileobj=raw, mode="wb", compresslevel=9,
                            mtime=0, filename="") as gz:
             gz.write(("\t".join(header) + "\n").encode())
-            np.savetxt(gz, x, fmt=FMT, delimiter="\t")
+            np.savetxt(gz, x, fmt=fmt, delimiter="\t")
 
 
 def run_one(engine, example_dir, filename, outdir):
@@ -203,9 +207,9 @@ def run_one(engine, example_dir, filename, outdir):
         ## The exact configuration UniDec used, as written for the core.
         shutil.copy(eng.config.confname, os.path.join(outdir, "config.dat"))
         write_matrix(os.path.join(outdir, "input_raw.txt.gz"),
-                     eng.data.rawdata[:, :2], ["mz", "intensity"])
+                     eng.data.rawdata[:, :2], ["mz", "intensity"], FMT_DOUBLE)
         write_matrix(os.path.join(outdir, "input_processed.txt.gz"),
-                     eng.data.data2, ["mz", "intensity"])
+                     eng.data.data2, ["mz", "intensity"], FMT_DOUBLE)
         write_matrix(os.path.join(outdir, "engine_input.txt.gz"),
                      engine_input, ["mz", "intensity"])
         write_matrix(os.path.join(outdir, "mass.txt.gz"),
