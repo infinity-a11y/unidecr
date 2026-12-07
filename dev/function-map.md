@@ -78,13 +78,13 @@ flowchart TB
         R0["preprocessUniDec(object, param)<br/>public entry point"]:::planned
         R00[".preprocessUniDec(x, config)<br/>runs the steps below in order"]:::exists
         R1[".cropMz"]:::exists
-        R1b[".smash"]:::planned
-        R2[".correctDetectorEfficiency"]:::planned
-        R3[".smoothIntensity<br/>method: UniDec Gaussian or MsCoreUtils"]:::planned
-        R4[".linearizeMz<br/>linflag 0 to 4"]:::planned
+        R1b[".smashMz"]:::exists
+        R2[".correctDetectorEfficiency"]:::exists
+        R3[".smoothIntensity<br/>method: UniDec Gaussian or MsCoreUtils"]:::exists
+        R4[".linearizeMz<br/>linflag 0 to 4"]:::exists
         R5[".subtractBackground<br/>UniDec subtypes 0 to 3"]:::exists
-        R5b[".subtractBackground<br/>subtypes 4, 5; MsCoreUtils methods"]:::planned
-        R6[".reduceData"]:::planned
+        R5b[".subtractBackground<br/>subtypes 4, 5; MsCoreUtils methods"]:::exists
+        R6[".reduceData"]:::exists
         R7[".normalizeIntensity"]:::exists
         R8[".thresholdIntensity"]:::exists
         R9[".removeMiddleZeros<br/>.removeDuplicateMz"]:::exists

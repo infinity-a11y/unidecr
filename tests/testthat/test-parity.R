@@ -45,6 +45,21 @@ test_that("preprocessing matches Python UniDec", {
     }
 })
 
+test_that("preprocessing variants match Python UniDec", {
+    run <- .parityFun(".parityPreprocess")
+    skip_if(is.null(run), "preprocessing not implemented yet")
+    for (v in .parityPrepVariants()) {
+        ref <- .readPrepVariant(v)
+        obs <- run(ref$raw, ref$config)
+        expect_identical(nrow(obs), nrow(ref$processed),
+            label = paste(v, "number of points"))
+        expect_equal(obs$mz, ref$processed$mz, tolerance = 1e-9,
+            label = paste(v, "processed m/z"))
+        expect_lt(.maxRelDiff(obs$intensity, ref$processed$intensity),
+            1e-9, label = paste(v, "processed intensity"))
+    }
+})
+
 test_that("deconvolution core matches Python UniDec", {
     run <- .parityFun(".parityCore")
     skip_if(is.null(run), "engine binding not implemented yet")

@@ -8,7 +8,34 @@
 
 .paritySpectra <- function() {
     d <- list.dirs(.parityDir(), full.names = FALSE, recursive = FALSE)
+    sort(setdiff(d, "prep"))
+}
+
+## Preprocessing variants in ref/prep/ (make_references.py --prep): the
+## same example spectra with further preprocessing settings switched on.
+.parityPrepVariants <- function() {
+    d <- list.dirs(.parityDir("prep"), full.names = FALSE,
+        recursive = FALSE)
     sort(d)
+}
+
+## Raw input, configuration and expected output of one variant. The
+## settings in variant.dcf are applied over config.dat, because UniDec's
+## configuration file does not store all of them (detectoreffva,
+## smashlist).
+.readPrepVariant <- function(name) {
+    d <- .parityDir("prep", name)
+    v <- read.dcf(file.path(d, "variant.dcf"))
+    base <- v[, "Base"]
+    config <- unidecr:::.readUniDecConfig(file.path(d, "config.dat"))
+    for (k in setdiff(colnames(v), "Base")) {
+        val <- as.numeric(strsplit(v[, k], " ")[[1L]])
+        config[[k]] <- if (k == "smashlist") matrix(val, ncol = 2L,
+            byrow = TRUE) else val
+    }
+    list(raw = .readGz(.parityDir(base, "input_raw.txt.gz")),
+        config = config,
+        processed = .readGz(file.path(d, "input_processed.txt.gz")))
 }
 
 .readGz <- function(file) {
