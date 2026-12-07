@@ -60,9 +60,24 @@
 #' - `param(object)`: the [UniDecParam] used.
 #' - `object[i]`: the results of spectra `i` only.
 #'
+#' @section Picking peaks again:
+#'
+#' `pickPeaks(object, param)` picks and scores the peaks of every
+#' spectrum again with the peak settings of `param` (`peakMethod`,
+#' `peakWindow`, `peakThreshold`, `normThresh`, `peakNorm` and the
+#' `"localMaxima"` settings), from the stored mass distributions and
+#' grids, without running the deconvolution again. All other settings of
+#' `param` must equal those of `param(object)`; to change them, run
+#' [deconvolute()] again. The result stores `param`. This needs the
+#' charge state grids, so it fails on results made with
+#' `keepGrids = FALSE`.
+#'
 #' @param x,object a `UniDecResult`.
 #'
 #' @param i `integer` or `logical`, the spectra to keep.
+#'
+#' @param param for `pickPeaks()`: a [UniDecParam] whose peak settings
+#'     are used; defaults to `param(object)`.
 #'
 #' @param type for `massSpectra()`: `"profile"` (default) for the mass
 #'     distributions, `"peaks"` for the picked peaks.
@@ -89,6 +104,11 @@
 #' uniScore(res)
 #' rSquared(res)
 #' massSpectra(res)
+#' ## Pick peaks again with a lower threshold, without deconvolving again.
+#' p2 <- UniDecParam(chargeRange = c(5, 30), massRange = c(10000, 30000),
+#'     peakThreshold = 0.01)
+#' massPeaks(pickPeaks(res, p2))$mass
+#'
 #' pk <- massSpectra(res, type = "peaks")
 #' Spectra::peaksData(pk, columns = Spectra::peaksVariables(pk))[[1L]]
 #'
@@ -273,6 +293,53 @@ setMethod("massPeaks", "UniDecResult", function(object, ...) {
     DataFrame(do.call(rbind, pk), check.names = FALSE)
 })
 
+#' @rdname UniDecResult
+#'
+#' @importMethodsFrom Spectra pickPeaks
+#'
+#' @exportMethod pickPeaks
+setMethod("pickPeaks", "UniDecResult", function(object,
+    param = object@param, ...) {
+    if (!is(param, "UniDecParam"))
+        stop("'param' must be a UniDecParam object")
+    .checkPeakSettingsOnly(object@param, param)
+    config <- .paramToConfig(param)
+    object@results <- lapply(seq_along(object@results), function(i)
+        .repickOne(object@results[[i]], i, config, param))
+    object@param <- param
+    object
+})
+
+## Stop if `new` differs from `old` in anything but the peak settings.
+.checkPeakSettingsOnly <- function(old, new) {
+    m <- .UNIDEC_PARAM_MAP
+    fixed <- m$slot[m$group != "peaks"]
+    same <- vapply(fixed, function(s) identical(slot(old, s), slot(new, s)),
+        logical(1))
+    if (!all(same))
+        stop("pickPeaks() can change only the peak settings; these ",
+            "differ: ", paste(fixed[!same], collapse = ", "),
+            ". Run deconvolute() again instead.")
+    invisible(TRUE)
+}
+
+## Pick and score the peaks of one stored result again.
+.repickOne <- function(r, i, config, param) {
+    if (!length(r$mzgrid) || !length(r$massgrid))
+        stop("spectrum ", i, ": the charge state grids were not kept ",
+            "(keepGrids = FALSE); run deconvolute() again", call. = FALSE)
+    core <- list(mass = data.frame(mass = r$mass[, "mass"],
+            intensity = r$mass[, "intensity"]),
+        fit = r$fit, charges = r$charges, mzgrid = r$mzgrid,
+        massgrid = r$massgrid, rsquared = r$rsquared)
+    pk <- .unidecPeaks(core, r$processed[, "mz"], config,
+        method = param@peakMethod, halfWindowSize = param@halfWindowSize,
+        noise = param@noise, snr = param@snr, k = param@k)
+    r$peaks <- pk$peaks
+    r$uniscore <- pk$uniscore
+    r
+}
+
 ## Peak table columns: public name = internal name of .scorePeaks().
 .PEAK_COLUMNS <- c(mass = "mass", height = "height", fwhm = "errorFWHM",
     fwhmLow = "fwhmLow", fwhmHigh = "fwhmHigh", badFwhm = "badFWHM",
@@ -316,6 +383,13 @@ setMethod("massPeaks", "UniDecResult", function(object, ...) {
     Spectra::Spectra(sd, peaksVariables = peaksVariables)
 }
 
+## Stop unless `x` is TRUE or FALSE.
+.checkFlag <- function(x, name) {
+    if (!is.logical(x) || length(x) != 1L || is.na(x))
+        stop("'", name, "' must be TRUE or FALSE")
+    invisible(TRUE)
+}
+
 ## "a" for one distinct value, "a to b" otherwise, 3 significant digits.
 .formatRange <- function(x) {
     r <- signif(range(x), 3L)
@@ -344,6 +418,11 @@ setMethod("massPeaks", "UniDecResult", function(object, ...) {
 #'     profile (not centroided) data with m/z in increasing order.
 #'
 #' @param param a [UniDecParam] object with the settings.
+#'
+#' @param preprocess `logical(1)`, run UniDec's preprocessing (default
+#'     `TRUE`). Set it to `FALSE` for spectra that were already
+#'     preprocessed, for example with [preprocessUniDec()]; their m/z
+#'     values must then be strictly increasing.
 #'
 #' @param keepGrids `logical(1)`, keep the charge state grids (intensity
 #'     per data point or mass and charge state) in the result. They are
@@ -387,13 +466,18 @@ NULL
 #'
 #' @importMethodsFrom ProtGenerics peaksData
 setMethod("deconvolute", c("Spectra", "UniDecParam"), function(object,
-    param, keepGrids = TRUE, BPPARAM = SerialParam(), ...) {
-    if (!is.logical(keepGrids) || length(keepGrids) != 1L ||
-        is.na(keepGrids))
-        stop("'keepGrids' must be TRUE or FALSE")
+    param, preprocess = TRUE, keepGrids = TRUE, BPPARAM = SerialParam(),
+    ...) {
+    .checkFlag(preprocess, "preprocess")
+    .checkFlag(keepGrids, "keepGrids")
+    if (preprocess && .hasUniDecPreprocessing(object))
+        warning("the spectra already have UniDec preprocessing queued ",
+            "(preprocessUniDec()); use 'preprocess = FALSE' to run it ",
+            "only once")
     pks <- as.list(peaksData(object, columns = c("mz", "intensity")))
     res <- bpmapply(.deconvoluteOne, pks, seq_along(pks),
-        MoreArgs = list(param = param, keepGrids = keepGrids),
+        MoreArgs = list(param = param, preprocess = preprocess,
+            keepGrids = keepGrids),
         SIMPLIFY = FALSE, USE.NAMES = FALSE, BPPARAM = BPPARAM)
     new("UniDecResult", spectra = object, param = param, results = res,
         provenance = .provenance())
@@ -423,8 +507,10 @@ setMethod("deconvolute", c("data.frame", "UniDecParam"), function(object,
 }
 
 ## UniDec's workflow for the peaks matrix of spectrum `i`.
-.deconvoluteOne <- function(x, i, param, keepGrids = TRUE) {
+.deconvoluteOne <- function(x, i, param, preprocess = TRUE,
+    keepGrids = TRUE) {
     res <- tryCatch(.runUniDec(x, .paramToConfig(param),
+        preprocess = preprocess,
         peakMethod = param@peakMethod, smoothMethod = param@smoothMethod,
         backgroundMethod = param@backgroundMethod,
         halfWindowSize = param@halfWindowSize, noise = param@noise,

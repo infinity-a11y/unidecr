@@ -21,6 +21,7 @@
 \alias{fitted,UniDecResult-method}
 \alias{massSpectra,UniDecResult-method}
 \alias{massPeaks,UniDecResult-method}
+\alias{pickPeaks,UniDecResult-method}
 \title{UniDec results}
 \usage{
 processedSpectra(object, ...)
@@ -58,6 +59,8 @@ UniDecResult()
 \S4method{massSpectra}{UniDecResult}(object, type = c("profile", "peaks"), ...)
 
 \S4method{massPeaks}{UniDecResult}(object, ...)
+
+\S4method{pickPeaks}{UniDecResult}(object, param = object@param, ...)
 }
 \arguments{
 \item{x, object}{a \code{UniDecResult}.}
@@ -68,6 +71,9 @@ UniDecResult()
 
 \item{type}{for \code{massSpectra()}: \code{"profile"} (default) for the mass
 distributions, \code{"peaks"} for the picked peaks.}
+
+\item{param}{for \code{pickPeaks()}: a \link{UniDecParam} whose peak settings
+are used; defaults to \code{param(object)}.}
 }
 \value{
 See section \emph{Accessors}. \code{UniDecResult()} returns an empty
@@ -140,6 +146,20 @@ spectrum: UniDec's UniScore and the R-squared of the fit.
 }
 }
 
+\section{Picking peaks again}{
+
+
+\code{pickPeaks(object, param)} picks and scores the peaks of every
+spectrum again with the peak settings of \code{param} (\code{peakMethod},
+\code{peakWindow}, \code{peakThreshold}, \code{normThresh}, \code{peakNorm} and the
+\code{"localMaxima"} settings), from the stored mass distributions and
+grids, without running the deconvolution again. All other settings of
+\code{param} must equal those of \code{param(object)}; to change them, run
+\code{\link[=deconvolute]{deconvolute()}} again. The result stores \code{param}. This needs the
+charge state grids, so it fails on results made with
+\code{keepGrids = FALSE}.
+}
+
 \examples{
 UniDecResult()
 
@@ -155,6 +175,11 @@ massPeaks(res)
 uniScore(res)
 rSquared(res)
 massSpectra(res)
+## Pick peaks again with a lower threshold, without deconvolving again.
+p2 <- UniDecParam(chargeRange = c(5, 30), massRange = c(10000, 30000),
+    peakThreshold = 0.01)
+massPeaks(pickPeaks(res, p2))$mass
+
 pk <- massSpectra(res, type = "peaks")
 Spectra::peaksData(pk, columns = Spectra::peaksVariables(pk))[[1L]]
 
