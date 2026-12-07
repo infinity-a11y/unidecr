@@ -27,20 +27,24 @@ exportMethods(spectra)
 exportMethods(uniScore)
 importClassesFrom(ProtGenerics,Param)
 importClassesFrom(Spectra,Spectra)
-importFrom(BiocParallel,SerialParam)
-importFrom(BiocParallel,bpmapply)
+importFrom(BiocParallel,
+  SerialParam,
+  bpmapply
+)
 importFrom(Rcpp,sourceCpp)
 importFrom(S4Vectors,DataFrame)
-importFrom(methods,is)
-importFrom(methods,new)
-importFrom(methods,prototype)
-importFrom(methods,setClass)
-importFrom(methods,setGeneric)
-importFrom(methods,setMethod)
-importFrom(methods,setValidity)
-importFrom(methods,show)
-importFrom(methods,slot)
-importFrom(methods,validObject)
+importFrom(methods,
+  is,
+  new,
+  prototype,
+  setClass,
+  setGeneric,
+  setMethod,
+  setValidity,
+  show,
+  slot,
+  validObject
+)
 importFrom(stats,fitted)
 importMethodsFrom(ProtGenerics,peaksData)
 importMethodsFrom(ProtGenerics,spectra)
