@@ -49,10 +49,38 @@
 ##   list with the elements of .readParityRef() it produces (processed,
 ##   mass, fit, peaks, rsquared, uniscore).
 .parityFun <- function(name) {
+    if (exists(name, envir = .parityAdapters, inherits = FALSE))
+        return(get(name, envir = .parityAdapters))
     ns <- asNamespace("unidecr")
     if (exists(name, envir = ns, inherits = FALSE))
         get(name, envir = ns)
     else NULL
+}
+
+## Adapters from the contracts above to the internal functions that
+## exist so far. They live in the tests, not in the package.
+.parityAdapters <- new.env(parent = emptyenv())
+
+.parityAdapters$.parityCore <- function(input, config) {
+    res <- unidecr:::.runUniDecCore(input$mz, input$intensity, config)
+    list(mass = res$mass, fit = res$fit, rsquared = res$rsquared)
+}
+
+## Match the mass axes of `obs` and `ref` (data frames with columns mass
+## and intensity). The core drops the edges of the mass axis where the
+## signal falls below a cutoff, so a platform that rounds differently
+## can keep a few points more or fewer at the edges (BSA on Windows: 4).
+## Returns the indices of the shared masses in both and the largest
+## reference intensity, relative to the maximum, on unshared points.
+.sharedMassAxis <- function(obs, ref, digits = 3L) {
+    k <- match(round(ref$mass, digits), round(obs$mass, digits))
+    shared <- !is.na(k)
+    dropped <- ref$intensity[!shared]
+    list(obs = k[shared], ref = which(shared),
+        unsharedRef = sum(!shared),
+        unsharedObs = nrow(obs) - sum(shared),
+        unsharedMax = if (length(dropped))
+            max(abs(dropped)) / max(abs(ref$intensity)) else 0)
 }
 
 ## Largest absolute difference relative to the reference maximum. Used for
