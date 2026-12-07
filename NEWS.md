@@ -1,3 +1,14 @@
+# unidecr 0.99.10
+
+- ggplot2 plots of results: `plotUniDec()` (overview: spectrum and fit,
+  mass distribution, charge states), `plotFit()`, `plotMassSpectrum()`,
+  `plotChargeStates()` and `plotMassPeaks()`.
+- `readUniDecConfig(file, ...)` takes settings that replace those of the
+  file.
+- UniDec's GroEL example spectrum and its settings are in
+  `inst/extdata` (`groel.txt`, `groel_conf.dat`).
+- The vignette now walks through a deconvolution of GroEL.
+
 # unidecr 0.99.9
 
 - `preprocessUniDec(object, param)` adds UniDec's preprocessing to the

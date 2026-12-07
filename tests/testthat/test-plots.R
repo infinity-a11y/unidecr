@@ -1,0 +1,46 @@
+.plotResult <- function(...) {
+    mz <- seq(900, 2200, by = 0.5)
+    centres <- (20000 + 10:20 * 1.007276467) / 10:20
+    int <- rowSums(vapply(centres, function(m)
+        exp(-(mz - m)^2 / (2 * 1.5^2)), numeric(length(mz))))
+    deconvolute(cbind(mz = mz, intensity = int),
+        UniDecParam(chargeRange = c(5, 30), massRange = c(10000, 30000)),
+        ...)
+}
+
+test_that("plots build from a result", {
+    r <- .plotResult()
+    for (f in list(plotUniDec, plotFit, plotMassSpectrum, plotChargeStates,
+        plotMassPeaks)) {
+        p <- f(r)
+        expect_s3_class(p, "ggplot")
+        expect_silent(ggplot2::ggplot_build(p))
+    }
+    b <- ggplot2::ggplot_build(plotUniDec(r))
+    expect_identical(nlevels(b$layout$layout$panel), 3L)
+    ## Peaks are drawn on the mass distribution and labelled.
+    b <- ggplot2::ggplot_build(plotMassSpectrum(r))
+    expect_identical(length(b$data), 3L)
+    expect_identical(b$data[[3L]]$label, "20,000")
+    expect_identical(length(ggplot2::ggplot_build(plotMassSpectrum(r,
+        peaks = FALSE))$data), 1L)
+    ## The charge state grid has one tile per mass and charge.
+    cs <- ggplot2::ggplot_build(plotChargeStates(r))$data[[1L]]
+    res <- r@results[[1L]]
+    keep <- unidecr:::.massWindow(res)
+    expect_identical(nrow(cs), length(keep) * length(res$charges))
+    expect_true(length(keep) < nrow(res$mass))
+    expect_true(all(res$mass[-keep, "intensity"] <=
+        0.005 * max(res$mass[, "intensity"])))
+})
+
+test_that("plots check their input", {
+    r <- .plotResult()
+    expect_error(plotFit(r, 2L), "between 1 and 1")
+    expect_error(plotFit(list()), "UniDecResult")
+    expect_error(plotMassPeaks(list()), "UniDecResult")
+    g <- .plotResult(keepGrids = FALSE)
+    expect_error(plotChargeStates(g), "grids were not kept")
+    expect_error(plotUniDec(g), "grids were not kept")
+    expect_s3_class(plotMassPeaks(UniDecResult()), "ggplot")
+})

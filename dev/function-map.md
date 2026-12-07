@@ -134,11 +134,11 @@ flowchart TB
 
     subgraph plots["Plots (ggplot2)"]
         direction TB
-        G1["plotUniDec(result)<br/>overview, facets"]:::planned
-        G2["plotMassSpectrum()"]:::planned
-        G3["plotFit()<br/>data vs fit in m/z"]:::planned
-        G4["plotChargeStates()<br/>mass by charge"]:::planned
-        G5["plotMassPeaks()"]:::planned
+        G1["plotUniDec(result)<br/>overview, facets"]:::exists
+        G2["plotMassSpectrum()"]:::exists
+        G3["plotFit()<br/>data vs fit in m/z"]:::exists
+        G4["plotChargeStates()<br/>mass by charge"]:::exists
+        G5["plotMassPeaks()"]:::exists
     end
 
     subgraph utils["Utilities and attribution"]

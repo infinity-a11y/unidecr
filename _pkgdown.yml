@@ -21,6 +21,11 @@ reference:
       - deconvolute
       - UniDecResult
       - preprocessUniDec
+  - title: Plots
+    desc: >
+      ggplot2 plots of UniDec results.
+    contents:
+      - plotUniDec
   - title: Parameters
     desc: >
       Settings of the UniDec workflow and import of UniDec

@@ -1,12 +1,12 @@
 ---
-title: "unidecr: an R interface to the UniDec deconvolution engine"
+title: "Deconvolving native and intact mass spectra with unidecr"
 author:
 - name: Marian Freisleben
 package: unidecr
 output:
     BiocStyle::html_document
 vignette: >
-    %\VignetteIndexEntry{unidecr: an R interface to UniDec}
+    %\VignetteIndexEntry{Deconvolving native and intact mass spectra}
     %\VignetteEngine{knitr::rmarkdown}
     %\VignetteEncoding{UTF-8}
 ---
@@ -15,16 +15,32 @@ vignette: >
 BiocStyle::markdown()
 ```
 
-# Purpose
+# Introduction
 
-`r Biocpkg("unidecr")` will provide an R interface to the C core of
-UniDec, a Bayesian deconvolution engine for mass and ion mobility
-spectra. It is intended to integrate with the RforMassSpectrometry
-ecosystem.
+In electrospray ionisation, large molecules such as intact proteins and
+protein complexes pick up many charges. One molecule of mass *M* then
+appears in the mass spectrum not once but as a series of peaks, one for
+each charge state *z*, at m/z = (*M* + *z* × 1.007 Da) / *z*. To read the
+mass from such a spectrum, the charge state series must be turned back
+into a single peak on a mass axis. This is charge state deconvolution.
 
-This version is a skeleton under active development. It contains no
-deconvolution functionality yet (the engine is built and tested
-internally).
+UniDec (Marty et al. 2015) does this with a Bayesian algorithm that
+assigns intensity to charge states iteratively and is robust for
+heterogeneous samples. `r Biocpkg("unidecr")` runs UniDec's C engine in
+R and fits it into the Bioconductor mass spectrometry infrastructure:
+spectra come in as `r Biocpkg("Spectra")` objects (or plain m/z and
+intensity tables), all settings live in one parameter object, and the
+results come back as `Spectra` objects and tables.
+
+The workflow has three parts, each as in UniDec:
+
+1. **Preprocessing**: crop the m/z range, subtract the background,
+   normalise, and other optional steps.
+2. **Deconvolution**: UniDec's core turns the m/z spectrum into a mass
+   distribution and a fitted spectrum.
+3. **Peak picking and scoring**: peaks in the mass distribution, each
+   with a DScore that rates how well it is supported, and a UniScore
+   for the whole spectrum.
 
 # Installation
 
@@ -38,23 +54,177 @@ BiocManager::install("unidecr")
 Building from source requires the single-precision FFTW library; see
 the `INSTALL` file shipped with the package.
 
-# Toolchain check
+# A first deconvolution
 
-The only function in this version returns a version string from
-compiled C++ code, confirming that the package built and loaded
-correctly.
+The package ships UniDec's example spectrum of GroEL, a chaperonin
+complex of 14 subunits measured by native MS on an Orbitrap, together
+with the UniDec settings for it. The spectrum is a text file with m/z
+and intensity columns after a short header.
 
-```{r version}
+```{r data}
 library(unidecr)
-unidecrVersion()
+file <- system.file("extdata", "groel.txt", package = "unidecr")
+raw <- read.delim(file, skip = 7)
+head(raw)
 ```
+
+UniDec stores its settings in a configuration file. `readUniDecConfig()`
+reads it into a `UniDecParam` object, the single object that holds
+every setting of the workflow. Its `show()` method lists the settings
+that are commonly changed, plus any that differ from UniDec's defaults.
+
+```{r param}
+conf <- system.file("extdata", "groel_conf.dat", package = "unidecr")
+p <- readUniDecConfig(conf)
+p
+```
+
+Here the m/z range is cropped to the GroEL signal, background
+subtraction is on (`backgroundWidth`), charges 60 to 75 are considered
+and the mass axis has 100 Da bins. `deconvolute()` runs the whole
+workflow. A data frame with columns `mz` and `intensity` (or any two
+columns, in that order) counts as one spectrum.
+
+```{r deconvolute}
+res <- deconvolute(raw, p)
+res
+```
+
+The result holds one deconvolution per input spectrum. `massPeaks()`
+returns the picked peaks of all spectra as one table.
+
+```{r peaks}
+massPeaks(res)
+```
+
+The mass of GroEL comes out at about 801 kDa, with a DScore close to 1.
+`plotUniDec()` shows the preprocessed spectrum with UniDec's fit, the
+mass distribution and the charge states that make up each mass.
+
+```{r overview, fig.height = 7, fig.width = 7}
+plotUniDec(res)
+```
+
+# Choosing the settings
+
+`UniDecParam()` creates the settings directly. Everyday settings have
+descriptive names, such as `mzRange`, `chargeRange`, `massRange`,
+`massBinSize` and `peakWidth`, and ranges are given as
+`c(lower, upper)`. Settings that only experts change keep UniDec's
+keyword in camelCase, such as `zzSig` or `suppressionTopN`. The help
+page `?UniDecParam` describes every setting and lists the UniDec
+keyword of each, so settings from the UniDec GUI translate one to one.
+Settings that are not given keep UniDec's defaults.
+
+```{r param2}
+p2 <- UniDecParam(mzRange = c(10600, 13100), backgroundWidth = 100,
+    chargeRange = c(50, 90), massRange = c(1e5, 2e6), massBinSize = 100,
+    peakWidth = 5, peakWindow = 50000)
+res2 <- deconvolute(raw, p2)
+massPeaks(res2)[, c("mass", "height", "dScore")]
+```
+
+The peak width (`peakWidth`, the width of a single charge state peak in
+m/z) matters. The GroEL peaks are several m/z wide; with UniDec's
+default of 0.85 the deconvolution assigns the signal to a wrong mass,
+and the scores drop. Low DScores and UniScores are the signal to check
+the settings.
+
+```{r param3}
+res2b <- deconvolute(raw, UniDecParam(mzRange = c(10600, 13100),
+    backgroundWidth = 100, chargeRange = c(50, 90),
+    massRange = c(1e5, 2e6), massBinSize = 100, peakWindow = 50000))
+massPeaks(res2b)[, c("mass", "dScore")]
+uniScore(res2b)
+```
+
+Besides UniDec's own methods, the smoothing, background subtraction and
+peak picking can use methods from `r Biocpkg("MsCoreUtils")`, chosen with
+`smoothMethod`, `backgroundMethod` and `peakMethod`.
+
+# Working with Spectra
+
+Most data come as `Spectra` objects, read from mzML or vendor files.
+Each spectrum is deconvolved on its own. To deconvolve the sum of
+several scans, combine them first, for example with
+`Spectra::combineSpectra()`.
+
+```{r spectra}
+library(Spectra)
+sd <- S4Vectors::DataFrame(msLevel = 1L, rtime = 30)
+sd$mz <- list(raw$Mass)
+sd$intensity <- list(raw$Intensity)
+sp <- Spectra(sd)
+res <- deconvolute(sp, p)
+```
+
+The results come back as `Spectra` too. `processedSpectra()` gives the
+preprocessed spectra and `fitted()` UniDec's fit; both are m/z spectra.
+`massSpectra()` gives the deconvolved mass distributions: **their `mz`
+values are masses in Da**, so use them only with functions that do not
+assume m/z, such as plotting or export. `massSpectra(res, type =
+"peaks")` gives the picked peaks as centroided spectra, with the peak
+scores as peaks variables. The spectra variables of the input, here the
+retention time, are carried over.
+
+```{r massSpectra}
+ms <- massSpectra(res)
+ms$rtime
+ms$uniScore
+pk <- massSpectra(res, type = "peaks")
+peaksData(pk, columns = peaksVariables(pk))[[1L]]
+```
+
+The input spectra stay as they were: `spectra(res)` returns them
+unchanged. `uniScore()` and `rSquared()` give the fit statistics,
+`param()` the settings used.
+
+Many spectra can be deconvolved in parallel with `BiocParallel`
+(`BPPARAM = MulticoreParam(4)`, for example). With many spectra,
+`keepGrids = FALSE` saves memory by dropping the charge state grids;
+the charge state plots and `pickPeaks()` then cannot be used.
+
+# Step by step
+
+The preprocessing can be looked at before deconvolution.
+`preprocessUniDec()` adds UniDec's preprocessing to the processing
+queue of a `Spectra`; it runs when the data are accessed. The
+preprocessed spectra are then deconvolved with `preprocess = FALSE`, so
+the steps do not run twice.
+
+```{r stepwise}
+pp <- preprocessUniDec(sp, p)
+range(mz(pp)[[1L]])
+res <- deconvolute(pp, p, preprocess = FALSE)
+```
+
+Peaks can be picked again with other peak settings without running the
+deconvolution again, which is fast. Only the peak settings may change;
+`readUniDecConfig()` takes changed settings as extra arguments. Here a
+much lower threshold and a smaller window find no further peaks: the
+GroEL sample holds one species.
+
+```{r repick, fig.height = 3.5, fig.width = 7}
+p3 <- readUniDecConfig(conf, peakThreshold = 0.01, peakWindow = 5000)
+res3 <- pickPeaks(res, p3)
+massPeaks(res3)[, c("mass", "height", "dScore")]
+plotMassSpectrum(res3)
+```
+
+# Validation
+
+`r Biocpkg("unidecr")` is tested for numerical agreement with Python
+UniDec of the same version on five of UniDec's example spectra (GroEL,
+GroEL with HCD, BSA, ADH and POPC nanodiscs): every preprocessing step,
+the mass distribution and fit, the peaks and their scores. The
+reference results are made by running Python UniDec, and the package
+tests compare against them.
 
 # UniDec attribution and citation
 
 UniDec was developed by Michael T. Marty and colleagues. Its C sources
-are vendored unmodified and remain under their original copyright
-and license. If you use `r Biocpkg("unidecr")`, please cite the original
-UniDec publication:
+are included under their original copyright and license. If you use
+`r Biocpkg("unidecr")`, please cite the original UniDec publication:
 
 Marty MT, Baldwin AJ, Marklund EG, Hochberg GKA, Benesch JLP,
 Robinson CV (2015). Bayesian deconvolution of mass and ion mobility
