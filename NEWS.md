@@ -1,3 +1,20 @@
+# unidecr 0.99.4
+
+- `.preprocessUniDec()` now runs every step of Python UniDec's
+  `tools.dataprep()` except peak detection (negative
+  `reductionpercent`) and isotope mode: smash windows, detector
+  efficiency correction, Gaussian smoothing, linearisation (linflag 0
+  to 4), background subtypes 4 (polynomial) and 5 (Savitzky-Golay) and
+  data reduction.
+- Smoothing and background subtraction take a `method` argument: the
+  UniDec method is the default; MsCoreUtils' moving average, weighted
+  moving average and Savitzky-Golay smoothers and its SNIP, TopHat,
+  ConvexHull and median baselines are offered as alternatives.
+- `make_references.py --prep` writes 16 extra preprocessing references
+  to `tests/testthat/ref/prep/`, each switching on one setting (or a
+  combination) on the GroEL spectrum; all match Python UniDec to 1e-9.
+- Unit tests ported from UniDec's `tests/test_tools_preprocessing.py`.
+
 # unidecr 0.99.3
 
 - Internal preprocessing `.preprocessUniDec()`, a port of Python

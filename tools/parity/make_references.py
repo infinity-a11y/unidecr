@@ -38,6 +38,37 @@ SPECTRA = {
     "popc_nanodisc": "POPC_Nanodiscs.txt",
 }
 
+## Preprocessing variants: one example spectrum run through Python
+## UniDec's preprocessing only, with the settings below on top of the
+## configuration UniDec ships for it. They switch on the steps that the
+## shipped configurations leave off, one at a time, and once together.
+## Written by --prep to <out>/prep/<name>/.
+PREP_VARIANTS = {
+    "smooth": ("groel", {"smooth": 2}),
+    "detectoreff": ("groel", {"detectoreffva": 20}),
+    "smash": ("groel", {"smashflag": 1, "smashlist": [[11500.0, 20.0]]}),
+    "linflag0": ("groel", {"mzbins": 1, "linflag": 0}),
+    "linflag1": ("groel", {"mzbins": 1, "linflag": 1}),
+    "linflag2": ("groel", {"mzbins": 3, "linflag": 2}),
+    "linflag3": ("groel", {"mzbins": 1, "linflag": 3}),
+    "linflag4": ("groel", {"mzbins": 1, "linflag": 4}),
+    "subtype0": ("groel", {"subtype": 0, "subbuff": 1}),
+    "subtype1": ("groel", {"subtype": 1, "subbuff": 50}),
+    "subtype3": ("groel", {"subtype": 3, "subbuff": 0.05}),
+    ## The raw GroEL data have m/z gaps wider than the windows of
+    ## subtypes 4 and 5, which UniDec cannot handle (empty window), so
+    ## these two run on the even axis of linflag 3.
+    "subtype4": ("groel", {"subtype": 4, "subbuff": 4, "mzbins": 1,
+                           "linflag": 3}),
+    "subtype5": ("groel", {"subtype": 5, "subbuff": 20, "mzbins": 1,
+                           "linflag": 3}),
+    "reduction": ("groel", {"reductionpercent": 30}),
+    "threshold": ("groel", {"intthresh": 0.02}),
+    "combined": ("groel", {"smooth": 1, "detectoreffva": 20, "mzbins": 1,
+                           "linflag": 3, "subtype": 4, "subbuff": 3,
+                           "reductionpercent": 20, "intthresh": 0.01}),
+}
+
 ## Per-peak fields written to peaks.tsv.
 PEAK_FIELDS = ["mass", "height", "errorFWHM", "dscore", "mscore", "uscore",
                "fscore", "cs_score"]
@@ -234,6 +265,74 @@ def run_one(engine, example_dir, filename, outdir):
         shutil.rmtree(work, ignore_errors=True)
 
 
+def run_prep_variant(engine, example_dir, base, settings, outdir):
+    """Preprocess one spectrum with extra settings; write the result."""
+    work = tempfile.mkdtemp(prefix="unidecr-parity-")
+    try:
+        filename = SPECTRA[base]
+        stem = os.path.splitext(filename)[0]
+        shutil.copy(os.path.join(example_dir, filename), work)
+        confsrc = os.path.join(example_dir, stem + "_unidecfiles")
+        shutil.copytree(confsrc, os.path.join(work, stem + "_unidecfiles"))
+        eng = engine.UniDec()
+        eng.open_file(filename, work, silent=True)
+        for key, value in settings.items():
+            if key == "smashlist":
+                value = np.array(value, dtype=float)
+            setattr(eng.config, key, value)
+        eng.process_data(silent=True)
+        os.makedirs(outdir, exist_ok=True)
+        shutil.copy(eng.config.confname, os.path.join(outdir, "config.dat"))
+        write_matrix(os.path.join(outdir, "input_processed.txt.gz"),
+                     eng.data.data2, ["mz", "intensity"], FMT_DOUBLE)
+        with open(os.path.join(outdir, "variant.dcf"), "w") as f:
+            f.write("Base: %s\n" % base)
+            for key in sorted(settings):
+                v = np.ravel(np.asarray(settings[key], dtype=float))
+                f.write("%s: %s\n" % (key, " ".join("%.17g" % a
+                                                     for a in v)))
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
+def prep_main(args, root):
+    """--prep: write the preprocessing variants to <out>/prep/.
+
+    Only Python code runs, so the check is on the Python UniDec release
+    of the existing references (PROVENANCE), not on the C sources."""
+    import unidec
+    from unidec import engine
+    from unidec._version import __version__ as pyver
+    prov = {}
+    with open(os.path.join(args.out, "PROVENANCE")) as f:
+        for line in f:
+            if ":" in line:
+                k, v = line.split(":", 1)
+                prov[k.strip()] = v.strip()
+    if prov.get("PythonUniDec") != pyver:
+        sys.exit("Python UniDec is %s but the references were made with "
+                 "%s." % (pyver, prov.get("PythonUniDec")))
+    example_dir = os.path.join(os.path.dirname(unidec.__file__), "bin",
+                               "Example Data")
+    for name in sorted(PREP_VARIANTS):
+        base, settings = PREP_VARIANTS[name]
+        print("Preprocessing variant", name, flush=True)
+        outdir = os.path.join(args.out, "prep", name)
+        run_prep_variant(engine, example_dir, base, settings, outdir)
+    with open(os.path.join(args.out, "prep", "PROVENANCE"), "w") as f:
+        f.write("Note: Written by tools/parity/make_references.py --prep; "
+                "do not edit by hand.\n")
+        f.write("PythonUniDec: %s\n" % pyver)
+        f.write("Platform: %s %s\n" % (platform.system(),
+                                       platform.machine()))
+        f.write("Python: %s\n" % platform.python_version())
+        f.write("NumPy: %s\n" % np.__version__)
+        import scipy
+        f.write("SciPy: %s\n" % scipy.__version__)
+        f.write("Created: %s\n" % datetime.date.today().isoformat())
+        f.write("Variants: %s\n" % ", ".join(sorted(PREP_VARIANTS)))
+
+
 def main():
     here = os.path.dirname(os.path.abspath(__file__))
     root = os.path.normpath(os.path.join(here, "..", ".."))
@@ -241,10 +340,15 @@ def main():
     ap.add_argument("--out", default=os.path.join(root, "tests", "testthat",
                                                   "ref"))
     ap.add_argument("--only", nargs="*", choices=sorted(SPECTRA))
+    ap.add_argument("--prep", action="store_true",
+                    help="write only the preprocessing variants")
     args = ap.parse_args()
     ## UniDec's engine parses sys.argv itself (getopt in UniDec.__init__)
     ## and would treat our --out as its own output option.
     sys.argv = sys.argv[:1]
+    if args.prep:
+        prep_main(args, root)
+        return
 
     import unidec
     from unidec import engine

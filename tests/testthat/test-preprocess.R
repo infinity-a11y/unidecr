@@ -72,7 +72,7 @@ test_that(".subtractBackground subtypes 0, 1 and 3", {
     expect_equal(bg(subtype = 1, subbuff = 1),
         c(2, 3, 7, 3, 2) - (2 + (3 - 2) / 5 * 0:4))
     expect_equal(bg(subtype = 3, subbuff = 0.5), c(0, 0, 3.5, 0, 0))
-    expect_error(bg(subtype = 4, subbuff = 1), "not implemented")
+    expect_error(bg(subtype = 6, subbuff = 1), "subtype")
 })
 
 test_that(".preprocessUniDec runs crop, background, normalisation", {
@@ -84,13 +84,18 @@ test_that(".preprocessUniDec runs crop, background, normalisation", {
     expect_equal(unidecr:::.preprocessUniDec(x)[, 2], c(2, 3, 6, 4, 9) / 9)
 })
 
-test_that(".preprocessUniDec stops on steps not ported yet", {
+test_that(".preprocessUniDec stops on settings it cannot run", {
     x <- pm(1:5, c(2, 3, 6, 4, 9))
-    for (k in c("smooth", "mzbins", "detectoreffva", "reductionpercent"))
-        expect_error(unidecr:::.preprocessUniDec(x, setNames(list(1), k)),
-            "not implemented yet")
+    expect_error(unidecr:::.preprocessUniDec(x,
+        list(reductionpercent = -1)), "not implemented yet")
+    expect_error(unidecr:::.preprocessUniDec(x, list(isomode = 1)),
+        "not implemented")
     expect_error(unidecr:::.preprocessUniDec(x, list(minmz = 10,
         maxmz = 20)), "no data points")
+    expect_error(unidecr:::.preprocessUniDec(x, list(smashflag = 1)),
+        "smashlist")
+    expect_error(unidecr:::.preprocessUniDec(x, list(mzbins = 1,
+        linflag = 5)), "linflag")
 })
 
 test_that(".readUniDecConfig reads numbers and strings", {
@@ -100,4 +105,26 @@ test_that(".readUniDecConfig reads numbers and strings", {
     expect_identical(cfg$minmz, 792.5)
     expect_identical(cfg$subtype, 2)
     expect_identical(cfg$kernel, "some path")
+})
+
+test_that("MsCoreUtils smoothers keep a constant and the m/z values", {
+    x <- pm(1:21, rep(2, 21))
+    for (m in c("MovingAverage", "WeightedMovingAverage", "SavitzkyGolay")) {
+        r <- unidecr:::.smoothIntensity(x, method = m, halfWindowSize = 3L)
+        expect_identical(r[, "mz"], x[, "mz"], info = m)
+        expect_equal(r[, "intensity"], rep(2, 21), info = m)
+    }
+    expect_error(unidecr:::.smoothIntensity(x, method = "nope"))
+})
+
+test_that("MsCoreUtils baselines are subtracted from the intensities", {
+    ## Long enough for the default windows (TopHat, median: 100 points
+    ## each side).
+    x <- pm(1:501, 3 + c(numeric(249), 10, 20, 10, numeric(249)))
+    for (m in c("SNIP", "TopHat", "ConvexHull", "median")) {
+        r <- unidecr:::.subtractBackground(x, method = m)
+        expect_identical(dim(r), dim(x), info = m)
+        expect_identical(r[, "mz"], x[, "mz"], info = m)
+        expect_true(r[251, "intensity"] > r[1, "intensity"], info = m)
+    }
 })
