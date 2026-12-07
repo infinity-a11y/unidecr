@@ -5,4 +5,4 @@ Python: 3.13.18
 NumPy: 2.5.5
 SciPy: 1.18.1
 Created: 2026-12-07
-Variants: combined, detectoreff, linflag0, linflag1, linflag2, linflag3, linflag4, reduction, smash, smooth, subtype0, subtype1, subtype3, subtype4, subtype5, threshold
+Variants: combined, detectoreff, linflag0, linflag1, linflag2, linflag3, linflag4, peakreduction, reduction, smash, smooth, subtype0, subtype1, subtype3, subtype4, subtype5, threshold

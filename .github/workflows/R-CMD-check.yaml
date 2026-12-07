@@ -80,6 +80,16 @@ jobs:
           r-version: devel
           use-public-rspm: true
 
+      ## R-devel on macOS has no binary packages, so dependencies such as
+      ## cluster (via MsCoreUtils -> clue) are built from source. cluster
+      ## includes libintl.h, which CRAN's macOS toolchain expects under
+      ## /opt/R/arm64; install it from CRAN's macOS library recipes.
+      ## Needs Rscript, so it runs after setup-r.
+      - name: Install gettext for source builds (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          sudo Rscript -e "source('https://mac.R-project.org/bin/install.R'); install.libs('gettext')"
+
       ## Offline check: compares src/unidec/ with the SHA-256 sums in
       ## src/unidec/UPSTREAM, so hand edits fail here. It fetches
       ## nothing; automated syncing from upstream is paused while the

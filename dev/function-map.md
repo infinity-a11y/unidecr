@@ -84,7 +84,7 @@ flowchart TB
         R4[".linearizeMz<br/>linflag 0 to 4"]:::exists
         R5[".subtractBackground<br/>UniDec subtypes 0 to 3"]:::exists
         R5b[".subtractBackground<br/>subtypes 4, 5; MsCoreUtils methods"]:::exists
-        R6[".reduceData"]:::exists
+        R6[".reduceData<br/>negative reductionpercent: peak detection"]:::exists
         R7[".normalizeIntensity"]:::exists
         R8[".thresholdIntensity"]:::exists
         R9[".removeMiddleZeros<br/>.removeDuplicateMz"]:::exists
@@ -103,17 +103,22 @@ flowchart TB
 
     subgraph peaks["Peak picking (port of Python peakdetect)"]
         direction TB
-        K1[".peakDetect(window, threshold)"]:::planned
-        K2[".normalizePeaks"]:::planned
-        K1 --> K2
+        K1[".pickPeaks(x, method)<br/>unidec (default) or localMaxima"]:::exists
+        K2[".normalizePeaks"]:::exists
+        K3[".peaksFwhm"]:::exists
+        K1 --> K2 --> K3
     end
 
     subgraph scores["Scoring (port of Python engine.dscore)"]
         direction TB
-        S1[".uScore  .mScore<br/>.csScore  .fScore"]:::planned
-        S2[".dScore<br/>per peak"]:::planned
-        S3[".uniScore<br/>per spectrum"]:::planned
-        S1 --> S2 --> S3
+        S1[".uscore  .mscore<br/>.csscore  .fscore"]:::exists
+        S2[".scorePeaks<br/>DScore per peak, UniScore"]:::exists
+        S1 --> S2
+    end
+
+    subgraph run["Whole workflow (internal)"]
+        direction TB
+        W1[".runUniDec(x, config, peakMethod)<br/>preprocess, core, peaks, scores"]:::exists
     end
 
     subgraph result["Result object and accessors"]
@@ -141,7 +146,7 @@ flowchart TB
         U3["citation('unidecr')<br/>inst/CITATION"]:::exists
         U4["unidecVersion()<br/>pinned UniDec tag"]:::planned
         U5[".onAttach<br/>suppressible citation message"]:::planned
-        U6[".parityRun(raw, config)<br/>test hook"]:::planned
+        U6[".parityRun(raw, config)<br/>test hook"]:::exists
         U7[".parityPreprocess(raw, config)<br/>test hook"]:::exists
     end
 
@@ -150,7 +155,7 @@ flowchart TB
         D1["tools/sync_unidec.R tag<br/>and --check in CI"]:::exists
         D2["tools/parity/make_references.py"]:::exists
         D3["R CMD check CI<br/>Linux, macOS, Windows"]:::exists
-        D4["tests/testthat/test-parity.R<br/>skips until .parityRun exists"]:::exists
+        D4["tests/testthat/test-parity.R<br/>5 spectra, all steps"]:::exists
     end
 
     subgraph future["After the MVP"]

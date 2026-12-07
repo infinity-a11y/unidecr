@@ -1,0 +1,3 @@
+Base: groel
+intthresh: 0.01
+reductionpercent: -10
