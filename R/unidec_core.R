@@ -1,0 +1,83 @@
+## Internal entry point to the UniDec deconvolution core (C, vendored in
+## src/unidec/; bridge in src/unidec_core.cpp).
+
+#' Run the UniDec deconvolution core on one spectrum
+#'
+#' Internal. Runs only the deconvolution step of UniDec on a spectrum that
+#' is already preprocessed (cropped, smoothed, normalised, ...), exactly
+#' as Python UniDec hands it to its C core. Preprocessing, peak picking
+#' and the public interface come later.
+#'
+#' @param mz `numeric`, m/z values in increasing order.
+#'
+#' @param intensity `numeric`, intensities, same length as `mz`.
+#'
+#' @param config either the path to a UniDec configuration file (the
+#'     `_conf.dat` that UniDec writes, one `keyword value` pair per line),
+#'     or a named `list` of such keywords and values, for example
+#'     `list(startz = 1, endz = 50, mzsig = 0.85, massub = 5e5)`.
+#'     Keywords not given keep UniDec's defaults. Unknown keywords are
+#'     ignored, as in UniDec.
+#'
+#' @param verbose `logical(1)`, print the core's progress messages.
+#'
+#' @return A `list` with elements
+#'     - `mass`: `data.frame` with columns `mass` and `intensity`, the
+#'       deconvolved mass distribution;
+#'     - `fit`: `numeric`, the fitted spectrum, one value per input point;
+#'     - `baseline`: `numeric`, the fitted baseline (empty if none);
+#'     - `peaks`: `data.frame` with columns `mass`, `height` and `dscore`,
+#'       the peaks the core picks with its own peak picking;
+#'     - `rsquared`, `uniscore`, `error`: `numeric(1)` fit statistics;
+#'     - `iterations`: `integer(1)`, iterations run.
+#'
+#' @noRd
+.runUniDecCore <- function(mz, intensity, config = list(),
+    verbose = FALSE) {
+    if (!is.numeric(mz) || !is.numeric(intensity))
+        stop("'mz' and 'intensity' must be numeric")
+    if (length(mz) != length(intensity) || length(mz) < 2L)
+        stop("'mz' and 'intensity' must have the same length >= 2")
+    if (anyNA(mz) || anyNA(intensity) || !all(is.finite(mz)) ||
+        !all(is.finite(intensity)))
+        stop("'mz' and 'intensity' must not contain missing or ",
+            "infinite values")
+    if (is.unsorted(mz, strictly = TRUE))
+        stop("'mz' must be strictly increasing")
+    if (!is.logical(verbose) || length(verbose) != 1L || is.na(verbose))
+        stop("'verbose' must be TRUE or FALSE")
+    if (is.list(config)) {
+        file <- tempfile("unidec_conf_", fileext = ".dat")
+        on.exit(unlink(file), add = TRUE)
+        .writeUniDecConfig(config, file)
+        config <- file
+    } else if (!is.character(config) || length(config) != 1L ||
+        !file.exists(config)) {
+        stop("'config' must be a named list or the path to an existing ",
+            "UniDec configuration file")
+    }
+    .udRunCore(normalizePath(config), as.double(mz), as.double(intensity),
+        verbose = verbose)
+}
+
+## Write a named list of UniDec configuration keywords as a file that
+## UniDec's LoadConfig() reads: one "keyword value" pair per line.
+.writeUniDecConfig <- function(config, file) {
+    if (length(config) && (is.null(names(config)) ||
+        any(!nzchar(names(config))) || anyDuplicated(names(config))))
+        stop("'config' must be a list with unique names")
+    ok <- vapply(config, function(x) length(x) == 1L && !is.na(x) &&
+        (is.numeric(x) || is.logical(x) || is.character(x)), logical(1))
+    if (!all(ok))
+        stop("each 'config' value must be a single number, logical or ",
+            "string; check: ", paste(names(config)[!ok], collapse = ", "))
+    vals <- vapply(config, function(x) {
+        if (is.logical(x)) x <- as.integer(x)
+        if (is.numeric(x)) format(x, digits = 15, scientific = FALSE,
+            trim = TRUE) else as.character(x)
+    }, character(1))
+    if (any(grepl("[\r\n]", vals)))
+        stop("'config' values must not contain line breaks")
+    writeLines(paste(names(config), vals), file)
+    invisible(file)
+}

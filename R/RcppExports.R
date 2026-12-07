@@ -19,6 +19,10 @@ fftwVersion <- function() {
     .Call(`_unidecr_fftwVersion`)
 }
 
+.udRunCore <- function(configFile, mz, intensity, verbose = FALSE) {
+    .Call(`_unidecr_udRunCore`, configFile, mz, intensity, verbose)
+}
+
 #' Version string of the compiled unidecr library
 #'
 #' Returns a fixed version string from compiled C++ code. This function
