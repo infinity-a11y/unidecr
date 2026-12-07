@@ -240,13 +240,35 @@ in \code{Spectra::pickPeaks()}; ignored by the UniDec method.
    \code{peakShape} \tab \code{psfun} (0, 1, 2) \cr
    \code{iterations} \tab \code{numit} \cr
    \code{adductMass} \tab \code{adductmass} \cr
-   \code{zzSig}, \code{pSig}, \code{beta}, \code{mSig}, \code{mOlig}, \code{mtabSig}, \code{zpsFn} \tab \code{zzsig}, \code{psig}, \code{beta}, \code{msig}, \code{molig}, \code{mtabsig}, \code{zpsfn} \cr
-   \code{suppressionTopN} ... \code{suppressionSatellite} \tab \code{suppression_topn} ... \code{suppression_satellite} \cr
-   \code{aggressive}, \code{rawFlag}, \code{rescaleNewBlur} \tab \code{aggressive}, \code{rawflag}, \code{rescale_newblur} \cr
+   \code{zzSig} \tab \code{zzsig} \cr
+   \code{pSig} \tab \code{psig} \cr
+   \code{beta} \tab \code{beta} \cr
+   \code{mSig} \tab \code{msig} \cr
+   \code{mOlig} \tab \code{molig} \cr
+   \code{mtabSig} \tab \code{mtabsig} \cr
+   \code{zpsFn} \tab \code{zpsfn} \cr
+   \code{suppressionTopN} \tab \code{suppression_topn} \cr
+   \code{suppressionTopX} \tab \code{suppression_topx} \cr
+   \code{suppressionPercent} \tab \code{suppression_percent} \cr
+   \code{suppressionStartIt} \tab \code{suppression_startit} \cr
+   \code{suppressionHarmonic} \tab \code{suppression_harmonic} \cr
+   \code{suppressionSatellite} \tab \code{suppression_satellite} \cr
+   \code{aggressive} \tab \code{aggressive} \cr
+   \code{rawFlag} \tab \code{rawflag} \cr
+   \code{rescaleNewBlur} \tab \code{rescale_newblur} \cr
    \code{nativeZRange} \tab \code{nativezlb}, \code{nativezub} \cr
-   \code{poolFlag}, \code{noiseFlag}, \code{baselineFlag}, \code{orbiMode} \tab \code{poolflag}, \code{noiseflag}, \code{baselineflag}, \code{orbimode} \cr
-   \code{filterWidth}, \code{zeroLog}, \code{variablePw}, \code{minRatio} \tab \code{filterwidth}, \code{zerolog}, \code{variablepw}, \code{minratio} \cr
-   \code{peakWindow}, \code{peakThreshold}, \code{normThresh}, \code{peakNorm} \tab \code{peakwindow}, \code{peakthresh}, \code{normthresh}, \code{peaknorm} \cr
+   \code{poolFlag} \tab \code{poolflag} \cr
+   \code{noiseFlag} \tab \code{noiseflag} \cr
+   \code{baselineFlag} \tab \code{baselineflag} \cr
+   \code{orbiMode} \tab \code{orbimode} \cr
+   \code{filterWidth} \tab \code{filterwidth} \cr
+   \code{zeroLog} \tab \code{zerolog} \cr
+   \code{variablePw} \tab \code{variablepw} \cr
+   \code{minRatio} \tab \code{minratio} \cr
+   \code{peakWindow} \tab \code{peakwindow} \cr
+   \code{peakThreshold} \tab \code{peakthresh} \cr
+   \code{normThresh} \tab \code{normthresh} \cr
+   \code{peakNorm} \tab \code{peaknorm} \cr
 }
 
 

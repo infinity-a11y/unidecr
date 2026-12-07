@@ -177,13 +177,35 @@
 #' | `peakShape` | `psfun` (0, 1, 2) |
 #' | `iterations` | `numit` |
 #' | `adductMass` | `adductmass` |
-#' | `zzSig`, `pSig`, `beta`, `mSig`, `mOlig`, `mtabSig`, `zpsFn` | `zzsig`, `psig`, `beta`, `msig`, `molig`, `mtabsig`, `zpsfn` |
-#' | `suppressionTopN` ... `suppressionSatellite` | `suppression_topn` ... `suppression_satellite` |
-#' | `aggressive`, `rawFlag`, `rescaleNewBlur` | `aggressive`, `rawflag`, `rescale_newblur` |
+#' | `zzSig` | `zzsig` |
+#' | `pSig` | `psig` |
+#' | `beta` | `beta` |
+#' | `mSig` | `msig` |
+#' | `mOlig` | `molig` |
+#' | `mtabSig` | `mtabsig` |
+#' | `zpsFn` | `zpsfn` |
+#' | `suppressionTopN` | `suppression_topn` |
+#' | `suppressionTopX` | `suppression_topx` |
+#' | `suppressionPercent` | `suppression_percent` |
+#' | `suppressionStartIt` | `suppression_startit` |
+#' | `suppressionHarmonic` | `suppression_harmonic` |
+#' | `suppressionSatellite` | `suppression_satellite` |
+#' | `aggressive` | `aggressive` |
+#' | `rawFlag` | `rawflag` |
+#' | `rescaleNewBlur` | `rescale_newblur` |
 #' | `nativeZRange` | `nativezlb`, `nativezub` |
-#' | `poolFlag`, `noiseFlag`, `baselineFlag`, `orbiMode` | `poolflag`, `noiseflag`, `baselineflag`, `orbimode` |
-#' | `filterWidth`, `zeroLog`, `variablePw`, `minRatio` | `filterwidth`, `zerolog`, `variablepw`, `minratio` |
-#' | `peakWindow`, `peakThreshold`, `normThresh`, `peakNorm` | `peakwindow`, `peakthresh`, `normthresh`, `peaknorm` |
+#' | `poolFlag` | `poolflag` |
+#' | `noiseFlag` | `noiseflag` |
+#' | `baselineFlag` | `baselineflag` |
+#' | `orbiMode` | `orbimode` |
+#' | `filterWidth` | `filterwidth` |
+#' | `zeroLog` | `zerolog` |
+#' | `variablePw` | `variablepw` |
+#' | `minRatio` | `minratio` |
+#' | `peakWindow` | `peakwindow` |
+#' | `peakThreshold` | `peakthresh` |
+#' | `normThresh` | `normthresh` |
+#' | `peakNorm` | `peaknorm` |
 #'
 #' `smoothMethod`, `backgroundMethod`, `peakMethod`, `halfWindowSize`,
 #' `noise`, `snr` and `k` have no UniDec keyword: they choose the
@@ -323,7 +345,8 @@ setClass("UniDecParam",
     NULL
 }
 
-.validUniDecParam <- function(object) {
+## Ranges and the smash windows.
+.validRanges <- function(object) {
     msg <- c(
         .checkRange(object@mzRange, "mzRange", na = TRUE),
         .checkRange(object@chargeRange, "chargeRange"),
@@ -339,11 +362,17 @@ setClass("UniDecParam",
         anyNA(object@smashList))
         msg <- c(msg, paste0("'smashList' must be a numeric matrix with ",
             "two columns (centre, half-width)"))
+    msg
+}
+
+## All other slots hold one value; method slots one of their choices.
+.validSingleValues <- function(object) {
     ranges <- c("mzRange", "smashList", "chargeRange", "massRange",
         "nativeZRange")
     choices <- list(smoothMethod = .SMOOTH_METHODS,
         backgroundMethod = .BACKGROUND_METHODS, peakMethod = .PEAK_METHODS,
         peakShape = .PEAK_SHAPES, noise = c("MAD", "SuperSmoother"))
+    msg <- character()
     for (s in setdiff(.UNIDEC_PARAM_MAP$slot, ranges)) {
         v <- slot(object, s)
         if (length(v) != 1L || is.na(v)) {
@@ -354,8 +383,12 @@ setClass("UniDecParam",
             msg <- c(msg, paste0("'", s, "' must be one of ",
                 paste0("\"", choices[[s]], "\"", collapse = ", ")))
     }
-    if (length(msg))
-        return(msg)
+    msg
+}
+
+## Allowed values of single settings; assumes .validSingleValues() passed.
+.validBounds <- function(object) {
+    msg <- character()
     if (object@massBinSize <= 0)
         msg <- c(msg, "'massBinSize' must be positive")
     if (object@peakWidth < 0)
@@ -377,6 +410,13 @@ setClass("UniDecParam",
     if (object@halfWindowSize < 1L || object@k < 0L || object@snr < 0)
         msg <- c(msg, paste0("'halfWindowSize' must be 1 or more, 'k' ",
             "and 'snr' must not be negative"))
+    msg
+}
+
+.validUniDecParam <- function(object) {
+    msg <- c(.validRanges(object), .validSingleValues(object))
+    if (!length(msg))
+        msg <- .validBounds(object)
     if (length(msg)) msg else TRUE
 }
 
@@ -514,7 +554,7 @@ setMethod("show", "UniDecParam", function(object) {
     num <- function(v) {
         if (is.null(v) || (is.character(v) && !nzchar(v)))
             return(NA_real_)
-        suppressWarnings(as.numeric(v))
+        .asNumber(v)
     }
     def <- new("UniDecParam")
     args <- list()

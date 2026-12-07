@@ -40,6 +40,18 @@
     cfg <- .preprocessConfig(config)
     .stopIfNotPorted(cfg)
 
+    x <- .preprocessMz(x, cfg)
+    x <- .preprocessIntensity(x, cfg)
+
+    ## Clean-up.
+    if (cfg$linflag == 2)
+        x <- .removeMiddleZeros(x)
+    .removeDuplicateMz(x)
+}
+
+## Steps of .preprocessUniDec() that change the m/z axis or its points:
+## crop, smash, detector efficiency, smoothing and linearisation.
+.preprocessMz <- function(x, cfg) {
     ## Crop. An empty bound means the raw data's extreme, as in
     ## Python UniDec's process_data().
     minmz <- if (is.na(cfg$minmz)) min(x[, "mz"]) else cfg$minmz
@@ -64,7 +76,12 @@
     ## Linearisation (linflag 0, 1, 3, 4) or compression (linflag 2).
     if (cfg$mzbins > 0)
         x <- .linearizeMz(x, cfg$mzbins, cfg$linflag)
+    x
+}
 
+## Steps of .preprocessUniDec() that work on intensities: background,
+## data reduction, normalisation, threshold and peak detection.
+.preprocessIntensity <- function(x, cfg) {
     ## Background subtraction; runs only if subbuff is not 0.
     if (cfg$subbuff != 0)
         x <- .subtractBackground(x, method = "unidec",
@@ -94,11 +111,7 @@
                 "peaks")
         x <- cbind(mz = p$mass, intensity = p$height)
     }
-
-    ## Clean-up.
-    if (cfg$linflag == 2)
-        x <- .removeMiddleZeros(x)
-    .removeDuplicateMz(x)
+    x
 }
 
 ## UniDec's defaults for the preprocessing keywords
@@ -122,7 +135,7 @@
         if (k %in% c("minmz", "maxmz") &&
             (is.null(v) || (is.character(v) && !nzchar(v))))
             v <- NA_real_
-        v <- suppressWarnings(as.numeric(v))
+        v <- .asNumber(v)
         if (length(v) != 1L || (is.na(v) && !k %in% c("minmz", "maxmz")))
             stop("configuration keyword '", k, "' must be a single number")
         cfg[[k]] <- v
@@ -335,7 +348,7 @@
     key <- sub("\\s.*$", "", lines)
     val <- trimws(substring(lines, nchar(key) + 1L))
     out <- lapply(val, function(v) {
-        num <- suppressWarnings(as.numeric(v))
+        num <- .asNumber(v)
         if (is.na(num)) v else num
     })
     names(out) <- key

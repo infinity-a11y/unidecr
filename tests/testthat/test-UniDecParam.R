@@ -122,3 +122,15 @@ test_that("an empty m/z bound in a configuration file stays open", {
     expect_identical(p@mzRange, c(NA, 5000))
     expect_true(is.na(unidecr:::.paramToConfig(p)$minmz))
 })
+
+test_that(".asNumber() converts without coercion warnings", {
+    expect_identical(.asNumber(c("1", "-2.5", "1e-05", ".5", "100.")),
+        c(1, -2.5, 1e-05, 0.5, 100))
+    expect_identical(.asNumber(c("inf", "-Infinity", "nan")),
+        c(Inf, -Inf, NaN))
+    expect_identical(.asNumber(c("False", "", "C:\\data", NA)),
+        rep(NA_real_, 4L))
+    expect_identical(.asNumber(TRUE), 1)
+    expect_identical(.asNumber(NULL), numeric())
+    expect_no_warning(.asNumber(c("abc", "1x")))
+})

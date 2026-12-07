@@ -29,7 +29,7 @@
     given <- intersect(names(config), names(cfg))
     cfg[given] <- config[given]
     for (k in names(cfg)) {
-        v <- suppressWarnings(as.numeric(cfg[[k]]))
+        v <- .asNumber(cfg[[k]])
         if (length(v) != 1L || is.na(v))
             stop("configuration keyword '", k, "' must be a single number")
         cfg[[k]] <- v
