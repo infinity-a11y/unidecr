@@ -58,7 +58,7 @@ UniDecResult()
 
 \S4method{massSpectra}{UniDecResult}(object, type = c("profile", "peaks"), ...)
 
-\S4method{massPeaks}{UniDecResult}(object, ...)
+\S4method{massPeaks}{UniDecResult}(object, spectraVariables = character(), ...)
 
 \S4method{pickPeaks}{UniDecResult}(object, param = object@param, ...)
 }
@@ -71,6 +71,9 @@ UniDecResult()
 
 \item{type}{for \code{massSpectra()}: \code{"profile"} (default) for the mass
 distributions, \code{"peaks"} for the picked peaks.}
+
+\item{spectraVariables}{for \code{massPeaks()}: \code{character}, spectra
+variables of the input to add to the table, one value per peak.}
 
 \item{param}{for \code{pickPeaks()}: a \link{UniDecParam} whose peak settings
 are used; defaults to \code{param(object)}.}
@@ -131,8 +134,11 @@ m/z (plotting, \code{combineSpectra()}, export, ...). Spectra variables
 spectra (mass, height), with the peak scores (\code{dScore}, \code{uScore},
 \code{mScore}, \code{csScore}, \code{fScore}) and the peak width (\code{fwhm}) as peaks
 variables.
-\item \code{massPeaks(object)}: a \code{DataFrame} with one row per peak of all
-spectra: \code{spectrumIndex} (position of the spectrum in \code{object}),
+\item \code{massPeaks(object, spectraVariables = character())}: a
+\code{DataFrame} with one row per peak of all spectra: \code{spectrumIndex}
+(position of the spectrum in \code{object}), the spectra variables of
+the input named in \code{spectraVariables} (for example a sample name
+stored as a spectra variable),
 \code{mass}, \code{height}, the full width at half maximum (\code{fwhm}) and its
 bounds (\code{fwhmLow}, \code{fwhmHigh}), \code{badFwhm} (\code{TRUE} if the width could
 not be measured on both sides), the DScore (\code{dScore}) and its
