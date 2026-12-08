@@ -38,8 +38,12 @@ values must then be strictly increasing.}
 
 \item{keepGrids}{\code{logical(1)}, keep the charge state grids (intensity
 per data point or mass and charge state) in the result. They are
-needed to re-score peaks; \code{FALSE} saves memory with many spectra.
-Default \code{TRUE}.}
+needed by \code{\link[=plotChargeStates]{plotChargeStates()}}, \code{\link[=plotUniDec]{plotUniDec()}} and \code{pickPeaks()}
+on the result. They are stored compressed and without loss,
+typically 0.05 to 5 MB per spectrum (UniDec's example spectra;
+the size grows with the number of data points, masses and charge
+states). \code{FALSE} drops them after the peaks are scored, which
+saves memory with hundreds of spectra. Default \code{TRUE}.}
 
 \item{BPPARAM}{a \link[BiocParallel:BiocParallelParam]{BiocParallel::BiocParallelParam} to deconvolve
 spectra in parallel. Default \code{\link[BiocParallel:SerialParam]{BiocParallel::SerialParam()}}.}

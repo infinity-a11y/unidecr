@@ -351,8 +351,8 @@ setMethod("pickPeaks", "UniDecResult", function(object,
             "(keepGrids = FALSE); run deconvolute() again", call. = FALSE)
     core <- list(mass = data.frame(mass = r$mass[, "mass"],
             intensity = r$mass[, "intensity"]),
-        fit = r$fit, charges = r$charges, mzgrid = r$mzgrid,
-        massgrid = r$massgrid, rsquared = r$rsquared)
+        fit = r$fit, charges = r$charges, mzgrid = .unpackGrid(r$mzgrid),
+        massgrid = .unpackGrid(r$massgrid), rsquared = r$rsquared)
     pk <- .unidecPeaks(core, r$processed[, "mz"], config,
         method = param@peakMethod, halfWindowSize = param@halfWindowSize,
         noise = param@noise, snr = param@snr, k = param@k)
@@ -447,8 +447,12 @@ setMethod("pickPeaks", "UniDecResult", function(object,
 #'
 #' @param keepGrids `logical(1)`, keep the charge state grids (intensity
 #'     per data point or mass and charge state) in the result. They are
-#'     needed to re-score peaks; `FALSE` saves memory with many spectra.
-#'     Default `TRUE`.
+#'     needed by [plotChargeStates()], [plotUniDec()] and `pickPeaks()`
+#'     on the result. They are stored compressed and without loss,
+#'     typically 0.05 to 5 MB per spectrum (UniDec's example spectra;
+#'     the size grows with the number of data points, masses and charge
+#'     states). `FALSE` drops them after the peaks are scored, which
+#'     saves memory with hundreds of spectra. Default `TRUE`.
 #'
 #' @param BPPARAM a [BiocParallel::BiocParallelParam] to deconvolve
 #'     spectra in parallel. Default [BiocParallel::SerialParam()].
@@ -544,8 +548,8 @@ setMethod("deconvolute", c("data.frame", "UniDecParam"), function(object,
         fit = res$fit, baseline = core$baseline, peaks = res$peaks,
         rsquared = res$rsquared, uniscore = res$uniscore,
         error = core$error, iterations = core$iterations,
-        charges = core$charges, mzgrid = core$mzgrid,
-        massgrid = core$massgrid)
+        charges = core$charges, mzgrid = .packGrid(core$mzgrid),
+        massgrid = .packGrid(core$massgrid))
     if (!keepGrids)
         out$mzgrid <- out$massgrid <- matrix(numeric(), 0L, 0L)
     out
