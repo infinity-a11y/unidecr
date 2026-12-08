@@ -47,8 +47,11 @@
 #'   spectra (mass, height), with the peak scores (`dScore`, `uScore`,
 #'   `mScore`, `csScore`, `fScore`) and the peak width (`fwhm`) as peaks
 #'   variables.
-#' - `massPeaks(object)`: a `DataFrame` with one row per peak of all
-#'   spectra: `spectrumIndex` (position of the spectrum in `object`),
+#' - `massPeaks(object, spectraVariables = character())`: a
+#'   `DataFrame` with one row per peak of all spectra: `spectrumIndex`
+#'   (position of the spectrum in `object`), the spectra variables of
+#'   the input named in `spectraVariables` (for example a sample name
+#'   stored as a spectra variable),
 #'   `mass`, `height`, the full width at half maximum (`fwhm`) and its
 #'   bounds (`fwhmLow`, `fwhmHigh`), `badFwhm` (`TRUE` if the width could
 #'   not be measured on both sides), the DScore (`dScore`) and its
@@ -81,6 +84,9 @@
 #'
 #' @param type for `massSpectra()`: `"profile"` (default) for the mass
 #'     distributions, `"peaks"` for the picked peaks.
+#'
+#' @param spectraVariables for `massPeaks()`: `character`, spectra
+#'     variables of the input to add to the table, one value per peak.
 #'
 #' @param j,drop,... ignored.
 #'
@@ -283,14 +289,29 @@ setMethod("massSpectra", "UniDecResult", function(object,
 #' @importFrom S4Vectors DataFrame
 #'
 #' @exportMethod massPeaks
-setMethod("massPeaks", "UniDecResult", function(object, ...) {
+setMethod("massPeaks", "UniDecResult", function(object,
+    spectraVariables = character(), ...) {
+    if (!is.character(spectraVariables) || anyNA(spectraVariables))
+        stop("'spectraVariables' must be a character vector")
+    miss <- setdiff(spectraVariables, Spectra::spectraVariables(
+        object@spectra))
+    if (length(miss))
+        stop("not spectra variables of the input: ",
+            paste(miss, collapse = ", "))
     pk <- lapply(seq_along(object@results), function(i) {
         p <- .peakTable(object@results[[i]]$peaks)
         cbind(spectrumIndex = rep(i, nrow(p)), p)
     })
     if (!length(pk))
         pk <- list(cbind(spectrumIndex = integer(), .peakTable(NULL)))
-    DataFrame(do.call(rbind, pk), check.names = FALSE)
+    out <- DataFrame(do.call(rbind, pk), check.names = FALSE)
+    if (length(spectraVariables)) {
+        sv <- spectraData(object@spectra, columns = spectraVariables)
+        out <- cbind(out[, "spectrumIndex", drop = FALSE],
+            sv[out$spectrumIndex, , drop = FALSE],
+            out[, -1L, drop = FALSE])
+    }
+    out
 })
 
 #' @rdname UniDecResult

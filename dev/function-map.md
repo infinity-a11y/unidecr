@@ -163,7 +163,7 @@ flowchart TB
 
     subgraph future["After the MVP"]
         direction TB
-        F1["batch, MetaUniDec-like<br/>deconvolute(MsExperiment, param)"]:::later
+        F1["deconvolute(MsExperiment, param)<br/>with the cross-sample features"]:::later
         F2["LC-MS, UniChrom-like"]:::later
         F3["IM-MS"]:::later
         F4["autotune<br/>RunAutotune in C"]:::later

@@ -184,6 +184,29 @@ Many spectra can be deconvolved in parallel with `BiocParallel`
 `keepGrids = FALSE` saves memory by dropping the charge state grids;
 the charge state plots and `pickPeaks()` then cannot be used.
 
+# Several samples
+
+A series of samples, such as a titration, is deconvolved in one call:
+put one spectrum per sample into a `Spectra` and add what describes
+each sample as spectra variables. `deconvolute()` runs every spectrum
+with the same settings, as UniDec's batch mode (MetaUniDec) does, and
+`massPeaks()` lists the peaks with the sample information. Here the
+GroEL spectrum stands in for two samples.
+
+```{r samples}
+sps <- c(sp, sp)
+sps$sample <- c("A", "B")
+sps$ligand <- c(0, 10)
+res <- deconvolute(sps, p)
+massPeaks(res, spectraVariables = c("sample", "ligand"))[,
+    c("sample", "ligand", "mass", "dScore")]
+```
+
+The spectra variables also appear in `massSpectra()`. Scans of the same
+sample are best summed first, for example with
+`combineSpectra(sps, f = sps$sample)`. Data held in an `MsExperiment`
+can be deconvolved the same way, with `deconvolute(spectra(x), p)`.
+
 # Step by step
 
 The preprocessing can be looked at before deconvolution.

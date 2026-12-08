@@ -1,3 +1,10 @@
+# unidecr 0.99.12
+
+- `massPeaks(object, spectraVariables = )` adds spectra variables of
+  the input, such as a sample name, to the peak table, so a series of
+  samples can be deconvolved in one call and compared (batch mode, as
+  UniDec's MetaUniDec).
+
 # unidecr 0.99.11
 
 - `writeUniDecConfig(object, file)` writes a `UniDecParam` as a UniDec
