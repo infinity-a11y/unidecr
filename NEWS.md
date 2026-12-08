@@ -1,3 +1,10 @@
+# unidecr 0.99.14
+
+- `plotUniDec(object, i, panels = )` chooses the panels and their order
+  from `"raw"` (new: the input spectrum), `"fit"`, `"mass"` and
+  `"charges"`. Without grids (`keepGrids = FALSE`) the default leaves
+  out the charge state panel with a message.
+
 # unidecr 0.99.13
 
 - The charge state grids in a `UniDecResult` are stored compressed and

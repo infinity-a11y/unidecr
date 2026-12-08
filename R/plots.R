@@ -6,10 +6,14 @@
 #' Plots of a [UniDecResult], as `ggplot` objects that can be restyled
 #' and combined with the usual ggplot2 functions.
 #'
-#' - `plotUniDec()`: an overview of one spectrum, in three panels: the
-#'   preprocessed spectrum with UniDec's fit, the mass distribution with
-#'   the picked peaks, and the charge states (intensity by mass and
-#'   charge).
+#' - `plotUniDec()`: an overview of one spectrum in panels, one below
+#'   the other. `panels` chooses them and their order: `"raw"`, the
+#'   input spectrum before UniDec's preprocessing; `"fit"`, the
+#'   preprocessed spectrum with UniDec's fit; `"mass"`, the mass
+#'   distribution; `"charges"`, the charge states (intensity by mass and
+#'   charge). The default shows `"fit"`, `"mass"` and `"charges"`, and
+#'   leaves out `"charges"` with a message for results made with
+#'   `keepGrids = FALSE`.
 #' - `plotFit()`: the preprocessed spectrum (m/z) and the fit.
 #' - `plotMassSpectrum()`: the mass distribution, with the picked peaks
 #'   marked and labelled with their masses.
@@ -27,6 +31,10 @@
 #'
 #' @param i `integer(1)`, the spectrum to plot. Default 1.
 #'
+#' @param panels for `plotUniDec()`: `character`, the panels to show,
+#'     in this order: any of `"raw"`, `"fit"`, `"mass"` and `"charges"`.
+#'     Default `c("fit", "mass", "charges")`.
+#'
 #' @param peaks `logical(1)`, mark and label the picked peaks. Default
 #'     `TRUE`.
 #'
@@ -43,6 +51,7 @@
 #'     UniDecParam(chargeRange = c(5, 30), massRange = c(10000, 30000)))
 #'
 #' plotUniDec(res)
+#' plotUniDec(res, panels = c("raw", "fit", "mass"))
 #' plotMassSpectrum(res)
 #' plotFit(res)
 #' plotChargeStates(res)
@@ -58,34 +67,58 @@ NULL
 #'     scale_fill_viridis_c scale_colour_viridis_c scale_x_continuous .data
 #'
 #' @export
-plotUniDec <- function(object, i = 1L) {
+plotUniDec <- function(object, i = 1L,
+    panels = c("fit", "mass", "charges")) {
     r <- .resultOf(object, i)
-    fit <- .fitData(r)
-    fit$panel <- "Spectrum and fit (m/z)"
-    mass <- .massData(r)
-    mass$panel <- "Mass distribution (Da)"
-    cs <- .chargeData(r, i)
-    cs$panel <- "Charge states (charge by mass, Da)"
-    lev <- c(fit$panel[1L], mass$panel[1L], cs$panel[1L])
-    fit$panel <- factor(fit$panel, lev)
-    mass$panel <- factor(mass$panel, lev)
-    mass$series <- "Mass"
-    cs$panel <- factor(cs$panel, lev)
-    ggplot() +
-        geom_raster(data = cs, aes(x = .data$mass, y = .data$charge,
-            fill = .data$intensity)) +
-        geom_line(data = fit, aes(x = .data$x, y = .data$intensity,
-            colour = .data$series)) +
-        geom_line(data = mass, aes(x = .data$x, y = .data$intensity,
-            colour = .data$series)) +
-        facet_wrap(~ panel, ncol = 1L, scales = "free") +
-        scale_colour_manual(values = c(Data = "grey20", Fit = "#D55E00",
-            Mass = "#0072B2"), name = NULL) +
-        scale_fill_viridis_c(name = "Intensity") +
+    if (!is.character(panels) || !length(panels) || anyNA(panels) ||
+        !all(panels %in% names(.PANELS)) || anyDuplicated(panels))
+        stop("'panels' must be one or more of ",
+            paste0("\"", names(.PANELS), "\"", collapse = ", "),
+            ", each at most once")
+    if (missing(panels) && !length(r$massgrid)) {
+        message("the charge state grids were not kept (keepGrids = ",
+            "FALSE); the charge state panel is left out")
+        panels <- setdiff(panels, "charges")
+    }
+    lev <- unname(.PANELS[panels])
+    lines <- list()
+    if ("raw" %in% panels) {
+        pk <- peaksData(object@spectra[i], columns = c("mz",
+            "intensity"))[[1L]]
+        lines$raw <- data.frame(x = pk[, "mz"],
+            intensity = pk[, "intensity"], series = "Input")
+    }
+    if ("fit" %in% panels)
+        lines$fit <- .fitData(r)
+    if ("mass" %in% panels)
+        lines$mass <- cbind(.massData(r), series = "Mass")
+    for (nm in names(lines))
+        lines[[nm]]$panel <- factor(.PANELS[[nm]], lev)
+    p <- ggplot()
+    if ("charges" %in% panels) {
+        cs <- .chargeData(r, i)
+        cs$panel <- factor(.PANELS[["charges"]], lev)
+        p <- p + geom_raster(data = cs, aes(x = .data$mass,
+            y = .data$charge, fill = .data$intensity)) +
+            scale_fill_viridis_c(name = "Intensity")
+    }
+    if (length(lines))
+        p <- p + geom_line(data = do.call(rbind, unname(lines)),
+            aes(x = .data$x, y = .data$intensity, colour = .data$series)) +
+            scale_colour_manual(values = c(Input = "grey50",
+                Data = "grey20", Fit = "#D55E00", Mass = "#0072B2"),
+                name = NULL)
+    p + facet_wrap(~ panel, ncol = 1L, scales = "free") +
         scale_x_continuous(labels = .formatNumber) +
         labs(x = NULL, y = NULL) +
         theme_bw()
 }
+
+## Panels of plotUniDec(): name = argument value, value = panel title.
+.PANELS <- c(raw = "Input spectrum (m/z)",
+    fit = "Spectrum and fit (m/z)",
+    mass = "Mass distribution (Da)",
+    charges = "Charge states (charge by mass, Da)")
 
 #' @rdname plotUniDec
 #'
