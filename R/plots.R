@@ -207,7 +207,7 @@ plotMassPeaks <- function(object) {
 
 ## Mass-by-charge grid in long form (mass, charge, intensity).
 .chargeData <- function(r, i) {
-    g <- r$massgrid
+    g <- .unpackGrid(r$massgrid)
     if (!length(g))
         stop("spectrum ", i, ": the charge state grids were not kept ",
             "(keepGrids = FALSE)")

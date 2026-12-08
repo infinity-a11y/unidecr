@@ -1,3 +1,10 @@
+# unidecr 0.99.13
+
+- The charge state grids in a `UniDecResult` are stored compressed and
+  without loss (single precision, as UniDec computes them, and gzip),
+  about 9 times smaller on UniDec's example spectra. The help of
+  `keepGrids` gives typical sizes.
+
 # unidecr 0.99.12
 
 - `massPeaks(object, spectraVariables = )` adds spectra variables of
