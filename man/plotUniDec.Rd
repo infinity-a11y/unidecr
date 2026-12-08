@@ -8,7 +8,7 @@
 \alias{plotMassPeaks}
 \title{Plot UniDec results}
 \usage{
-plotUniDec(object, i = 1L)
+plotUniDec(object, i = 1L, panels = c("fit", "mass", "charges"))
 
 plotFit(object, i = 1L)
 
@@ -23,6 +23,10 @@ plotMassPeaks(object)
 
 \item{i}{\code{integer(1)}, the spectrum to plot. Default 1.}
 
+\item{panels}{for \code{plotUniDec()}: \code{character}, the panels to show,
+in this order: any of \code{"raw"}, \code{"fit"}, \code{"mass"} and \code{"charges"}.
+Default \code{c("fit", "mass", "charges")}.}
+
 \item{peaks}{\code{logical(1)}, mark and label the picked peaks. Default
 \code{TRUE}.}
 }
@@ -33,10 +37,14 @@ A \code{ggplot} object.
 Plots of a \link{UniDecResult}, as \code{ggplot} objects that can be restyled
 and combined with the usual ggplot2 functions.
 \itemize{
-\item \code{plotUniDec()}: an overview of one spectrum, in three panels: the
-preprocessed spectrum with UniDec's fit, the mass distribution with
-the picked peaks, and the charge states (intensity by mass and
-charge).
+\item \code{plotUniDec()}: an overview of one spectrum in panels, one below
+the other. \code{panels} chooses them and their order: \code{"raw"}, the
+input spectrum before UniDec's preprocessing; \code{"fit"}, the
+preprocessed spectrum with UniDec's fit; \code{"mass"}, the mass
+distribution; \code{"charges"}, the charge states (intensity by mass and
+charge). The default shows \code{"fit"}, \code{"mass"} and \code{"charges"}, and
+leaves out \code{"charges"} with a message for results made with
+\code{keepGrids = FALSE}.
 \item \code{plotFit()}: the preprocessed spectrum (m/z) and the fit.
 \item \code{plotMassSpectrum()}: the mass distribution, with the picked peaks
 marked and labelled with their masses.
@@ -60,6 +68,7 @@ res <- deconvolute(cbind(mz = mz, intensity = intensity),
     UniDecParam(chargeRange = c(5, 30), massRange = c(10000, 30000)))
 
 plotUniDec(res)
+plotUniDec(res, panels = c("raw", "fit", "mass"))
 plotMassSpectrum(res)
 plotFit(res)
 plotChargeStates(res)

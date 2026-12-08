@@ -41,6 +41,27 @@ test_that("plots check their input", {
     expect_error(plotMassPeaks(list()), "UniDecResult")
     g <- .plotResult(keepGrids = FALSE)
     expect_error(plotChargeStates(g), "grids were not kept")
-    expect_error(plotUniDec(g), "grids were not kept")
+    expect_message(b <- ggplot2::ggplot_build(plotUniDec(g)),
+        "left out")
+    expect_identical(nlevels(b$layout$layout$panel), 2L)
+    expect_error(plotUniDec(g, panels = "charges"), "grids were not kept")
+    expect_error(plotUniDec(r, panels = "peaks"), "one or more of")
+    expect_error(plotUniDec(r, panels = c("fit", "fit")), "at most once")
+    expect_error(plotUniDec(r, panels = character()), "one or more of")
     expect_s3_class(plotMassPeaks(UniDecResult()), "ggplot")
+})
+
+test_that("plotUniDec() shows the chosen panels in their order", {
+    r <- .plotResult()
+    b <- ggplot2::ggplot_build(plotUniDec(r, panels = c("mass", "raw")))
+    expect_identical(levels(b$layout$layout$panel),
+        c("Mass distribution (Da)", "Input spectrum (m/z)"))
+    raw <- Spectra::peaksData(spectra(r))[[1L]]
+    d <- b$data[[1L]]
+    expect_identical(sum(d$PANEL == 2L), nrow(raw))
+    b <- ggplot2::ggplot_build(plotUniDec(r, panels = "charges"))
+    expect_identical(nlevels(b$layout$layout$panel), 1L)
+    b <- ggplot2::ggplot_build(plotUniDec(r, panels = c("raw", "fit",
+        "mass", "charges")))
+    expect_identical(nlevels(b$layout$layout$panel), 4L)
 })
