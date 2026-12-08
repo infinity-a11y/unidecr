@@ -67,7 +67,7 @@ UniDecParam(
 
 \S4method{show}{UniDecParam}(object)
 
-readUniDecConfig(file)
+readUniDecConfig(file, ...)
 }
 \arguments{
 \item{mzRange, smashList, detectorEffVa, smoothWidth, smoothMethod}{See
@@ -109,6 +109,10 @@ section \emph{Peaks}.}
 \item{object}{a \code{UniDecParam}.}
 
 \item{file}{\code{character(1)}, path to a UniDec configuration file.}
+
+\item{...}{for \code{readUniDecConfig()}: settings of \code{UniDecParam()} that
+replace the values in the file, for example
+\code{peakThreshold = 0.05}.}
 }
 \value{
 \code{UniDecParam()} and \code{readUniDecConfig()} return a
@@ -122,7 +126,8 @@ defaults are those of Python UniDec (version 9.0.2), so
 
 \code{readUniDecConfig()} reads a configuration file written by UniDec
 (\verb{_conf.dat}) into a \code{UniDecParam}, so that settings from a UniDec
-session can be reused in R.
+session can be reused in R. Settings given in \code{...} replace those of
+the file.
 
 Everyday settings have descriptive names. Settings that are rarely
 changed keep the name of their UniDec keyword in camelCase (for
@@ -300,6 +305,9 @@ p <- UniDecParam(chargeRange = c(50, 80), massRange = c(1e5, 1e6),
 f <- tempfile(fileext = ".dat")
 writeLines(c("startz 5", "endz 29", "massbins 10.0", "mzsig 6.0"), f)
 readUniDecConfig(f)
+
+## The same, with a lower peak threshold
+readUniDecConfig(f, peakThreshold = 0.05)
 }
 \references{
 Marty MT, Baldwin AJ, Marklund EG, Hochberg GKA, Benesch JLP,

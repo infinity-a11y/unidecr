@@ -67,7 +67,8 @@
 #'
 #' `readUniDecConfig()` reads a configuration file written by UniDec
 #' (`_conf.dat`) into a `UniDecParam`, so that settings from a UniDec
-#' session can be reused in R.
+#' session can be reused in R. Settings given in `...` replace those of
+#' the file.
 #'
 #' Everyday settings have descriptive names. Settings that are rarely
 #' changed keep the name of their UniDec keyword in camelCase (for
@@ -247,6 +248,10 @@
 #'
 #' @param file `character(1)`, path to a UniDec configuration file.
 #'
+#' @param ... for `readUniDecConfig()`: settings of `UniDecParam()` that
+#'     replace the values in the file, for example
+#'     `peakThreshold = 0.05`.
+#'
 #' @param object a `UniDecParam`.
 #'
 #' @return `UniDecParam()` and `readUniDecConfig()` return a
@@ -274,6 +279,9 @@
 #' f <- tempfile(fileext = ".dat")
 #' writeLines(c("startz 5", "endz 29", "massbins 10.0", "mzsig 6.0"), f)
 #' readUniDecConfig(f)
+#'
+#' ## The same, with a lower peak threshold
+#' readUniDecConfig(f, peakThreshold = 0.05)
 NULL
 
 #' @rdname UniDecParam
@@ -545,7 +553,7 @@ setMethod("show", "UniDecParam", function(object) {
 
 ## Internal. Named list of UniDec keywords (as .readUniDecConfig() reads
 ## them) -> UniDecParam. Keywords not given keep the defaults.
-.configToParam <- function(config) {
+.configToParam <- function(config, overrides = list()) {
     unsupported <- c(imflag = "ion mobility", cdmsflag = "charge detection",
         isotopemode = "isotope mode", isomode = "isotope mode",
         doubledec = "double deconvolution")
@@ -584,6 +592,7 @@ setMethod("show", "UniDecParam", function(object) {
             v <- v != 0
         args[[s]] <- v
     }
+    args[names(overrides)] <- overrides
     if (isTRUE(num(config$smashflag) == 1) && is.null(args$smashList))
         warning("the configuration switches on smash windows, but their ",
             "list is not stored in UniDec's configuration file; set ",
@@ -594,8 +603,12 @@ setMethod("show", "UniDecParam", function(object) {
 #' @rdname UniDecParam
 #'
 #' @export
-readUniDecConfig <- function(file) {
+readUniDecConfig <- function(file, ...) {
     if (!is.character(file) || length(file) != 1L || !file.exists(file))
         stop("'file' must be the path to an existing file")
-    .configToParam(.readUniDecConfig(file))
+    overrides <- list(...)
+    if (length(overrides) && (is.null(names(overrides)) ||
+        any(!nzchar(names(overrides)))))
+        stop("settings in '...' must be named")
+    .configToParam(.readUniDecConfig(file), overrides)
 }

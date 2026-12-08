@@ -134,3 +134,14 @@ test_that(".asNumber() converts without coercion warnings", {
     expect_identical(.asNumber(NULL), numeric())
     expect_no_warning(.asNumber(c("abc", "1x")))
 })
+
+test_that("readUniDecConfig() takes replacement settings", {
+    f <- tempfile(fileext = ".dat")
+    writeLines(c("startz 5", "endz 29", "peakthresh 0.2"), f)
+    p <- readUniDecConfig(f, peakThreshold = 0.05, massBinSize = 2)
+    expect_identical(p@peakThreshold, 0.05)
+    expect_identical(p@massBinSize, 2)
+    expect_identical(p@chargeRange, c(5L, 29L))
+    expect_error(readUniDecConfig(f, 0.05), "must be named")
+    expect_error(readUniDecConfig(f, notASetting = 1), "unused argument")
+})

@@ -21,8 +21,10 @@ UniDec example spectra
 ----------------------
 tests/testthat/ref/ contains spectra from UniDec's bundled "Example
 Data" (GroEL, GroEL HCD, BSA, ADH, POPC nanodiscs) and results of
-UniDec on them, written by tools/parity/make_references.py. Same
-copyright holders and license as the UniDec sources above.
+UniDec on them, written by tools/parity/make_references.py.
+inst/extdata/groel.txt and groel_conf.dat are the GroEL example
+spectrum and its settings, copied unchanged (see inst/scripts/README.md).
+Same copyright holders and license as the UniDec sources above.
 
 FFTW
 ----

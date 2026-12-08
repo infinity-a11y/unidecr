@@ -7,6 +7,11 @@ export(fftwVersion)
 export(massPeaks)
 export(massSpectra)
 export(param)
+export(plotChargeStates)
+export(plotFit)
+export(plotMassPeaks)
+export(plotMassSpectrum)
+export(plotUniDec)
 export(preprocessUniDec)
 export(processedSpectra)
 export(rSquared)
@@ -36,6 +41,22 @@ importFrom(BiocParallel,
 )
 importFrom(Rcpp,sourceCpp)
 importFrom(S4Vectors,DataFrame)
+importFrom(ggplot2,
+  .data,
+  aes,
+  facet_wrap,
+  geom_line,
+  geom_point,
+  geom_raster,
+  geom_text,
+  ggplot,
+  labs,
+  scale_colour_manual,
+  scale_colour_viridis_c,
+  scale_fill_viridis_c,
+  scale_x_continuous,
+  theme_bw
+)
 importFrom(methods,
   is,
   new,
