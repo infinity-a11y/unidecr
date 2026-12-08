@@ -145,3 +145,37 @@ test_that("readUniDecConfig() takes replacement settings", {
     expect_error(readUniDecConfig(f, 0.05), "must be named")
     expect_error(readUniDecConfig(f, notASetting = 1), "unused argument")
 })
+
+test_that("writeUniDecConfig() writes settings that read back the same", {
+    f <- tempfile(fileext = "_conf.dat")
+    on.exit(unlink(f))
+    p <- UniDecParam()
+    expect_identical(writeUniDecConfig(p, f), f)
+    expect_identical(readUniDecConfig(f), p)
+    p <- UniDecParam(mzRange = c(10600, 13100), chargeRange = c(50, 90),
+        massRange = c(1e5, 2e6), massBinSize = 100, peakWidth = 5,
+        peakShape = "lorentzian", normalizeData = FALSE,
+        peakThreshold = 0.05)
+    writeUniDecConfig(p, f)
+    expect_identical(readUniDecConfig(f), p)
+    lines <- readLines(f)
+    expect_true("startz 50" %in% lines)
+    expect_true("massbins 100" %in% lines)
+    ## A configuration from UniDec survives a round trip.
+    ref <- test_path("ref", "groel", "config.dat")
+    skip_if_not(file.exists(ref))
+    writeUniDecConfig(readUniDecConfig(ref), f)
+    expect_identical(readUniDecConfig(f), readUniDecConfig(ref))
+})
+
+test_that("writeUniDecConfig() warns about what UniDec cannot hold", {
+    f <- tempfile(fileext = "_conf.dat")
+    on.exit(unlink(f))
+    expect_warning(writeUniDecConfig(UniDecParam(peakMethod =
+        "localMaxima", smoothMethod = "SavitzkyGolay"), f),
+        "peakMethod = \"localMaxima\"")
+    expect_warning(writeUniDecConfig(UniDecParam(smashList =
+        cbind(1000, 5)), f), "smashList")
+    expect_error(writeUniDecConfig(list(), f), "UniDecParam")
+    expect_error(writeUniDecConfig(UniDecParam(), c(f, f)), "single")
+})
