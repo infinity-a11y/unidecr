@@ -70,6 +70,7 @@ flowchart TB
         direction TB
         P1["UniDecParam(...)<br/>S4 class (ProtGenerics Param),<br/>constructor, validity, show"]:::exists
         P2["readUniDecConfig(file)<br/>config.dat to UniDecParam"]:::exists
+        P3["writeUniDecConfig(object, file)<br/>UniDecParam to config.dat"]:::exists
         P4[".paramToConfig / .configToParam<br/>UniDecParam to and from keywords"]:::exists
     end
 
@@ -167,7 +168,6 @@ flowchart TB
         F3["IM-MS"]:::later
         F4["autotune<br/>RunAutotune in C"]:::later
         F5["OpenMP in the core<br/>after a benchmark"]:::later
-        F6["writeUniDecConfig()"]:::later
     end
 
     api --> prep --> engine --> peaks --> scores --> result --> plots

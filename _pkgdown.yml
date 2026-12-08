@@ -28,7 +28,7 @@ reference:
       - plotUniDec
   - title: Parameters
     desc: >
-      Settings of the UniDec workflow and import of UniDec
+      Settings of the UniDec workflow and import and export of UniDec
       configuration files.
     contents:
       - UniDecParam

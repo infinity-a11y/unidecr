@@ -6,6 +6,7 @@
 \alias{UniDecParam-class}
 \alias{show,UniDecParam-method}
 \alias{readUniDecConfig}
+\alias{writeUniDecConfig}
 \title{Parameters of the UniDec workflow}
 \usage{
 UniDecParam(
@@ -68,6 +69,8 @@ UniDecParam(
 \S4method{show}{UniDecParam}(object)
 
 readUniDecConfig(file, ...)
+
+writeUniDecConfig(object, file)
 }
 \arguments{
 \item{mzRange, smashList, detectorEffVa, smoothWidth, smoothMethod}{See
@@ -106,9 +109,12 @@ section \emph{Peaks}.}
 
 \item{halfWindowSize, noise, snr, k}{See section \emph{Peaks}.}
 
-\item{object}{a \code{UniDecParam}.}
+\item{object}{a \code{UniDecParam}. For \code{writeUniDecConfig()}, the
+settings to write.}
 
-\item{file}{\code{character(1)}, path to a UniDec configuration file.}
+\item{file}{\code{character(1)}, path to a UniDec configuration file (to
+read, or to write with \code{writeUniDecConfig()}; an existing file is
+replaced).}
 
 \item{...}{for \code{readUniDecConfig()}: settings of \code{UniDecParam()} that
 replace the values in the file, for example
@@ -116,7 +122,8 @@ replace the values in the file, for example
 }
 \value{
 \code{UniDecParam()} and \code{readUniDecConfig()} return a
-\code{UniDecParam} object.
+\code{UniDecParam} object. \code{writeUniDecConfig()} returns \code{file},
+invisibly.
 }
 \description{
 \code{UniDecParam} holds every setting of a conventional (1D) UniDec run:
@@ -128,6 +135,17 @@ defaults are those of Python UniDec (version 9.0.2), so
 (\verb{_conf.dat}) into a \code{UniDecParam}, so that settings from a UniDec
 session can be reused in R. Settings given in \code{...} replace those of
 the file.
+
+\code{writeUniDecConfig()} does the reverse: it writes a \code{UniDecParam} as
+a UniDec configuration file, so that settings chosen in R can be
+opened in UniDec (GUI or Python) or kept next to the data. The file
+holds every UniDec keyword that unidecr sets. UniDec knows only its
+own methods, so the method settings (\code{smoothMethod},
+\code{backgroundMethod}, \code{peakMethod} and the settings of the
+\code{"localMaxima"} peak method) are not written; a warning says when a
+method other than \code{"unidec"} is set, because UniDec would then give
+a different result. \code{smashList} is not written either, because
+UniDec does not keep it in its configuration file.
 
 Everyday settings have descriptive names. Settings that are rarely
 changed keep the name of their UniDec keyword in camelCase (for
@@ -308,6 +326,13 @@ readUniDecConfig(f)
 
 ## The same, with a lower peak threshold
 readUniDecConfig(f, peakThreshold = 0.05)
+
+## Settings chosen in R, written for UniDec and read back
+p <- UniDecParam(chargeRange = c(50, 80), peakWidth = 5)
+f2 <- tempfile(fileext = "_conf.dat")
+writeUniDecConfig(p, f2)
+head(readLines(f2))
+readUniDecConfig(f2)
 }
 \references{
 Marty MT, Baldwin AJ, Marklund EG, Hochberg GKA, Benesch JLP,

@@ -70,6 +70,17 @@
 #' session can be reused in R. Settings given in `...` replace those of
 #' the file.
 #'
+#' `writeUniDecConfig()` does the reverse: it writes a `UniDecParam` as
+#' a UniDec configuration file, so that settings chosen in R can be
+#' opened in UniDec (GUI or Python) or kept next to the data. The file
+#' holds every UniDec keyword that unidecr sets. UniDec knows only its
+#' own methods, so the method settings (`smoothMethod`,
+#' `backgroundMethod`, `peakMethod` and the settings of the
+#' `"localMaxima"` peak method) are not written; a warning says when a
+#' method other than `"unidec"` is set, because UniDec would then give
+#' a different result. `smashList` is not written either, because
+#' UniDec does not keep it in its configuration file.
+#'
 #' Everyday settings have descriptive names. Settings that are rarely
 #' changed keep the name of their UniDec keyword in camelCase (for
 #' example `zzSig` for `zzsig`). The table in section *UniDec keywords*
@@ -246,16 +257,20 @@
 #'     section *Peaks*.
 #' @param halfWindowSize,noise,snr,k See section *Peaks*.
 #'
-#' @param file `character(1)`, path to a UniDec configuration file.
+#' @param file `character(1)`, path to a UniDec configuration file (to
+#'     read, or to write with `writeUniDecConfig()`; an existing file is
+#'     replaced).
 #'
 #' @param ... for `readUniDecConfig()`: settings of `UniDecParam()` that
 #'     replace the values in the file, for example
 #'     `peakThreshold = 0.05`.
 #'
-#' @param object a `UniDecParam`.
+#' @param object a `UniDecParam`. For `writeUniDecConfig()`, the
+#'     settings to write.
 #'
 #' @return `UniDecParam()` and `readUniDecConfig()` return a
-#'     `UniDecParam` object.
+#'     `UniDecParam` object. `writeUniDecConfig()` returns `file`,
+#'     invisibly.
 #'
 #' @references
 #' Marty MT, Baldwin AJ, Marklund EG, Hochberg GKA, Benesch JLP,
@@ -282,6 +297,13 @@
 #'
 #' ## The same, with a lower peak threshold
 #' readUniDecConfig(f, peakThreshold = 0.05)
+#'
+#' ## Settings chosen in R, written for UniDec and read back
+#' p <- UniDecParam(chargeRange = c(50, 80), peakWidth = 5)
+#' f2 <- tempfile(fileext = "_conf.dat")
+#' writeUniDecConfig(p, f2)
+#' head(readLines(f2))
+#' readUniDecConfig(f2)
 NULL
 
 #' @rdname UniDecParam
@@ -611,4 +633,39 @@ readUniDecConfig <- function(file, ...) {
         any(!nzchar(names(overrides)))))
         stop("settings in '...' must be named")
     .configToParam(.readUniDecConfig(file), overrides)
+}
+
+#' @rdname UniDecParam
+#'
+#' @export
+writeUniDecConfig <- function(object, file) {
+    if (!is(object, "UniDecParam"))
+        stop("'object' must be a UniDecParam")
+    if (!is.character(file) || length(file) != 1L || is.na(file) ||
+        !nzchar(file))
+        stop("'file' must be a single file path")
+    validObject(object)
+    other <- c(smoothMethod = object@smoothMethod,
+        backgroundMethod = object@backgroundMethod,
+        peakMethod = object@peakMethod)
+    other <- other[other != "unidec"]
+    if (length(other))
+        warning("UniDec has only its own methods; not written: ",
+            paste0(names(other), " = \"", other, "\"", collapse = ", "))
+    if (nrow(object@smashList))
+        warning("'smashList' is not written: UniDec does not keep smash ",
+            "windows in its configuration file")
+    cfg <- .paramToConfig(object)
+    cfg$smashlist <- NULL
+    ## Unset values (m/z bounds) are written empty, as UniDec does.
+    ## Numbers get as many digits as they need to read back exactly.
+    cfg <- lapply(cfg, function(v) {
+        if (is.na(v))
+            return("")
+        out <- format(v, digits = 15L, scientific = FALSE, trim = TRUE)
+        if (as.numeric(out) != v)
+            out <- format(v, digits = 17L, scientific = FALSE, trim = TRUE)
+        out
+    })
+    .writeUniDecConfig(cfg, file)
 }

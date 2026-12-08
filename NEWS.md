@@ -1,3 +1,10 @@
+# unidecr 0.99.11
+
+- `writeUniDecConfig(object, file)` writes a `UniDecParam` as a UniDec
+  configuration file (`_conf.dat`), so that settings chosen in R can be
+  opened in UniDec. It reads back to the same `UniDecParam` with
+  `readUniDecConfig()`.
+
 # unidecr 0.99.10
 
 - ggplot2 plots of results: `plotUniDec()` (overview: spectrum and fit,
