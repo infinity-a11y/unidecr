@@ -20,6 +20,27 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// ompSetThreads
+int ompSetThreads(int n);
+RcppExport SEXP _unidecr_ompSetThreads(SEXP nSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< int >::type n(nSEXP);
+    rcpp_result_gen = Rcpp::wrap(ompSetThreads(n));
+    return rcpp_result_gen;
+END_RCPP
+}
+// ompAvailable
+bool ompAvailable();
+RcppExport SEXP _unidecr_ompAvailable() {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    rcpp_result_gen = Rcpp::wrap(ompAvailable());
+    return rcpp_result_gen;
+END_RCPP
+}
 // udRunCore
 Rcpp::List udRunCore(std::string configFile, Rcpp::NumericVector mz, Rcpp::NumericVector intensity, bool verbose);
 RcppExport SEXP _unidecr_udRunCore(SEXP configFileSEXP, SEXP mzSEXP, SEXP intensitySEXP, SEXP verboseSEXP) {
@@ -47,6 +68,8 @@ END_RCPP
 
 static const R_CallMethodDef CallEntries[] = {
     {"_unidecr_fftwVersion", (DL_FUNC) &_unidecr_fftwVersion, 0},
+    {"_unidecr_ompSetThreads", (DL_FUNC) &_unidecr_ompSetThreads, 1},
+    {"_unidecr_ompAvailable", (DL_FUNC) &_unidecr_ompAvailable, 0},
     {"_unidecr_udRunCore", (DL_FUNC) &_unidecr_udRunCore, 4},
     {"_unidecr_unidecrVersion", (DL_FUNC) &_unidecr_unidecrVersion, 0},
     {NULL, NULL, 0}

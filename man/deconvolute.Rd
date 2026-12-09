@@ -15,6 +15,7 @@ deconvolute(object, param, ...)
   preprocess = TRUE,
   keepGrids = TRUE,
   BPPARAM = SerialParam(),
+  threads = 1L,
   ...
 )
 
@@ -46,7 +47,15 @@ states). \code{FALSE} drops them after the peaks are scored, which
 saves memory with hundreds of spectra. Default \code{TRUE}.}
 
 \item{BPPARAM}{a \link[BiocParallel:BiocParallelParam]{BiocParallel::BiocParallelParam} to deconvolve
-spectra in parallel. Default \code{\link[BiocParallel:SerialParam]{BiocParallel::SerialParam()}}.}
+spectra in parallel, each in its own worker process. Default
+\code{\link[BiocParallel:SerialParam]{BiocParallel::SerialParam()}}. See "Parallel processing" below.}
+
+\item{threads}{\code{integer(1)}, the number of OpenMP threads the
+deconvolution core of each spectrum may use, in each worker of
+\code{BPPARAM}. Default \code{1L}. More threads only help where unidecr was
+built with OpenMP (not with Apple's default compiler on macOS);
+elsewhere the core runs on one thread whatever this value. See
+"Parallel processing" below.}
 }
 \value{
 A \link{UniDecResult}.
@@ -66,6 +75,33 @@ before UniDec's own preprocessing.
 A numeric matrix or data frame with columns \code{mz} and \code{intensity} (or
 any two columns, in that order) is treated as one spectrum.
 }
+\section{Parallel processing}{
+
+Two settings spread the work over several CPU cores, and they can be
+combined. \code{BPPARAM} runs whole spectra in separate worker processes;
+\code{threads} splits the deconvolution of one spectrum over several
+threads. Workers scale better, but each worker is a separate R
+process that needs its own memory (about 0.5 GB) and start-up time
+(about 0.2 s on Windows). Threads add no memory, but only the
+deconvolution core runs in parallel; preprocessing, peak picking and
+scoring stay on one thread. The results are the same in every case.
+
+With \code{N} spectra and \code{P} cores to use, measured on UniDec's example
+spectra (Windows, \code{P} = 1 to 8, \code{N} = 1 to 64):
+\itemize{
+\item \code{N >= P}: \code{P} workers with one thread each, for example
+\verb{BPPARAM = SnowParam(P), threads = 1L};
+\item one spectrum, or \code{N < P / 2}: no workers, \code{P} threads
+(\verb{BPPARAM = SerialParam(), threads = P});
+\item \verb{P / 2 <= N < P}: \code{P / 2} workers with two threads each.
+}
+
+On Windows, \code{MulticoreParam()} runs in serial; use \code{SnowParam()}.
+The total number of threads is the number of workers times \code{threads};
+keep it at or below the number of cores. For hundreds of spectra,
+\code{keepGrids = FALSE} also reduces the data the workers send back.
+}
+
 \examples{
 ## A simulated spectrum of a 20 kDa protein with charges 10 to 20.
 mz <- seq(900, 2200, by = 0.5)

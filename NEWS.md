@@ -1,3 +1,13 @@
+# unidecr 0.99.15
+
+- The UniDec core is built with OpenMP where the compiler supports it
+  (not Apple's default compiler on macOS). `deconvolute(threads = )`
+  sets the number of threads for the deconvolution of each spectrum;
+  the default is one, and unidecr always sets the count itself, so
+  OpenMP never takes every core on its own. Results are the same with
+  any number of threads. The help of `deconvolute()` and the vignette
+  explain how to combine `threads` with `BPPARAM`.
+
 # unidecr 0.99.14
 
 - `plotUniDec(object, i, panels = )` chooses the panels and their order

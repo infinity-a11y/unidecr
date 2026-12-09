@@ -19,6 +19,14 @@ fftwVersion <- function() {
     .Call(`_unidecr_fftwVersion`)
 }
 
+.ompSetThreads <- function(n) {
+    .Call(`_unidecr_ompSetThreads`, n)
+}
+
+.ompAvailable <- function() {
+    .Call(`_unidecr_ompAvailable`)
+}
+
 .udRunCore <- function(configFile, mz, intensity, verbose = FALSE) {
     .Call(`_unidecr_udRunCore`, configFile, mz, intensity, verbose)
 }

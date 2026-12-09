@@ -7,10 +7,15 @@
 ##                     (Rprintf/REprintf/Rf_error; see unidec/udcompat.h)
 ##   -DUNIDEC_NO_HDF5  build without HDF5 file I/O (R passes data in
 ##                     memory, so HDF5 is never needed)
-## The core is built serially (no OpenMP) for now.
+## OpenMP: the core's loops run in parallel where R's compiler supports
+## OpenMP (SHLIB_OPENMP_*FLAGS are empty otherwise, e.g. Apple clang, and
+## the core is then built serially). The C++ flags are needed because
+## omp_threads.cpp sets the thread count and the C++ compiler links.
 UD_SRC = UD_analysis.c UD_dataproc.c UD_score.c h5io.c udcore.c \
     udio.c udmain.c udstruct.c udtools.c
 OBJECTS = RcppExports.o fftw_probe.o unidecr_stub.o unidec_core.o \
-    $(UD_SRC:%.c=unidec/%.o)
+    omp_threads.o $(UD_SRC:%.c=unidec/%.o)
 PKG_CPPFLAGS = @FFTW_CFLAGS@ -DUNIDEC_R -DUNIDEC_NO_HDF5 -Iunidec
-PKG_LIBS = @FFTW_LIBS@ -lm
+PKG_CFLAGS = $(SHLIB_OPENMP_CFLAGS)
+PKG_CXXFLAGS = $(SHLIB_OPENMP_CXXFLAGS)
+PKG_LIBS = $(SHLIB_OPENMP_CXXFLAGS) @FFTW_LIBS@ -lm
