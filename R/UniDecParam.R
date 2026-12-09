@@ -36,7 +36,7 @@
         "reductionpercent", "datanorm", "intthresh",
         "startz endz", "masslb massub", "massbins", "mzsig", "psfun",
         "numit", "adductmass", "zzsig", "psig", "beta", "msig", "molig",
-        "mtabsig", "zpsfn", "suppression_topn", "suppression_topx",
+        "mtabsig", "psfunz", "suppression_topn", "suppression_topx",
         "suppression_percent", "suppression_startit",
         "suppression_harmonic", "suppression_satellite", "aggressive",
         "rawflag", "rescale_newblur", "nativezlb nativezub", "poolflag",
@@ -201,7 +201,7 @@
 #' | `mSig` | `msig` |
 #' | `mOlig` | `molig` |
 #' | `mtabSig` | `mtabsig` |
-#' | `zpsFn` | `zpsfn` |
+#' | `zpsFn` | `psfunz` (older files: `zpsfn`) |
 #' | `suppressionTopN` | `suppression_topn` |
 #' | `suppressionTopX` | `suppression_topx` |
 #' | `suppressionPercent` | `suppression_percent` |
@@ -592,6 +592,9 @@ setMethod("show", "UniDecParam", function(object) {
             return(NA_real_)
         .asNumber(v)
     }
+    ## Older configuration files name the charge peak shape "zpsfn".
+    if (!is.null(config$zpsfn) && is.null(config$psfunz))
+        config$psfunz <- config$zpsfn
     def <- new("UniDecParam")
     args <- list()
     for (i in seq_len(nrow(.UNIDEC_PARAM_MAP))) {

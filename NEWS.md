@@ -1,4 +1,4 @@
-# unidecr 0.99.15
+# unidecr 0.99.16
 
 - The UniDec core is built with OpenMP where the compiler supports it
   (not Apple's default compiler on macOS). `deconvolute(threads = )`
@@ -7,6 +7,14 @@
   OpenMP never takes every core on its own. Results are the same with
   any number of threads. The help of `deconvolute()` and the vignette
   explain how to combine `threads` with `BPPARAM`.
+
+# unidecr 0.99.15
+
+- The vendored UniDec core is updated to a newer development commit
+  (b70e46a). Its header helpers are now `static inline`, so unoptimised
+  builds (for example with `-O0`) load, and its configuration reader
+  names the charge peak shape `psfunz`. unidecr now writes `psfunz`;
+  `readUniDecConfig()` still reads the older keyword `zpsfn`.
 
 # unidecr 0.99.14
 

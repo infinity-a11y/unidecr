@@ -302,7 +302,6 @@ Config mh5LoadConfig(Config config, hid_t file_id)
 	config.endz=int_attr(file_id, "/config", "endz", config.endz);
 	config.startz=int_attr(file_id, "/config", "startz", config.startz);
 	config.psfun=int_attr(file_id, "/config", "psfun", config.psfun);
-	config.zpsfun = int_attr(file_id, "/config", "zpsfn", config.zpsfun);
 	config.zpsfun = int_attr(file_id, "/config", "psfunz", config.zpsfun);
 	config.variablepw = int_attr(file_id, "/config", "variablepw", config.variablepw);
 	config.minratio = float_attr(file_id, "/config", "minratio", config.minratio);
@@ -338,7 +337,6 @@ Config mh5LoadConfig(Config config, hid_t file_id)
 	config.nativezlb=float_attr(file_id, "/config", "nativezlb", config.nativezlb);
 	config.intthresh=float_attr(file_id, "/config", "intthresh", config.intthresh);
 	//IM Parameters
-	config.csig =float_attr(file_id, "/config", "csig", config.csig);
 	config.dtsig = float_attr(file_id, "/config", "dtsig", config.dtsig);
 	const int im_project = int_attr(file_id, "/config", "imflag", 0);
 	const int cd_project = int_attr(file_id, "/config", "cdmsflag", 0);
@@ -360,8 +358,6 @@ Config mh5LoadConfig(Config config, hid_t file_id)
 	config.tcal3 = float_attr(file_id, "/config", "tcal3", config.tcal3);
 	config.tcal4 = float_attr(file_id, "/config", "tcal4", config.tcal4);
 	config.edc = float_attr(file_id, "/config", "edc", config.edc);
-	config.nativeccsub = float_attr(file_id, "/config", "nativeccsub", config.nativeccsub);
-	config.nativeccslb = float_attr(file_id, "/config", "nativeccslb", config.nativeccslb);
 	config.nativeccsub = float_attr(file_id, "/config", "ubnativeccs", config.nativeccsub);
 	config.nativeccslb = float_attr(file_id, "/config", "lbnativeccs", config.nativeccslb);
 	config.len = float_attr(file_id, "/config", "driftlength", config.len);
@@ -373,18 +369,8 @@ Config mh5LoadConfig(Config config, hid_t file_id)
 
 	config.metamode = int_attr(file_id, "/config", "metamode", config.metamode);
 	if (config.metamode != -2 && !im_project && !cd_project) {
-		const int legacy_fast = config.rawflag == 2 || config.rawflag == 3;
-		config.meta_fast = int_attr(file_id, "/config", "meta_fast", legacy_fast) == 1;
-		if (legacy_fast) { config.rawflag -= 2; }
-		if (H5Aexists_by_name(file_id, "/config", "chromsig", H5P_DEFAULT) > 0) {
-			config.chromsig = float_attr(file_id, "/config", "chromsig", config.chromsig);
-		} else if (H5Lexists(file_id, "/ms_dataset", H5P_DEFAULT) > 0 &&
-		           H5Lexists(file_id, "/ms_dataset/0", H5P_DEFAULT) > 0 &&
-		           H5Aexists_by_name(file_id, "/ms_dataset/0", "scanmid", H5P_DEFAULT) > 0 &&
-		           H5Aexists_by_name(file_id, "/ms_dataset/0", "timestart", H5P_DEFAULT) > 0) {
-			// Generic scan collections may have scanstart, but UniChrom also writes scanmid.
-			config.chromsig = config.dtsig;
-		}
+		config.meta_fast = int_attr(file_id, "/config", "meta_fast", config.meta_fast) == 1;
+		config.chromsig = float_attr(file_id, "/config", "chromsig", config.chromsig);
 	}
 	config.minmz = float_attr(file_id, "/config", "minmz", config.minmz);
 	config.maxmz = float_attr(file_id, "/config", "maxmz", config.maxmz);
