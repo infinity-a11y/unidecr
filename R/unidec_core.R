@@ -21,6 +21,10 @@
 #'
 #' @param verbose `logical(1)`, print the core's progress messages.
 #'
+#' @param threads `integer(1)`, OpenMP threads for the core (default 1).
+#'     Set for this call only and restored afterwards: without it,
+#'     OpenMP would use every core of the machine.
+#'
 #' @return A `list` with elements
 #'     - `mass`: `data.frame` with columns `mass` and `intensity`, the
 #'       deconvolved mass distribution;
@@ -42,7 +46,7 @@
 #'
 #' @noRd
 .runUniDecCore <- function(mz, intensity, config = list(),
-    verbose = FALSE) {
+    verbose = FALSE, threads = 1L) {
     if (!is.numeric(mz) || !is.numeric(intensity))
         stop("'mz' and 'intensity' must be numeric")
     if (length(mz) != length(intensity) || length(mz) < 2L)
@@ -65,6 +69,9 @@
         stop("'config' must be a named list or the path to an existing ",
             "UniDec configuration file")
     }
+    threads <- .checkThreads(threads)
+    old <- .ompSetThreads(threads)
+    on.exit(.ompSetThreads(old), add = TRUE)
     .udRunCore(normalizePath(config), as.double(mz), as.double(intensity),
         verbose = verbose)
 }

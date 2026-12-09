@@ -26,6 +26,9 @@
 #' @param smoothMethod,backgroundMethod `character(1)`, preprocessing
 #'     methods of `.preprocessUniDec()`; `"unidec"` (default) as in UniDec.
 #'
+#' @param threads `integer(1)`, OpenMP threads for the core; see
+#'     `.runUniDecCore()`.
+#'
 #' @param ... further arguments for `.pickPeaks()` with
 #'     `peakMethod = "localMaxima"`.
 #'
@@ -43,7 +46,7 @@
 #' @noRd
 .runUniDec <- function(x, config = list(), peakMethod = c("unidec",
     "localMaxima"), smoothMethod = "unidec", backgroundMethod = "unidec",
-    preprocess = TRUE, ...) {
+    preprocess = TRUE, threads = 1L, ...) {
     peakMethod <- match.arg(peakMethod)
     if (is.character(config)) {
         coreConfig <- config
@@ -61,7 +64,7 @@
         smoothMethod = smoothMethod, backgroundMethod = backgroundMethod)
         else .checkPeaksMatrix(x)
     core <- .runUniDecCore(processed[, "mz"], processed[, "intensity"],
-        coreConfig)
+        coreConfig, threads = threads)
     pk <- .unidecPeaks(core, processed[, "mz"], config,
         method = peakMethod, ...)
     list(processed = processed, mass = core$mass, fit = core$fit,

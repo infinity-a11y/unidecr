@@ -455,11 +455,42 @@ setMethod("pickPeaks", "UniDecResult", function(object,
 #'     saves memory with hundreds of spectra. Default `TRUE`.
 #'
 #' @param BPPARAM a [BiocParallel::BiocParallelParam] to deconvolve
-#'     spectra in parallel. Default [BiocParallel::SerialParam()].
+#'     spectra in parallel, each in its own worker process. Default
+#'     [BiocParallel::SerialParam()]. See "Parallel processing" below.
+#'
+#' @param threads `integer(1)`, the number of OpenMP threads the
+#'     deconvolution core of each spectrum may use, in each worker of
+#'     `BPPARAM`. Default `1L`. More threads only help where unidecr was
+#'     built with OpenMP (not with Apple's default compiler on macOS);
+#'     elsewhere the core runs on one thread whatever this value. See
+#'     "Parallel processing" below.
 #'
 #' @param ... ignored.
 #'
 #' @return A [UniDecResult].
+#'
+#' @section Parallel processing:
+#' Two settings spread the work over several CPU cores, and they can be
+#' combined. `BPPARAM` runs whole spectra in separate worker processes;
+#' `threads` splits the deconvolution of one spectrum over several
+#' threads. Workers scale better, but each worker is a separate R
+#' process that needs its own memory (about 0.5 GB) and start-up time
+#' (about 0.2 s on Windows). Threads add no memory, but only the
+#' deconvolution core runs in parallel; preprocessing, peak picking and
+#' scoring stay on one thread. The results are the same in every case.
+#'
+#' With `N` spectra and `P` cores to use, measured on UniDec's example
+#' spectra (Windows, `P` = 1 to 8, `N` = 1 to 64):
+#' - `N >= P`: `P` workers with one thread each, for example
+#'   `BPPARAM = SnowParam(P), threads = 1L`;
+#' - one spectrum, or `N < P / 2`: no workers, `P` threads
+#'   (`BPPARAM = SerialParam(), threads = P`);
+#' - `P / 2 <= N < P`: `P / 2` workers with two threads each.
+#'
+#' On Windows, `MulticoreParam()` runs in serial; use `SnowParam()`.
+#' The total number of threads is the number of workers times `threads`;
+#' keep it at or below the number of cores. For hundreds of spectra,
+#' `keepGrids = FALSE` also reduces the data the workers send back.
 #'
 #' @references Marty MT, Baldwin AJ, Marklund EG, Hochberg GKA, Benesch
 #'     JLP, Robinson CV (2015). Bayesian deconvolution of mass and ion
@@ -492,9 +523,10 @@ NULL
 #' @importMethodsFrom ProtGenerics peaksData
 setMethod("deconvolute", c("Spectra", "UniDecParam"), function(object,
     param, preprocess = TRUE, keepGrids = TRUE, BPPARAM = SerialParam(),
-    ...) {
+    threads = 1L, ...) {
     .checkFlag(preprocess, "preprocess")
     .checkFlag(keepGrids, "keepGrids")
+    threads <- .checkThreads(threads)
     if (preprocess && .hasUniDecPreprocessing(object))
         warning("the spectra already have UniDec preprocessing queued ",
             "(preprocessUniDec()); use 'preprocess = FALSE' to run it ",
@@ -502,7 +534,7 @@ setMethod("deconvolute", c("Spectra", "UniDecParam"), function(object,
     pks <- as.list(peaksData(object, columns = c("mz", "intensity")))
     res <- bpmapply(.deconvoluteOne, pks, seq_along(pks),
         MoreArgs = list(param = param, preprocess = preprocess,
-            keepGrids = keepGrids),
+            keepGrids = keepGrids, threads = threads),
         SIMPLIFY = FALSE, USE.NAMES = FALSE, BPPARAM = BPPARAM)
     new("UniDecResult", spectra = object, param = param, results = res,
         provenance = .provenance())
@@ -531,11 +563,21 @@ setMethod("deconvolute", c("data.frame", "UniDecParam"), function(object,
     Spectra::Spectra(sd)
 }
 
-## UniDec's workflow for the peaks matrix of spectrum `i`.
+## Stop unless `x` is one positive whole number; return it as integer.
+.checkThreads <- function(x) {
+    if (!is.numeric(x) || length(x) != 1L || is.na(x) || x < 1 ||
+        x != round(x) || x > .Machine$integer.max)
+        stop("'threads' must be a positive whole number")
+    as.integer(x)
+}
+
+## UniDec's workflow for the peaks matrix of spectrum `i`, with
+## `threads` OpenMP threads for the core, set in the process that runs
+## this (the main process or a BiocParallel worker).
 .deconvoluteOne <- function(x, i, param, preprocess = TRUE,
-    keepGrids = TRUE) {
+    keepGrids = TRUE, threads = 1L) {
     res <- tryCatch(.runUniDec(x, .paramToConfig(param),
-        preprocess = preprocess,
+        preprocess = preprocess, threads = threads,
         peakMethod = param@peakMethod, smoothMethod = param@smoothMethod,
         backgroundMethod = param@backgroundMethod,
         halfWindowSize = param@halfWindowSize, noise = param@noise,

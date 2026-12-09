@@ -90,6 +90,26 @@ test_that("keepGrids = FALSE drops the grids only", {
     expect_identical(a@results[[1L]][keep], b@results[[1L]][keep])
 })
 
+test_that("threads gives the same result and is restored", {
+    x <- .simSpectrum()
+    a <- deconvolute(x, .simParam())
+    old <- unidecr:::.ompSetThreads(3L)
+    on.exit(unidecr:::.ompSetThreads(old))
+    b <- deconvolute(x, .simParam(), threads = 2L)
+    expect_identical(unidecr:::.ompSetThreads(3L), 3L)
+    expect_equal(b@results[[1L]]$peaks$mass, a@results[[1L]]$peaks$mass)
+    expect_equal(b@results[[1L]]$mass, a@results[[1L]]$mass,
+        tolerance = 1e-5)
+    expect_identical(b@results[[1L]]$iterations,
+        a@results[[1L]]$iterations)
+    expect_type(unidecr:::.ompAvailable(), "logical")
+    expect_error(deconvolute(x, .simParam(), threads = 0),
+        "'threads' must be a positive whole number")
+    expect_error(deconvolute(x, .simParam(), threads = 1.5), "'threads'")
+    expect_error(deconvolute(x, .simParam(), threads = NA), "'threads'")
+    expect_error(unidecr:::.ompSetThreads(0L), "positive")
+})
+
 test_that("method settings of UniDecParam are used", {
     x <- .simSpectrum()
     x[, "intensity"] <- x[, "intensity"] + 0.05

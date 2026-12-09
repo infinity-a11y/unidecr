@@ -179,10 +179,41 @@ The input spectra stay as they were: `spectra(res)` returns them
 unchanged. `uniScore()` and `rSquared()` give the fit statistics,
 `param()` the settings used.
 
-Many spectra can be deconvolved in parallel with `BiocParallel`
-(`BPPARAM = MulticoreParam(4)`, for example). With many spectra,
-`keepGrids = FALSE` saves memory by dropping the charge state grids;
-the charge state plots and `pickPeaks()` then cannot be used.
+With many spectra, `keepGrids = FALSE` saves memory by dropping the
+charge state grids; the charge state plots and `pickPeaks()` then
+cannot be used.
+
+## Parallel processing
+
+`deconvolute()` can use several CPU cores in two ways, which can be
+combined:
+
+- `BPPARAM` runs whole spectra in parallel, each in its own worker
+  process (`SnowParam(4)` on Windows, `MulticoreParam(4)` elsewhere).
+- `threads` splits the deconvolution of one spectrum over several
+  threads (OpenMP). This works where unidecr was built with OpenMP,
+  which is not the case with Apple's default compiler on macOS.
+
+Workers scale better, but each one is a separate R process that needs
+its own memory (about 0.5 GB) and start-up time. Threads need no extra
+memory, but only the deconvolution core runs in parallel; preprocessing
+and peak picking stay on one thread. The results are the same either
+way. As a rule of thumb, with `N` spectra and `P` cores:
+
+| Spectra | Setting |
+|---|---|
+| `N >= P` | `BPPARAM = SnowParam(P)`, `threads = 1` |
+| `P / 2 <= N < P` | `BPPARAM = SnowParam(P / 2)`, `threads = 2` |
+| one spectrum, or `N < P / 2` | `BPPARAM = SerialParam()`, `threads = P` |
+
+```{r parallel, eval = FALSE}
+library(BiocParallel)
+res <- deconvolute(sp, p, BPPARAM = SnowParam(4), threads = 1)
+```
+
+Keep the number of workers times `threads` at or below the number of
+cores. Both default to one, so `deconvolute()` uses a single core
+unless asked for more.
 
 # Several samples
 
