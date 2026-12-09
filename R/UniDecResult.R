@@ -3,7 +3,7 @@
 
 ## Source of the vendored UniDec code (src/unidec/UPSTREAM). Update it
 ## whenever src/unidec is copied again.
-.UNIDEC_SOURCE <- "UniDec development commit 8696e6f"
+.UNIDEC_SOURCE <- "UniDec development commit b70e46a"
 
 ## Elements of the result of one spectrum, as .deconvoluteOne() returns
 ## them.

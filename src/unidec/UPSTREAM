@@ -3,27 +3,27 @@ Note: Development pin, copied by hand from an unreleased development
     tools/sync_unidec.R refuses to overwrite it. Do not edit by hand.
 Mode: manual
 Repository: UniDec development sources (unreleased)
-Branch: feat/r-compat
-Commit: 8696e6fb0b5a4c7ef58e0d89d730bef38c6d7884
+Branch: main
+Commit: b70e46a44f050d93fff2f5531ce70111e8a7ef06
 Path: unidec/src
 License: Modified BSD with citation clause, see src/unidec/LICENSE
     (LICENSE at that commit)
-Synced: 2026-12-07
-Script: none (files as at 8696e6f, checked against the blob hashes of
+Synced: 2026-12-09
+Script: none (files as at b70e46a, checked against the blob hashes of
     that commit; the file list of tools/sync_unidec.R plus udcompat.h,
     which udstruct.h and udtools.h include)
 Files: 
  6a8f8cf5c6958121ee23a1f0b6e9754131ad376ca4b387691cf0fe40344e2f74  udmain.c
  116c4d6214f8ffe5a2c6b93388039042b1ed20bd85953ca8575889b87795f35e  udmain.h
- 1dee2fb3ebf7c650f2120e64006f9e1883a0725d257d0919f74350d222a7327b  udstruct.c
+ cd7435c533fad103034909a7de56fefb32167175acd15c706e10091fa4aa1256  udstruct.c
  1a9e6ca68b37cd5353dfb4c4c3c6b7573aedb19e92e056ed2760f6f62e83559a  udstruct.h
  0051094b898d3d613df9acb1be2a786a7d17939ddc38a5dbcb13a6098c8eeab8  udcore.c
  cfba3f540b6c9beb9af263f861247ea5e47aed67519ed01a32b87f90a3d0b919  udcore.h
  db5a76fb5c0a6deaf0d15de7cc142a288fd402aefb0432f3a4f4a7144d9cfe23  udtools.c
- 13e6d50e15b1edf6439245a0fc9ce7ad2a5c29fdf27eafa12d2d43e150b2dcab  udtools.h
+ 3ed67aae3e19f564a7b3eeb253a1a9125c2a8e10735a59b124545c02a1bd2eff  udtools.h
  938e028c80931d766c5ea78999e2ee0c2b54f533b8e0fda5781d656b14fba28e  udio.c
  7b87dea3510f910590643d4ac88557150353609361073cfe71c5381c76fd35e7  udio.h
- b30e64312f295bc2bebd54e72a8aa52545f21189ff06ea93084bfcaa073acbe8  h5io.c
+ eb88cc83787788fd4a7464793a4937f57f919ccba99d9d3c394003e4fad95118  h5io.c
  f5f50fc17f7c6995dde39f78983adef800212c3e9ab34917affce0d216675dc8  h5io.h
  6d136e74034abe5986e8905a33dbe7279b1d2b4244f6cbc2922690973ec2b481  UD_score.c
  b9617030a240b692be69256240694f3e28b9a93fa6a6a4fa36dfd1f78e7f1167  UD_score.h

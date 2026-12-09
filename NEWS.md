@@ -1,3 +1,11 @@
+# unidecr 0.99.15
+
+- The vendored UniDec core is updated to a newer development commit
+  (b70e46a). Its header helpers are now `static inline`, so unoptimised
+  builds (for example with `-O0`) load, and its configuration reader
+  names the charge peak shape `psfunz`. unidecr now writes `psfunz`;
+  `readUniDecConfig()` still reads the older keyword `zpsfn`.
+
 # unidecr 0.99.14
 
 - `plotUniDec(object, i, panels = )` chooses the panels and their order
