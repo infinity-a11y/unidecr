@@ -179,3 +179,16 @@ test_that("writeUniDecConfig() warns about what UniDec cannot hold", {
     expect_error(writeUniDecConfig(list(), f), "UniDecParam")
     expect_error(writeUniDecConfig(UniDecParam(), c(f, f)), "single")
 })
+
+test_that("the charge peak shape uses psfunz and reads the older zpsfn", {
+    f <- tempfile(fileext = "_conf.dat")
+    on.exit(unlink(f))
+    writeLines(c("startz 5", "endz 29", "zpsfn 1"), f)
+    expect_identical(readUniDecConfig(f)@zpsFn, 1L)
+    writeLines(c("startz 5", "endz 29", "zpsfn 1", "psfunz 2"), f)
+    expect_identical(readUniDecConfig(f)@zpsFn, 2L)
+    writeUniDecConfig(UniDecParam(zpsFn = 1L), f)
+    lines <- readLines(f)
+    expect_true("psfunz 1" %in% lines)
+    expect_false(any(startsWith(lines, "zpsfn")))
+})

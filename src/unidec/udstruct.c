@@ -317,12 +317,9 @@ void PostImport(Config *config) {
 Config LoadConfig(Config config, const char *filename) {
     // We assume argv[1] is a filename to open
     FILE *file;
-    float ccssig = 0;
-    int has_ccssig = 0;
-    float cd_width = 0, cd_smoothing = 0, chrom_width = 0;
-    int has_cd_width = 0, has_cd_smoothing = 0, has_chrom_width = 0, has_dtsig = 0;
-    float legacy_upper_ccs = config.nativeccsub, legacy_lower_ccs = config.nativeccslb;
-    int has_upper_ccs = 0, has_lower_ccs = 0;
+    // Select the workflow's widths after reading its mode flags.
+    float ccssig = config.csig, cd_width = config.csig;
+    float cd_smoothing = config.zsig, chrom_width = config.chromsig;
     file = fopen(filename, "r");
     if (file == 0) {
         UD_PRINTF("Error Opening Configuration File: %s\n", filename);
@@ -361,13 +358,12 @@ Config LoadConfig(Config config, const char *filename) {
             else if (strcmp(x, "massub") == 0) { config.massub = strtof(y, &endptr); } // printf(" massub"); }
             else if (strcmp(x, "masslb") == 0) { config.masslb = strtof(y, &endptr); } // printf(" masslb"); }
             else if (strcmp(x, "psfun") == 0) { config.psfun = strtol(y, &endptr, 10); } // printf(" psfun"); }
-            else if (strcmp(x, "zpsfn") == 0) { config.zpsfun = strtol(y, &endptr, 10); }
+            else if (strcmp(x, "psfunz") == 0) { config.zpsfun = strtol(y, &endptr, 10); }
             else if (strcmp(x, "variablepw") == 0) { config.variablepw = strtol(y, &endptr, 10); }
             else if (strcmp(x, "minratio") == 0) { config.minratio = strtof(y, &endptr); }
             else if (strcmp(x, "mtabsig") == 0) { config.mtabsig = strtof(y, &endptr); } // printf(" mtabsig"); }
             else if (strcmp(x, "massbins") == 0) { config.massbins = strtof(y, &endptr); } // printf(" massbins"); }
             else if (strcmp(x, "psthresh") == 0) { config.psthresh = strtof(y, &endptr); } // printf(" psthresh"); }
-            else if (strcmp(x, "speedy") == 0) { config.speedyflag = strtol(y, &endptr, 10); } //  printf(" speedy"); }
             else if (strcmp(x, "aggressive") == 0) { config.aggressiveflag = strtol(y, &endptr, 10); } //  printf(" aggressive"); }
             else if (strcmp(x, "adductmass") == 0) { config.adductmass = strtof(y, &endptr); } //  printf(" adductmass"); }
             else if (strcmp(x, "rawflag") == 0) { config.rawflag = strtol(y, &endptr, 10); } // printf(" rawflag"); }
@@ -388,15 +384,11 @@ Config LoadConfig(Config config, const char *filename) {
             else if (strcmp(x, "linflag") == 0) { config.linflag = strtol(y, &endptr, 10); } // printf(" linflag"); }
 
             //IM Parameters
-            else if (strcmp(x, "csig") == 0) { config.csig = strtof(y, &endptr); } // printf(" csig"); }
-            else if (strcmp(x, "ccssig") == 0) {
-                ccssig = strtof(y, &endptr);
-                has_ccssig = 1;
-            }
-            else if (strcmp(x, "dtsig") == 0) { config.dtsig = strtof(y, &endptr); has_dtsig = 1; }
-            else if (strcmp(x, "zsig") == 0) { cd_width = strtof(y, &endptr); has_cd_width = 1; }
-            else if (strcmp(x, "cdzsig") == 0) { cd_smoothing = strtof(y, &endptr); has_cd_smoothing = 1; }
-            else if (strcmp(x, "chromsig") == 0) { chrom_width = strtof(y, &endptr); has_chrom_width = 1; }
+            else if (strcmp(x, "ccssig") == 0) { ccssig = strtof(y, &endptr); }
+            else if (strcmp(x, "dtsig") == 0) { config.dtsig = strtof(y, &endptr); }
+            else if (strcmp(x, "zsig") == 0) { cd_width = strtof(y, &endptr); }
+            else if (strcmp(x, "cdzsig") == 0) { cd_smoothing = strtof(y, &endptr); }
+            else if (strcmp(x, "chromsig") == 0) { chrom_width = strtof(y, &endptr); }
             else if (strcmp(x, "ccsub") == 0) { config.ccsub = strtof(y, &endptr); } // printf(" ccsub"); }
             else if (strcmp(x, "ccslb") == 0) { config.ccslb = strtof(y, &endptr); } // printf(" ccslb"); }
             else if (strcmp(x, "ccsbins") == 0) { config.ccsbins = strtof(y, &endptr); } // printf(" ccsbins"); }
@@ -412,16 +404,8 @@ Config LoadConfig(Config config, const char *filename) {
             else if (strcmp(x, "edc") == 0) { config.edc = strtof(y, &endptr); } // printf(" edc"); }
             else if (strcmp(x, "zout") == 0) { config.zout = strtol(y, &endptr, 10); } // printf(" zout"); }
             else if (strcmp(x, "twaveflag") == 0) { config.twaveflag = strtol(y, &endptr, 10); } // printf(" twaveflag"); }
-            else if (strcmp(x, "ubnativeccs") == 0) {
-                config.nativeccsub = strtof(y, &endptr);
-                has_upper_ccs = 1;
-            }
-            else if (strcmp(x, "lbnativeccs") == 0) {
-                config.nativeccslb = strtof(y, &endptr);
-                has_lower_ccs = 1;
-            }
-            else if (strcmp(x, "nativeccsub") == 0) { legacy_upper_ccs = strtof(y, &endptr); }
-            else if (strcmp(x, "nativeccslb") == 0) { legacy_lower_ccs = strtof(y, &endptr); }
+            else if (strcmp(x, "ubnativeccs") == 0) { config.nativeccsub = strtof(y, &endptr); }
+            else if (strcmp(x, "lbnativeccs") == 0) { config.nativeccslb = strtof(y, &endptr); }
             else if (strcmp(x, "driftlength") == 0) { config.len = strtof(y, &endptr); } // printf(" driftlength"); }
             else if (strcmp(x, "baselineflag") == 0) { config.baselineflag = strtol(y, &endptr, 10); } // printf(" baselineflag"); }
             else if (strcmp(x, "noiseflag") == 0) { config.noiseflag = strtol(y, &endptr, 10); } // printf(" noiseflag"); }
@@ -446,17 +430,13 @@ Config LoadConfig(Config config, const char *filename) {
     }
     fclose(file);
 
-    if (config.imflag == 1 && has_ccssig) { config.csig = ccssig; }
-    if (config.imflag != 1 && (config.cdmsflag == 1 || config.cdmsflag == 2)) {
-        if (has_cd_width) { config.csig = cd_width; }
-        if (has_cd_smoothing) { config.zsig = cd_smoothing; }
-        if (config.cdmsflag == 2) {
-            if (has_chrom_width) { config.chromsig = chrom_width; }
-            else if (has_dtsig) { config.chromsig = config.dtsig; }
-        }
+    if (config.imflag == 1) {
+        config.csig = ccssig;
+    } else if (config.cdmsflag == 1 || config.cdmsflag == 2) {
+        config.csig = cd_width;
+        config.zsig = cd_smoothing;
+        if (config.cdmsflag == 2) { config.chromsig = chrom_width; }
     }
-    if (!has_upper_ccs) { config.nativeccsub = legacy_upper_ccs; }
-    if (!has_lower_ccs) { config.nativeccslb = legacy_lower_ccs; }
 
     char directory[500];
     config_directory(filename, directory, sizeof(directory));

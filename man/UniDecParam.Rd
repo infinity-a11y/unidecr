@@ -275,7 +275,7 @@ in \code{Spectra::pickPeaks()}; ignored by the UniDec method.
    \code{mSig} \tab \code{msig} \cr
    \code{mOlig} \tab \code{molig} \cr
    \code{mtabSig} \tab \code{mtabsig} \cr
-   \code{zpsFn} \tab \code{zpsfn} \cr
+   \code{zpsFn} \tab \code{psfunz} (older files: \code{zpsfn}) \cr
    \code{suppressionTopN} \tab \code{suppression_topn} \cr
    \code{suppressionTopX} \tab \code{suppression_topx} \cr
    \code{suppressionPercent} \tab \code{suppression_percent} \cr
