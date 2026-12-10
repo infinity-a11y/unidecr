@@ -1,7 +1,7 @@
 Package: unidecr
 Type: Package
-Title: Placeholder: R Interface to the UniDec Deconvolution Engine
-Version: 0.99.16
+Title: R Interface to the UniDec Deconvolution Engine
+Version: 0.99.17
 Authors@R: c(
     person("Marian", "Freisleben",
         email = "marian-freisleben@outlook.com",
@@ -10,12 +10,13 @@ Authors@R: c(
     person("Michael T.", "Marty", role = "cph",
         comment = c(ORCID = "0000-0001-8115-1772"))
     )
-Description: Placeholder. This package will provide an R interface to the
-    C core of UniDec, a Bayesian deconvolution engine for mass and ion
-    mobility spectra (Marty et al. 2015, <doi:10.1021/acs.analchem.5b00140>).
-    It is intended to integrate with the RforMassSpectrometry ecosystem. The
-    current version is a skeleton that only verifies the compiled-code
-    toolchain.
+Description: An R interface to the C core of UniDec, a Bayesian
+    deconvolution engine for mass and ion mobility spectra (Marty et al.
+    2015, <doi:10.1021/acs.analchem.5b00140>). It runs UniDec's 1D
+    workflow (preprocessing, deconvolution, peak picking and scoring) on
+    Spectra objects or plain m/z and intensity data, returns the mass
+    distributions and peaks as R objects and plots them with ggplot2. It
+    integrates with the RforMassSpectrometry ecosystem.
 License: GPL-3
 Depends: R (>= 4.7.0)
 Imports:
