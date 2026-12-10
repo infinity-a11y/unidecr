@@ -1,3 +1,9 @@
+# unidecr 0.99.17
+
+- Documentation: README, package help page (`?unidecr`) and the
+  DESCRIPTION title and description now describe the working 1D
+  workflow instead of a skeleton; the README has a short example.
+
 # unidecr 0.99.16
 
 - The UniDec core is built with OpenMP where the compiler supports it

@@ -1,12 +1,14 @@
 # unidecr <img src="man/figures/logo.png" align="right" height="200" alt="unidecr logo" />
 
-> Development status: **pre-alpha**. No user-facing
-> deconvolution functionality yet.
+> Development status: **alpha**. The 1D UniDec workflow
+> (preprocessing, deconvolution, peak picking, scores and plots) works;
+> the interface may still change.
 
-`unidecr` will provide an R interface, via Rcpp, to the C core of
+`unidecr` provides an R interface, via Rcpp, to the C core of
 [UniDec](https://github.com/michaelmarty/UniDec), a Bayesian
-deconvolution engine for mass and ion mobility spectra. It is intended
-for Bioconductor and for integration with the
+deconvolution engine for mass and ion mobility spectra. It works on
+`Spectra` objects or plain m/z and intensity tables and is intended for
+Bioconductor and for integration with the
 [RforMassSpectrometry](https://www.rformassspectrometry.org/) ecosystem.
 
 ## Installation
@@ -22,6 +24,22 @@ BiocManager::install("unidecr")
 
 Building from source requires the single-precision FFTW library; see
 [INSTALL](INSTALL).
+
+## Example
+
+```r
+library(unidecr)
+file <- system.file("extdata", "groel.txt", package = "unidecr")
+raw <- read.delim(file, skip = 7)
+p <- readUniDecConfig(
+    system.file("extdata", "groel_conf.dat", package = "unidecr"))
+res <- deconvolute(raw, p)
+massPeaks(res)
+plotUniDec(res)
+```
+
+The vignette (`vignette("unidecr")`) walks through settings, `Spectra`
+input, several samples and parallel processing.
 
 ## UniDec attribution
 

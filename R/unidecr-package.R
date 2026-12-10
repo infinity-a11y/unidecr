@@ -1,11 +1,14 @@
 #' unidecr: R interface to the UniDec deconvolution engine
 #'
-#' `unidecr` will provide an R interface to the C core of UniDec, a
-#' Bayesian deconvolution engine for mass and ion mobility spectra. It is
-#' intended to integrate with the RforMassSpectrometry ecosystem.
+#' `unidecr` provides an R interface to the C core of UniDec, a
+#' Bayesian deconvolution engine for mass and ion mobility spectra. It
+#' works on [Spectra::Spectra] objects or plain m/z and intensity tables
+#' and integrates with the RforMassSpectrometry ecosystem.
 #'
-#' This version is a skeleton. The only function, [unidecrVersion()],
-#' exists to verify that the compiled-code toolchain works.
+#' The main entry point is [deconvolute()], which runs preprocessing,
+#' deconvolution, peak picking and scoring with the settings in a
+#' [UniDecParam] object and returns a [UniDecResult]. [plotUniDec()]
+#' plots the results. See `vignette("unidecr")` for a worked example.
 #'
 #' @section UniDec attribution:
 #' UniDec was developed by Michael T. Marty and colleagues. Its C sources
