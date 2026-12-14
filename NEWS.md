@@ -1,3 +1,9 @@
+# unidecr 0.99.19
+
+- The help of `deconvolute()` and the vignette note that deconvolution
+  is about three times slower on Windows than on Linux on the same
+  computer, because the FFTW library in Rtools is built without SIMD.
+
 # unidecr 0.99.18
 
 - `deconvolute(cores = )` replaces `threads`: one number, the cores to

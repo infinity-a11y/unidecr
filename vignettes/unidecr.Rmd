@@ -218,6 +218,10 @@ number of physical cores. To choose the workers yourself, for example
 on a cluster, pass a `BPPARAM`; each worker then gets `cores` divided
 by the number of workers as threads.
 
+On Windows, deconvolution is about three times slower than on Linux on
+the same computer, because the FFTW library that comes with Rtools is
+built without SIMD instructions (SSE/AVX). The results are the same.
+
 # Several samples
 
 A series of samples, such as a titration, is deconvolved in one call:
