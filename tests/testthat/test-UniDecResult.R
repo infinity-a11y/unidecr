@@ -130,17 +130,18 @@ test_that(".splitWorkers follows the documented rule", {
 })
 
 test_that(".splitCores builds the backend or uses the given one", {
+    ## At most two workers: R CMD check limits BiocParallel to two cores.
     s <- unidecr:::.splitCores(1L, 4L)
     expect_s4_class(s$BPPARAM, "SerialParam")
     expect_identical(c(s$workers, s$threads), c(1L, 4L))
-    s <- unidecr:::.splitCores(10L, 4L)
-    expect_identical(BiocParallel::bpnworkers(s$BPPARAM), 4L)
-    expect_identical(c(s$workers, s$threads), c(4L, 1L))
+    s <- unidecr:::.splitCores(10L, 2L)
+    expect_identical(BiocParallel::bpnworkers(s$BPPARAM), 2L)
+    expect_identical(c(s$workers, s$threads), c(2L, 1L))
     s <- unidecr:::.splitCores(10L, 4L, BiocParallel::SnowParam(2L))
     expect_identical(c(s$workers, s$threads), c(2L, 2L))
     s <- unidecr:::.splitCores(10L, 4L, BiocParallel::SerialParam())
     expect_identical(c(s$workers, s$threads), c(1L, 4L))
-    s <- unidecr:::.splitCores(10L, 1L, BiocParallel::SnowParam(3L))
+    s <- unidecr:::.splitCores(10L, 1L, BiocParallel::SnowParam(2L))
     expect_identical(s$threads, 1L)
 })
 
