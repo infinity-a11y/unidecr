@@ -106,6 +106,12 @@ stored in the result (slot \code{provenance}). Keep \code{cores} at or below the
 number of physical cores; \code{\link[parallel:detectCores]{parallel::detectCores()}} counts logical
 ones. For hundreds of spectra, \code{keepGrids = FALSE} also reduces the
 data the workers send back.
+
+On Windows, the FFTW library that comes with Rtools is built without
+SIMD instructions (SSE/AVX), so the deconvolution core runs about
+three times slower than on Linux on the same computer (measured on
+one laptop: 4.4 s against 1.2 s for the BSA example spectrum). The
+results are the same.
 }
 
 \examples{
