@@ -1,3 +1,14 @@
+# unidecr 0.99.18
+
+- `deconvolute(cores = )` replaces `threads`: one number, the cores to
+  use in total (default 1). unidecr splits them between BiocParallel
+  workers and OpenMP threads by the number of spectra, following the
+  rule in `?deconvolute`, and records the split in the result's
+  provenance. `BPPARAM` now defaults to `NULL` (chosen from `cores`);
+  a `BPPARAM` given by the user is still used, with `cores` divided
+  among its workers as threads. Passing `threads` gives an error that
+  points to `cores`.
+
 # unidecr 0.99.17
 
 - Documentation: README, package help page (`?unidecr`) and the

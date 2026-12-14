@@ -90,12 +90,15 @@ test_that("keepGrids = FALSE drops the grids only", {
     expect_identical(a@results[[1L]][keep], b@results[[1L]][keep])
 })
 
-test_that("threads gives the same result and is restored", {
+test_that("cores gives the same result and restores the threads", {
     x <- .simSpectrum()
     a <- deconvolute(x, .simParam())
+    expect_identical(a@provenance[c("workers", "threads")],
+        list(workers = 1L, threads = 1L))
     old <- unidecr:::.ompSetThreads(3L)
     on.exit(unidecr:::.ompSetThreads(old))
-    b <- deconvolute(x, .simParam(), threads = 2L)
+    b <- deconvolute(x, .simParam(), cores = 2L)
+    expect_identical(b@provenance$threads, 2L)
     expect_identical(unidecr:::.ompSetThreads(3L), 3L)
     expect_equal(b@results[[1L]]$peaks$mass, a@results[[1L]]$peaks$mass)
     expect_equal(b@results[[1L]]$mass, a@results[[1L]]$mass,
@@ -103,11 +106,42 @@ test_that("threads gives the same result and is restored", {
     expect_identical(b@results[[1L]]$iterations,
         a@results[[1L]]$iterations)
     expect_type(unidecr:::.ompAvailable(), "logical")
-    expect_error(deconvolute(x, .simParam(), threads = 0),
-        "'threads' must be a positive whole number")
-    expect_error(deconvolute(x, .simParam(), threads = 1.5), "'threads'")
-    expect_error(deconvolute(x, .simParam(), threads = NA), "'threads'")
+    expect_error(deconvolute(x, .simParam(), cores = 0),
+        "'cores' must be a positive whole number")
+    expect_error(deconvolute(x, .simParam(), cores = 1.5), "'cores'")
+    expect_error(deconvolute(x, .simParam(), cores = NA), "'cores'")
+    expect_error(deconvolute(x, .simParam(), threads = 2L),
+        "'threads' was replaced by 'cores'")
+    expect_error(deconvolute(x, .simParam(), BPPARAM = 2L), "'BPPARAM'")
     expect_error(unidecr:::.ompSetThreads(0L), "positive")
+})
+
+test_that(".splitWorkers follows the documented rule", {
+    sw <- function(n, p) unname(unidecr:::.splitWorkers(n, p))
+    expect_identical(sw(10L, 1L), c(1L, 1L))
+    expect_identical(sw(1L, 8L), c(1L, 8L))
+    expect_identical(sw(3L, 8L), c(1L, 8L))
+    expect_identical(sw(4L, 8L), c(4L, 2L))
+    expect_identical(sw(7L, 8L), c(4L, 2L))
+    expect_identical(sw(8L, 8L), c(8L, 1L))
+    expect_identical(sw(122L, 8L), c(8L, 1L))
+    expect_identical(sw(2L, 3L), c(1L, 3L))
+    expect_identical(sw(2L, 2L), c(2L, 1L))
+})
+
+test_that(".splitCores builds the backend or uses the given one", {
+    s <- unidecr:::.splitCores(1L, 4L)
+    expect_s4_class(s$BPPARAM, "SerialParam")
+    expect_identical(c(s$workers, s$threads), c(1L, 4L))
+    s <- unidecr:::.splitCores(10L, 4L)
+    expect_identical(BiocParallel::bpnworkers(s$BPPARAM), 4L)
+    expect_identical(c(s$workers, s$threads), c(4L, 1L))
+    s <- unidecr:::.splitCores(10L, 4L, BiocParallel::SnowParam(2L))
+    expect_identical(c(s$workers, s$threads), c(2L, 2L))
+    s <- unidecr:::.splitCores(10L, 4L, BiocParallel::SerialParam())
+    expect_identical(c(s$workers, s$threads), c(1L, 4L))
+    s <- unidecr:::.splitCores(10L, 1L, BiocParallel::SnowParam(3L))
+    expect_identical(s$threads, 1L)
 })
 
 test_that("method settings of UniDecParam are used", {

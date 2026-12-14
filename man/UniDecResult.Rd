@@ -112,7 +112,8 @@ statistics (\code{rsquared}, \code{uniscore}, \code{error}, \code{iterations}), 
 charge states and grids (\code{charges}, \code{mzgrid}, \code{massgrid}).}
 
 \item{\code{provenance}}{\code{list} with the versions of unidecr, the vendored
-UniDec code and FFTW, and the date of the run.}
+UniDec code and FFTW, the date of the run, and the number of
+worker processes and threads per worker used.}
 }}
 
 \section{Accessors}{

@@ -37,8 +37,11 @@ exportMethods(uniScore)
 importClassesFrom(ProtGenerics,Param)
 importClassesFrom(Spectra,Spectra)
 importFrom(BiocParallel,
+  MulticoreParam,
   SerialParam,
-  bpmapply
+  SnowParam,
+  bpmapply,
+  bpnworkers
 )
 importFrom(Rcpp,sourceCpp)
 importFrom(S4Vectors,DataFrame)

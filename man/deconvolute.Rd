@@ -14,8 +14,8 @@ deconvolute(object, param, ...)
   param,
   preprocess = TRUE,
   keepGrids = TRUE,
-  BPPARAM = SerialParam(),
-  threads = 1L,
+  cores = 1L,
+  BPPARAM = NULL,
   ...
 )
 
@@ -46,16 +46,18 @@ the size grows with the number of data points, masses and charge
 states). \code{FALSE} drops them after the peaks are scored, which
 saves memory with hundreds of spectra. Default \code{TRUE}.}
 
-\item{BPPARAM}{a \link[BiocParallel:BiocParallelParam]{BiocParallel::BiocParallelParam} to deconvolve
-spectra in parallel, each in its own worker process. Default
-\code{\link[BiocParallel:SerialParam]{BiocParallel::SerialParam()}}. See "Parallel processing" below.}
-
-\item{threads}{\code{integer(1)}, the number of OpenMP threads the
-deconvolution core of each spectrum may use, in each worker of
-\code{BPPARAM}. Default \code{1L}. More threads only help where unidecr was
-built with OpenMP (not with Apple's default compiler on macOS);
-elsewhere the core runs on one thread whatever this value. See
+\item{cores}{\code{integer(1)}, the number of CPU cores to use. Default
+\code{1L} (no parallel processing). With more than one core, unidecr
+splits them between worker processes, which deconvolve whole
+spectra, and threads, which share the work on one spectrum; see
 "Parallel processing" below.}
+
+\item{BPPARAM}{\code{NULL} (default) or a
+\link[BiocParallel:BiocParallelParam-class]{BiocParallel::BiocParallelParam}. With \code{NULL}, unidecr chooses
+the workers from \code{cores}. Give a \code{BPPARAM} to choose the workers
+yourself, for example on a cluster; each worker then gets
+\code{cores} divided by the number of workers as threads (at least
+one).}
 }
 \value{
 A \link{UniDecResult}.
@@ -77,29 +79,33 @@ any two columns, in that order) is treated as one spectrum.
 }
 \section{Parallel processing}{
 
-Two settings spread the work over several CPU cores, and they can be
-combined. \code{BPPARAM} runs whole spectra in separate worker processes;
-\code{threads} splits the deconvolution of one spectrum over several
-threads. Workers scale better, but each worker is a separate R
-process that needs its own memory (about 0.5 GB) and start-up time
-(about 0.2 s on Windows). Threads add no memory, but only the
-deconvolution core runs in parallel; preprocessing, peak picking and
+unidecr can spread the work over several CPU cores in two ways.
+Worker processes (\link{BiocParallel}) each deconvolve whole spectra;
+they scale well, but each is a separate R process that needs its own
+memory (about 0.5 GB) and start-up time (up to about 1.5 s on
+Windows). Threads (OpenMP) share the deconvolution core of one
+spectrum; they add no memory, but preprocessing, peak picking and
 scoring stay on one thread. The results are the same in every case.
 
-With \code{N} spectra and \code{P} cores to use, measured on UniDec's example
-spectra (Windows, \code{P} = 1 to 8, \code{N} = 1 to 64):
+\code{cores} sets how many cores to use in total, and unidecr splits them
+by the number of spectra \code{N}, following timings on UniDec's example
+spectra (Windows and Linux, 1 to 8 cores, 1 to 122 spectra):
 \itemize{
-\item \code{N >= P}: \code{P} workers with one thread each, for example
-\verb{BPPARAM = SnowParam(P), threads = 1L};
-\item one spectrum, or \code{N < P / 2}: no workers, \code{P} threads
-(\verb{BPPARAM = SerialParam(), threads = P});
-\item \verb{P / 2 <= N < P}: \code{P / 2} workers with two threads each.
+\item \code{cores = 1}: one spectrum after another, one thread;
+\item one spectrum, or \code{N < cores / 2}: no workers, \code{cores} threads;
+\item \verb{cores / 2 <= N < cores}: \code{cores / 2} workers with two threads
+each;
+\item \code{N >= cores}: \code{cores} workers with one thread each.
 }
 
-On Windows, \code{MulticoreParam()} runs in serial; use \code{SnowParam()}.
-The total number of threads is the number of workers times \code{threads};
-keep it at or below the number of cores. For hundreds of spectra,
-\code{keepGrids = FALSE} also reduces the data the workers send back.
+Workers are \code{\link[BiocParallel:SnowParam-class]{BiocParallel::SnowParam()}} on Windows and
+\code{\link[BiocParallel:MulticoreParam-class]{BiocParallel::MulticoreParam()}} elsewhere. Threads only help where
+unidecr was built with OpenMP (not with Apple's default compiler on
+macOS); elsewhere the core runs on one thread. The split used is
+stored in the result (slot \code{provenance}). Keep \code{cores} at or below the
+number of physical cores; \code{\link[parallel:detectCores]{parallel::detectCores()}} counts logical
+ones. For hundreds of spectra, \code{keepGrids = FALSE} also reduces the
+data the workers send back.
 }
 
 \examples{
