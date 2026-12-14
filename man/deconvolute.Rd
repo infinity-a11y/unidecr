@@ -53,7 +53,7 @@ spectra, and threads, which share the work on one spectrum; see
 "Parallel processing" below.}
 
 \item{BPPARAM}{\code{NULL} (default) or a
-\link[BiocParallel:BiocParallelParam-class]{BiocParallel::BiocParallelParam}. With \code{NULL}, unidecr chooses
+\link[BiocParallel:BiocParallelParam]{BiocParallel::BiocParallelParam}. With \code{NULL}, unidecr chooses
 the workers from \code{cores}. Give a \code{BPPARAM} to choose the workers
 yourself, for example on a cluster; each worker then gets
 \code{cores} divided by the number of workers as threads (at least
@@ -80,7 +80,7 @@ any two columns, in that order) is treated as one spectrum.
 \section{Parallel processing}{
 
 unidecr can spread the work over several CPU cores in two ways.
-Worker processes (\link{BiocParallel}) each deconvolve whole spectra;
+Worker processes (\link[BiocParallel:BiocParallel]{BiocParallel}) each deconvolve whole spectra;
 they scale well, but each is a separate R process that needs its own
 memory (about 0.5 GB) and start-up time (up to about 1.5 s on
 Windows). Threads (OpenMP) share the deconvolution core of one
@@ -98,8 +98,8 @@ each;
 \item \code{N >= cores}: \code{cores} workers with one thread each.
 }
 
-Workers are \code{\link[BiocParallel:SnowParam-class]{BiocParallel::SnowParam()}} on Windows and
-\code{\link[BiocParallel:MulticoreParam-class]{BiocParallel::MulticoreParam()}} elsewhere. Threads only help where
+Workers are \code{\link[BiocParallel:SnowParam]{BiocParallel::SnowParam()}} on Windows and
+\code{\link[BiocParallel:MulticoreParam]{BiocParallel::MulticoreParam()}} elsewhere. Threads only help where
 unidecr was built with OpenMP (not with Apple's default compiler on
 macOS); elsewhere the core runs on one thread. The split used is
 stored in the result (slot \code{provenance}). Keep \code{cores} at or below the
