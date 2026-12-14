@@ -185,35 +185,38 @@ cannot be used.
 
 ## Parallel processing
 
-`deconvolute()` can use several CPU cores in two ways, which can be
-combined:
+`deconvolute()` uses one CPU core by default. To use more, set
+`cores`:
 
-- `BPPARAM` runs whole spectra in parallel, each in its own worker
-  process (`SnowParam(4)` on Windows, `MulticoreParam(4)` elsewhere).
-- `threads` splits the deconvolution of one spectrum over several
-  threads (OpenMP). This works where unidecr was built with OpenMP,
-  which is not the case with Apple's default compiler on macOS.
+```{r parallel, eval = FALSE}
+res <- deconvolute(sp, p, cores = 4)
+```
+
+unidecr then splits the cores between two kinds of parallel work:
+
+- worker processes, which each deconvolve whole spectra
+  (`SnowParam()` on Windows, `MulticoreParam()` elsewhere, from
+  BiocParallel);
+- threads (OpenMP), which share the deconvolution of one spectrum.
+  They work where unidecr was built with OpenMP, which is not the case
+  with Apple's default compiler on macOS.
 
 Workers scale better, but each one is a separate R process that needs
 its own memory (about 0.5 GB) and start-up time. Threads need no extra
-memory, but only the deconvolution core runs in parallel; preprocessing
-and peak picking stay on one thread. The results are the same either
-way. As a rule of thumb, with `N` spectra and `P` cores:
+memory, but only the deconvolution core runs in parallel. The split
+follows timings on UniDec's example spectra, with `N` spectra and
+`cores = P`:
 
-| Spectra | Setting |
+| Spectra | Split |
 |---|---|
-| `N >= P` | `BPPARAM = SnowParam(P)`, `threads = 1` |
-| `P / 2 <= N < P` | `BPPARAM = SnowParam(P / 2)`, `threads = 2` |
-| one spectrum, or `N < P / 2` | `BPPARAM = SerialParam()`, `threads = P` |
+| `N >= P` | `P` workers, one thread each |
+| `P / 2 <= N < P` | `P / 2` workers, two threads each |
+| one spectrum, or `N < P / 2` | no workers, `P` threads |
 
-```{r parallel, eval = FALSE}
-library(BiocParallel)
-res <- deconvolute(sp, p, BPPARAM = SnowParam(4), threads = 1)
-```
-
-Keep the number of workers times `threads` at or below the number of
-cores. Both default to one, so `deconvolute()` uses a single core
-unless asked for more.
+The results are the same with any split. Keep `cores` at or below the
+number of physical cores. To choose the workers yourself, for example
+on a cluster, pass a `BPPARAM`; each worker then gets `cores` divided
+by the number of workers as threads.
 
 # Several samples
 

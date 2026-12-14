@@ -69,7 +69,7 @@
         stop("'config' must be a named list or the path to an existing ",
             "UniDec configuration file")
     }
-    threads <- .checkThreads(threads)
+    threads <- .checkCount(threads, "threads")
     old <- .ompSetThreads(threads)
     on.exit(.ompSetThreads(old), add = TRUE)
     .udRunCore(normalizePath(config), as.double(mz), as.double(intensity),

@@ -134,7 +134,8 @@ NULL
 #'     charge states and grids (`charges`, `mzgrid`, `massgrid`).
 #'
 #' @slot provenance `list` with the versions of unidecr, the vendored
-#'     UniDec code and FFTW, and the date of the run.
+#'     UniDec code and FFTW, the date of the run, and the number of
+#'     worker processes and threads per worker used.
 #'
 #' @importClassesFrom Spectra Spectra
 #'
@@ -454,43 +455,49 @@ setMethod("pickPeaks", "UniDecResult", function(object,
 #'     states). `FALSE` drops them after the peaks are scored, which
 #'     saves memory with hundreds of spectra. Default `TRUE`.
 #'
-#' @param BPPARAM a [BiocParallel::BiocParallelParam] to deconvolve
-#'     spectra in parallel, each in its own worker process. Default
-#'     [BiocParallel::SerialParam()]. See "Parallel processing" below.
-#'
-#' @param threads `integer(1)`, the number of OpenMP threads the
-#'     deconvolution core of each spectrum may use, in each worker of
-#'     `BPPARAM`. Default `1L`. More threads only help where unidecr was
-#'     built with OpenMP (not with Apple's default compiler on macOS);
-#'     elsewhere the core runs on one thread whatever this value. See
+#' @param cores `integer(1)`, the number of CPU cores to use. Default
+#'     `1L` (no parallel processing). With more than one core, unidecr
+#'     splits them between worker processes, which deconvolve whole
+#'     spectra, and threads, which share the work on one spectrum; see
 #'     "Parallel processing" below.
+#'
+#' @param BPPARAM `NULL` (default) or a
+#'     [BiocParallel::BiocParallelParam]. With `NULL`, unidecr chooses
+#'     the workers from `cores`. Give a `BPPARAM` to choose the workers
+#'     yourself, for example on a cluster; each worker then gets
+#'     `cores` divided by the number of workers as threads (at least
+#'     one).
 #'
 #' @param ... ignored.
 #'
 #' @return A [UniDecResult].
 #'
 #' @section Parallel processing:
-#' Two settings spread the work over several CPU cores, and they can be
-#' combined. `BPPARAM` runs whole spectra in separate worker processes;
-#' `threads` splits the deconvolution of one spectrum over several
-#' threads. Workers scale better, but each worker is a separate R
-#' process that needs its own memory (about 0.5 GB) and start-up time
-#' (about 0.2 s on Windows). Threads add no memory, but only the
-#' deconvolution core runs in parallel; preprocessing, peak picking and
+#' unidecr can spread the work over several CPU cores in two ways.
+#' Worker processes ([BiocParallel]) each deconvolve whole spectra;
+#' they scale well, but each is a separate R process that needs its own
+#' memory (about 0.5 GB) and start-up time (up to about 1.5 s on
+#' Windows). Threads (OpenMP) share the deconvolution core of one
+#' spectrum; they add no memory, but preprocessing, peak picking and
 #' scoring stay on one thread. The results are the same in every case.
 #'
-#' With `N` spectra and `P` cores to use, measured on UniDec's example
-#' spectra (Windows, `P` = 1 to 8, `N` = 1 to 64):
-#' - `N >= P`: `P` workers with one thread each, for example
-#'   `BPPARAM = SnowParam(P), threads = 1L`;
-#' - one spectrum, or `N < P / 2`: no workers, `P` threads
-#'   (`BPPARAM = SerialParam(), threads = P`);
-#' - `P / 2 <= N < P`: `P / 2` workers with two threads each.
+#' `cores` sets how many cores to use in total, and unidecr splits them
+#' by the number of spectra `N`, following timings on UniDec's example
+#' spectra (Windows and Linux, 1 to 8 cores, 1 to 122 spectra):
+#' - `cores = 1`: one spectrum after another, one thread;
+#' - one spectrum, or `N < cores / 2`: no workers, `cores` threads;
+#' - `cores / 2 <= N < cores`: `cores / 2` workers with two threads
+#'   each;
+#' - `N >= cores`: `cores` workers with one thread each.
 #'
-#' On Windows, `MulticoreParam()` runs in serial; use `SnowParam()`.
-#' The total number of threads is the number of workers times `threads`;
-#' keep it at or below the number of cores. For hundreds of spectra,
-#' `keepGrids = FALSE` also reduces the data the workers send back.
+#' Workers are [BiocParallel::SnowParam()] on Windows and
+#' [BiocParallel::MulticoreParam()] elsewhere. Threads only help where
+#' unidecr was built with OpenMP (not with Apple's default compiler on
+#' macOS); elsewhere the core runs on one thread. The split used is
+#' stored in the result (slot `provenance`). Keep `cores` at or below the
+#' number of physical cores; [parallel::detectCores()] counts logical
+#' ones. For hundreds of spectra, `keepGrids = FALSE` also reduces the
+#' data the workers send back.
 #'
 #' @references Marty MT, Baldwin AJ, Marklund EG, Hochberg GKA, Benesch
 #'     JLP, Robinson CV (2015). Bayesian deconvolution of mass and ion
@@ -518,26 +525,32 @@ NULL
 
 #' @rdname deconvolute
 #'
-#' @importFrom BiocParallel bpmapply SerialParam
+#' @importFrom BiocParallel bpmapply
 #'
 #' @importMethodsFrom ProtGenerics peaksData
 setMethod("deconvolute", c("Spectra", "UniDecParam"), function(object,
-    param, preprocess = TRUE, keepGrids = TRUE, BPPARAM = SerialParam(),
-    threads = 1L, ...) {
+    param, preprocess = TRUE, keepGrids = TRUE, cores = 1L,
+    BPPARAM = NULL, ...) {
+    if ("threads" %in% names(list(...)))
+        stop("'threads' was replaced by 'cores', the total number of ",
+            "cores to use", call. = FALSE)
     .checkFlag(preprocess, "preprocess")
     .checkFlag(keepGrids, "keepGrids")
-    threads <- .checkThreads(threads)
+    cores <- .checkCount(cores, "cores")
     if (preprocess && .hasUniDecPreprocessing(object))
         warning("the spectra already have UniDec preprocessing queued ",
             "(preprocessUniDec()); use 'preprocess = FALSE' to run it ",
             "only once")
     pks <- as.list(peaksData(object, columns = c("mz", "intensity")))
+    sp <- .splitCores(length(pks), cores, BPPARAM)
     res <- bpmapply(.deconvoluteOne, pks, seq_along(pks),
         MoreArgs = list(param = param, preprocess = preprocess,
-            keepGrids = keepGrids, threads = threads),
-        SIMPLIFY = FALSE, USE.NAMES = FALSE, BPPARAM = BPPARAM)
+            keepGrids = keepGrids, threads = sp$threads),
+        SIMPLIFY = FALSE, USE.NAMES = FALSE, BPPARAM = sp$BPPARAM)
+    pv <- .provenance()
+    pv[c("workers", "threads")] <- list(sp$workers, sp$threads)
     new("UniDecResult", spectra = object, param = param, results = res,
-        provenance = .provenance())
+        provenance = pv)
 })
 
 #' @rdname deconvolute
@@ -564,11 +577,42 @@ setMethod("deconvolute", c("data.frame", "UniDecParam"), function(object,
 }
 
 ## Stop unless `x` is one positive whole number; return it as integer.
-.checkThreads <- function(x) {
+.checkCount <- function(x, name) {
     if (!is.numeric(x) || length(x) != 1L || is.na(x) || x < 1 ||
         x != round(x) || x > .Machine$integer.max)
-        stop("'threads' must be a positive whole number")
+        stop("'", name, "' must be a positive whole number", call. = FALSE)
     as.integer(x)
+}
+
+## Workers and threads per worker for `n` spectra on `cores` cores (the
+## rule in ?deconvolute), or threads for a BPPARAM given by the user.
+.splitWorkers <- function(n, cores) {
+    if (cores == 1L || n <= 1L || n < cores / 2)
+        return(c(workers = 1L, threads = cores))
+    if (n < cores) {
+        w <- cores %/% 2L
+        return(c(workers = w, threads = cores %/% w))
+    }
+    c(workers = cores, threads = 1L)
+}
+
+#' @importFrom BiocParallel SerialParam SnowParam MulticoreParam
+#'     bpnworkers
+#' @noRd
+.splitCores <- function(n, cores, BPPARAM = NULL) {
+    if (!is.null(BPPARAM)) {
+        if (!is(BPPARAM, "BiocParallelParam"))
+            stop("'BPPARAM' must be NULL or a BiocParallelParam")
+        w <- if (is(BPPARAM, "SerialParam")) 1L else bpnworkers(BPPARAM)
+        return(list(BPPARAM = BPPARAM, workers = as.integer(w),
+            threads = max(1L, cores %/% as.integer(w))))
+    }
+    s <- .splitWorkers(n, cores)
+    w <- unname(s["workers"])
+    bp <- if (w == 1L) SerialParam()
+        else if (.Platform$OS.type == "windows") SnowParam(w)
+        else MulticoreParam(w)
+    list(BPPARAM = bp, workers = w, threads = unname(s["threads"]))
 }
 
 ## UniDec's workflow for the peaks matrix of spectrum `i`, with
