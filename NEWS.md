@@ -1,3 +1,8 @@
+# unidecr 0.99.20
+
+- `deconvolute()` no longer checks for the removed `threads` argument;
+  use `cores`.
+
 # unidecr 0.99.19
 
 - The help of `deconvolute()` and the vignette note that deconvolution
