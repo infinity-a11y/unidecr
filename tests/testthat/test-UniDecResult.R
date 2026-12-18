@@ -110,8 +110,6 @@ test_that("cores gives the same result and restores the threads", {
         "'cores' must be a positive whole number")
     expect_error(deconvolute(x, .simParam(), cores = 1.5), "'cores'")
     expect_error(deconvolute(x, .simParam(), cores = NA), "'cores'")
-    expect_error(deconvolute(x, .simParam(), threads = 2L),
-        "'threads' was replaced by 'cores'")
     expect_error(deconvolute(x, .simParam(), BPPARAM = 2L), "'BPPARAM'")
     expect_error(unidecr:::.ompSetThreads(0L), "positive")
 })

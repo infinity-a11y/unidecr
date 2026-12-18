@@ -537,9 +537,6 @@ NULL
 setMethod("deconvolute", c("Spectra", "UniDecParam"), function(object,
     param, preprocess = TRUE, keepGrids = TRUE, cores = 1L,
     BPPARAM = NULL, ...) {
-    if ("threads" %in% names(list(...)))
-        stop("'threads' was replaced by 'cores', the total number of ",
-            "cores to use", call. = FALSE)
     .checkFlag(preprocess, "preprocess")
     .checkFlag(keepGrids, "keepGrids")
     cores <- .checkCount(cores, "cores")
