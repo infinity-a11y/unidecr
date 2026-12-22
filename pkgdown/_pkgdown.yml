@@ -1,7 +1,8 @@
 ## pkgdown website configuration.
 ## The site is built by .github/workflows/pkgdown.yaml, uploaded as a
-## workflow artifact and committed to the gh-pages branch. Add `url:`
-## once the site is hosted publicly.
+## workflow artifact and committed to the gh-pages branch, from which
+## GitHub Pages serves it.
+url: https://infinity-a11y.github.io/unidecr/
 template:
   bootstrap: 5
 

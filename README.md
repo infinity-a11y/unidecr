@@ -23,7 +23,7 @@ BiocManager::install("unidecr")
 ```
 
 Building from source requires the single-precision FFTW library; see
-[INSTALL](INSTALL).
+[INSTALL](https://github.com/infinity-a11y/unidecr/blob/main/INSTALL).
 
 ## Example
 
