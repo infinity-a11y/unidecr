@@ -16,10 +16,10 @@ on:
     ## tools/sync_unidec.R) off this list.
     paths-ignore:
       - "CLAUDE.md"
-      - "CONTRIBUTING.md"
+      - ".github/CONTRIBUTING.md"
       - "DECISIONS.md"
       - "README.md"
-      - "_pkgdown.yml"
+      - "pkgdown/**"
       - "dev/**"
       - "tools/logo/**"
       - "tools/parity/**"
