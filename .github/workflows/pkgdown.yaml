@@ -11,7 +11,7 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
-      - "_pkgdown.yml"
+      - "pkgdown/**"
       - "DESCRIPTION"
       - "NEWS.md"
       - "README.md"

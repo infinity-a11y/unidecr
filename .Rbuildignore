@@ -1,5 +1,4 @@
 ^CLAUDE\.md$
-^CONTRIBUTING\.md$
 ^DECISIONS\.md$
 ^tools$
 ^\.github$
@@ -15,7 +14,6 @@
 ^\.gitattributes$
 ^\.venv-parity$
 ^dev$
-^_pkgdown\.yml$
 ^docs$
 ^pkgdown$
 ^src/.*\.o$
