@@ -98,10 +98,10 @@ test_that("cores gives the same result and restores the threads", {
     old <- unidecr:::.ompSetThreads(3L)
     on.exit(unidecr:::.ompSetThreads(old))
     b <- deconvolute(x, .simParam(), cores = 2L)
-    expect_identical(b@provenance$threads, 2L)
-    ## Without OpenMP (Apple's default compiler) it is always 1.
-    expect_identical(unidecr:::.ompSetThreads(3L),
-        if (unidecr:::.ompAvailable()) 3L else 1L)
+    ## Without OpenMP (Apple's default compiler) both are always 1.
+    omp <- unidecr:::.ompAvailable()
+    expect_identical(b@provenance$threads, if (omp) 2L else 1L)
+    expect_identical(unidecr:::.ompSetThreads(3L), if (omp) 3L else 1L)
     expect_equal(b@results[[1L]]$peaks$mass, a@results[[1L]]$peaks$mass)
     expect_equal(b@results[[1L]]$mass, a@results[[1L]]$mass,
         tolerance = 1e-5)
@@ -117,7 +117,8 @@ test_that("cores gives the same result and restores the threads", {
 })
 
 test_that(".splitWorkers follows the documented rule", {
-    sw <- function(n, p) unname(unidecr:::.splitWorkers(n, p))
+    sw <- function(n, p, openmp = TRUE)
+        unname(unidecr:::.splitWorkers(n, p, openmp))
     expect_identical(sw(10L, 1L), c(1L, 1L))
     expect_identical(sw(1L, 8L), c(1L, 8L))
     expect_identical(sw(3L, 8L), c(1L, 8L))
@@ -127,22 +128,46 @@ test_that(".splitWorkers follows the documented rule", {
     expect_identical(sw(122L, 8L), c(8L, 1L))
     expect_identical(sw(2L, 3L), c(1L, 3L))
     expect_identical(sw(2L, 2L), c(2L, 1L))
+    ## Without OpenMP: one worker per spectrum, up to `cores`.
+    expect_identical(sw(10L, 1L, FALSE), c(1L, 1L))
+    expect_identical(sw(0L, 8L, FALSE), c(1L, 1L))
+    expect_identical(sw(1L, 8L, FALSE), c(1L, 1L))
+    expect_identical(sw(3L, 8L, FALSE), c(3L, 1L))
+    expect_identical(sw(5L, 8L, FALSE), c(5L, 1L))
+    expect_identical(sw(8L, 8L, FALSE), c(8L, 1L))
+    expect_identical(sw(122L, 8L, FALSE), c(8L, 1L))
 })
 
 test_that(".splitCores builds the backend or uses the given one", {
     ## At most two workers: R CMD check limits BiocParallel to two cores.
-    s <- unidecr:::.splitCores(1L, 4L)
+    sc <- function(..., openmp = TRUE)
+        unidecr:::.splitCores(..., openmp = openmp)
+    s <- sc(1L, 4L)
     expect_s4_class(s$BPPARAM, "SerialParam")
     expect_identical(c(s$workers, s$threads), c(1L, 4L))
-    s <- unidecr:::.splitCores(10L, 2L)
+    s <- sc(10L, 2L)
     expect_identical(BiocParallel::bpnworkers(s$BPPARAM), 2L)
     expect_identical(c(s$workers, s$threads), c(2L, 1L))
-    s <- unidecr:::.splitCores(10L, 4L, BiocParallel::SnowParam(2L))
+    s <- sc(10L, 4L, BiocParallel::SnowParam(2L))
     expect_identical(c(s$workers, s$threads), c(2L, 2L))
-    s <- unidecr:::.splitCores(10L, 4L, BiocParallel::SerialParam())
+    s <- sc(10L, 4L, BiocParallel::SerialParam())
     expect_identical(c(s$workers, s$threads), c(1L, 4L))
-    s <- unidecr:::.splitCores(10L, 1L, BiocParallel::SnowParam(2L))
+    s <- sc(10L, 1L, BiocParallel::SnowParam(2L))
     expect_identical(s$threads, 1L)
+    s <- sc(2L, 8L, openmp = FALSE)
+    expect_identical(BiocParallel::bpnworkers(s$BPPARAM), 2L)
+    expect_identical(c(s$workers, s$threads), c(2L, 1L))
+    s <- sc(10L, 4L, BiocParallel::SnowParam(2L), openmp = FALSE)
+    expect_identical(c(s$workers, s$threads), c(2L, 1L))
+})
+
+test_that("a few spectra use workers with and without OpenMP", {
+    x <- .simSpectra()
+    a <- deconvolute(x, .simParam())
+    b <- deconvolute(x, .simParam(), cores = 2L)
+    expect_identical(b@provenance[c("workers", "threads")],
+        list(workers = 2L, threads = 1L))
+    expect_identical(b@results, a@results)
 })
 
 test_that("method settings of UniDecParam are used", {

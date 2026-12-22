@@ -213,6 +213,9 @@ follows timings on UniDec's example spectra, with `N` spectra and
 | `P / 2 <= N < P` | `P / 2` workers, two threads each |
 | one spectrum, or `N < P / 2` | no workers, `P` threads |
 
+Without OpenMP, unidecr starts one worker per spectrum instead, up to
+`P`, so a single spectrum runs on one core.
+
 The results are the same with any split. Keep `cores` at or below the
 number of physical cores. To choose the workers yourself, for example
 on a cluster, pass a `BPPARAM`; each worker then gets `cores` divided
