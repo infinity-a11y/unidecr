@@ -115,7 +115,9 @@
         ## Noise level: sdat[round(l1 * 90 / 100.)] of the sorted
         ## nonzero intensities (R's round() also rounds half to even).
         s <- sort(y[y > 0])
-        noiseLevel <- s[round(length(s) * 90 / 100) + 1L]
+        if (!length(s))
+            return(none)
+        noiseLevel <- s[min(round(length(s) * 90 / 100) + 1, length(s))]
         threshold <- noiseLevel * threshold / max(s)
     }
     maxval <- if (norm != 0) max(y) else 1
@@ -279,7 +281,7 @@
         pk <- peaks[p, ]
         win <- .scoreWindow(pk, cfg$massbins, xfwhm)
         ## Mass grid around the peak: rows are masses, columns charges.
-        ints <- massgrid[m < win[2L] & m > win[1L], , drop = FALSE]
+        ints <- massgrid[.indexRange(m, win, open = TRUE), , drop = FALSE]
         sc[p, "mscore"] <- .mscore(ints, power)
         sc[p, "cs_score"] <- .csscore(ints)
         sc[p, "uscore"] <- .uscore(win, mz, fit, mzgrid, charges,
@@ -290,6 +292,14 @@
     peaks <- cbind(peaks, sc)
     uniscore <- .weightedAvg(peaks$dscore, peaks$height^power) * rsquared
     list(peaks = peaks, uniscore = uniscore)
+}
+
+## Indices of the sorted values `x` inside the interval `win`, with or
+## without its ends (`open`).
+.indexRange <- function(x, win, open = FALSE) {
+    first <- findInterval(win[1L], x, left.open = !open) + 1L
+    last <- findInterval(win[2L], x, left.open = open)
+    seq_len(max(0L, last - first + 1L)) + first - 1L
 }
 
 ## pks_mscore(): per charge state, 1 - sum |Y - X| / sum X, where Y is
@@ -328,10 +338,13 @@
 .uscore <- function(win, mz, fit, mzgrid, charges, adductmass, orbimode,
     power) {
     rats <- weights <- numeric(length(charges))
+    ## First and last data point of the window at each charge state.
+    first <- findInterval((win[1L] + charges * adductmass) / charges, mz,
+        left.open = TRUE) + 1L
+    last <- findInterval((win[2L] + charges * adductmass) / charges, mz)
     for (j in seq_along(charges)) {
         z <- charges[j]
-        w <- (win + z * adductmass) / z
-        sel <- mz <= w[2L] & mz >= w[1L]
+        sel <- seq_len(max(0L, last[j] - first[j] + 1L)) + first[j] - 1L
         X <- fit[sel]
         Y <- mzgrid[sel, j]
         if (orbimode == 1)
@@ -349,7 +362,7 @@
     m <- mass[, "mass"]
     y <- mass[, "intensity"]
     height <- y[.nearest(m, pk$mass)]
-    chopMin <- function(a, b) min(y[m <= b & m >= a])
+    chopMin <- function(a, b) min(y[.indexRange(m, c(a, b))])
     f <- 1
     lo <- pk$fwhmLow
     hi <- pk$fwhmHigh
@@ -358,9 +371,27 @@
             .scoreMinimum(height, chopMin(lo - massbins, pk$mass))
         else .scoreMinimum(height, chopMin(pk$mass, hi + massbins))
     }
-    for (o in allMasses[lo < allMasses & allMasses < pk$mass])
-        f <- f * .scoreMinimum(height, chopMin(o, pk$mass))
-    for (o in allMasses[pk$mass < allMasses & allMasses < hi])
-        f <- f * .scoreMinimum(height, chopMin(pk$mass, o))
+    ## Dips to the other peaks: running minima from the peak outwards.
+    below <- allMasses[lo < allMasses & allMasses < pk$mass]
+    above <- allMasses[pk$mass < allMasses & allMasses < hi]
+    dips <- c(
+        .runningDip(y, findInterval(pk$mass, m),
+            findInterval(below, m, left.open = TRUE) + 1L, -1L, height),
+        .runningDip(y, findInterval(pk$mass, m, left.open = TRUE) + 1L,
+            findInterval(above, m), 1L, height))
+    for (d in dips)
+        f <- f * .scoreMinimum(height, d)
     f
+}
+
+## Smallest value of y between index `from` and each index in `to`, all
+## of them after (`step` 1) or before (`step` -1) `from`. Peaks moved by
+## refineCentroids() can have no mass axis point between them; they have
+## no dip, so `none`.
+.runningDip <- function(y, from, to, step, none) {
+    n <- (to - from) * step + 1L
+    low <- cummin(y[from + step * (seq_len(max(0L, n)) - 1L)])
+    out <- low[pmax(n, 1L)]
+    out[n < 1L] <- none
+    out
 }

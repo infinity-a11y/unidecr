@@ -27,6 +27,20 @@ int ompSetThreads(int n) {
 #endif
 }
 
+// End the OpenMP threads that this process keeps for its next parallel
+// region. GNU's OpenMP library does not support fork() while they exist:
+// a forked BiocParallel worker (MulticoreParam) that starts threads of
+// its own would wait for ever for the parent's. New threads start by
+// themselves when needed. omp_pause_resource_all() is in GCC from
+// version 9 (which reports an older _OPENMP) and in OpenMP 5.0.
+// [[Rcpp::export(.ompReleaseThreads)]]
+void ompReleaseThreads() {
+#if defined(_OPENMP) && (_OPENMP >= 201811 || \
+    (defined(__GNUC__) && !defined(__clang__) && __GNUC__ >= 9))
+    omp_pause_resource_all(omp_pause_hard);
+#endif
+}
+
 // TRUE if the core was built with OpenMP.
 // [[Rcpp::export(.ompAvailable)]]
 bool ompAvailable() {

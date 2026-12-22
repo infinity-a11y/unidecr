@@ -223,7 +223,8 @@ plotMassPeaks <- function(object) {
 
 ## Axis labels with thousands separators.
 .formatNumber <- function(x) {
-    format(x, big.mark = ",", scientific = FALSE, trim = TRUE)
+    format(x, big.mark = ",", decimal.mark = ".", scientific = FALSE,
+        trim = TRUE)
 }
 
 ## Peaks placed on the mass distribution: their heights in the result

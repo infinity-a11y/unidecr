@@ -37,7 +37,6 @@ reference:
       Functions that confirm the compiled code and the FFTW library
       were built and linked correctly.
     contents:
-      - unidecrVersion
       - fftwVersion
 
 news:

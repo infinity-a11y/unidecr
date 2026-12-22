@@ -1,0 +1,138 @@
+## Realistic edge cases of input, settings and session state.
+
+test_that("the decimal mark of the session does not change results", {
+    x <- .simSpectrum()
+    a <- deconvolute(x, .simParam())
+    f <- tempfile(fileext = "_conf.dat")
+    old <- options(OutDec = ",")
+    on.exit({
+        options(old)
+        unlink(f)
+    })
+    b <- deconvolute(x, .simParam())
+    expect_identical(b@results, a@results)
+    writeUniDecConfig(.simParam(), f)
+    expect_identical(readUniDecConfig(f), .simParam())
+    expect_silent(ggplot2::ggplot_build(plotMassSpectrum(a)))
+})
+
+test_that("forked workers can use threads after a threaded run", {
+    skip_on_os("windows")
+    skip_if_not(unidecr:::.ompAvailable())
+    ## A new R process with a time limit: a regression would hang. It
+    ## uses two workers, the most that R CMD check allows.
+    code <- sprintf(paste("library(unidecr, lib.loc = %s);",
+        "x <- cbind(mz = 900:2200 + 0, intensity = 1 + sin(1:1301));",
+        "p <- UniDecParam(chargeRange = c(5, 30),",
+        "massRange = c(1e4, 3e4), iterations = 3);",
+        "s <- spectra(deconvolute(x, p, cores = 4));",
+        "r <- deconvolute(c(s, s), p, cores = 4);",
+        "cat('DONE', unlist(r@provenance[c('workers', 'threads')]))"),
+        deparse(dirname(find.package("unidecr"))))
+    f <- tempfile(fileext = ".R")
+    on.exit(unlink(f))
+    writeLines(code, f)
+    out <- suppressWarnings(system2(file.path(R.home("bin"), "Rscript"),
+        shQuote(f), stdout = TRUE, stderr = TRUE, timeout = 120))
+    expect_true(any(grepl("DONE 2 2", out, fixed = TRUE)),
+        info = paste(out, collapse = "\n"))
+})
+
+test_that("spectra without data points stop the run at the start", {
+    sp <- .simSpectra()
+    sd <- S4Vectors::DataFrame(msLevel = 1L)
+    sd$mz <- list(numeric())
+    sd$intensity <- list(numeric())
+    sp <- c(sp, Spectra::Spectra(sd))
+    expect_error(deconvolute(sp, .simParam()),
+        "1 of 3 spectra have no data points \\(first: 3\\)")
+    expect_identical(length(deconvolute(Spectra::filterEmptySpectra(sp),
+        .simParam())), 2L)
+})
+
+test_that("a blank spectrum gives no peaks, a warning and no output", {
+    x <- .simSpectrum()
+    x[, "intensity"] <- 0
+    expect_output(expect_warning(r <- deconvolute(x, .simParam()),
+        "spectrum 1: UniDec found no masses"), NA)
+    expect_identical(nrow(massPeaks(r)), 0L)
+    expect_identical(uniScore(r), 0)
+    expect_output(show(r), "Peaks: 0")
+    ## Workers report it too, with the position of the spectrum.
+    s <- c(.simSpectra(), spectra(r))
+    expect_warning(deconvolute(s, .simParam(),
+        BPPARAM = BiocParallel::SnowParam(2L)),
+        "spectrum 3: UniDec found no masses")
+    ## A noise-relative threshold has no noise level to use here.
+    expect_no_warning(p <- unidecr:::.pickPeaks(cbind(1:5, 0),
+        threshold = 3))
+    expect_identical(nrow(p), 0L)
+})
+
+test_that("errors of a spectrum are raised without BiocParallel's text", {
+    x <- .simSpectrum()
+    expect_error(deconvolute(x, UniDecParam(chargeRange = c(1, 3),
+        massRange = c(1e5, 2e5))),
+        "^spectrum 1: no data point fits a mass in 'massRange'")
+    expect_error(deconvolute(x, .simParam(mzRange = c(1000, 1000.2))),
+        "^spectrum 1: fewer than two data points")
+    expect_error(deconvolute(x[nrow(x):1, ], .simParam()),
+        "^m/z values must be in increasing order")
+    expect_error(deconvolute(.simSpectra(),
+        .simParam(mzRange = c(5000, 6000)),
+        BPPARAM = BiocParallel::SnowParam(2L)),
+        "^spectrum 1: no data points between")
+})
+
+test_that("the core is silent, also for settings it comments on", {
+    x <- .simSpectrum()
+    expect_silent(deconvolute(x, .simParam(mzBinSize = 0.5, linFlag = 0)))
+    expect_silent(deconvolute(x, .simParam(aggressive = 1)))
+    n <- sink.number()
+    expect_warning(deconvolute(x, .simParam(suppressionTopX = 2)),
+        "UniDec: Invalid value for zcutoff")
+    expect_identical(sink.number(), n)
+})
+
+test_that("settings that cannot work are rejected at once", {
+    expect_error(UniDecParam(massRange = c(5000, Inf)), "finite")
+    expect_error(UniDecParam(peakWidth = Inf), "single finite value")
+    expect_identical(UniDecParam(mzRange = c(600, Inf))@mzRange,
+        c(600, Inf))
+    expect_error(UniDecParam(rawFlag = 2), "0 or 1")
+    expect_error(UniDecParam(variablePw = 1), "not supported")
+    expect_error(UniDecParam(mzBinSize = 0.5), "number of data points")
+    expect_s4_class(UniDecParam(mzBinSize = 0.5, linFlag = 0),
+        "UniDecParam")
+})
+
+test_that("the moving minimum equals its definition", {
+    set.seed(1)
+    y <- rnorm(60)
+    n <- length(y)
+    for (b in c(1, 1.5, 2, 3, 7, 7.2, 20, 100)) {
+        exp <- vapply(seq_len(n) - 1, function(i)
+            min(y[(trunc(max(0, i - b)) + 1):trunc(min(i + b, n))]),
+            numeric(1))
+        expect_identical(unidecr:::.runningMinimum(y, b), exp,
+            label = paste("b =", b))
+    }
+})
+
+test_that("score helpers select the same points as comparisons", {
+    m <- seq(10, 100, by = 10)
+    for (w in list(c(20, 50), c(15, 55), c(0, 200), c(41, 42), c(-5, 0),
+        c(200, 300))) {
+        expect_identical(unidecr:::.indexRange(m, w),
+            which(m >= w[1L] & m <= w[2L]))
+        expect_identical(unidecr:::.indexRange(m, w, open = TRUE),
+            which(m > w[1L] & m < w[2L]))
+    }
+    y <- c(5, 3, 4, 1, 9, 2, 8, 0, 7, 6)
+    expect_identical(unidecr:::.runningDip(y, 5L, c(4L, 2L, 6L), -1L, 9),
+        c(1, 1, 9))
+    expect_identical(unidecr:::.runningDip(y, 5L, c(7L, 8L, 4L), 1L, 9),
+        c(2, 0, 9))
+    expect_identical(unidecr:::.runningDip(y, 5L, integer(), 1L, 9),
+        numeric())
+})

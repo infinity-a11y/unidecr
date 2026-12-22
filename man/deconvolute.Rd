@@ -26,7 +26,9 @@ deconvolute(object, param, ...)
 \arguments{
 \item{object}{a \link[Spectra:Spectra]{Spectra::Spectra} object, or a numeric \code{matrix} or
 \code{data.frame} with columns \code{mz} and \code{intensity}. UniDec expects
-profile (not centroided) data with m/z in increasing order.}
+profile (not centroided) data with m/z in increasing order.
+Remove spectra without data points first, for example with
+\code{Spectra::filterEmptySpectra()}.}
 
 \item{param}{a \link{UniDecParam} object with the settings.}
 

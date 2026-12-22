@@ -72,8 +72,52 @@
     threads <- .checkCount(threads, "threads")
     old <- .ompSetThreads(threads)
     on.exit(.ompSetThreads(old), add = TRUE)
-    .udRunCore(normalizePath(config), as.double(mz), as.double(intensity),
-        verbose = verbose)
+    run <- function() .udRunCore(normalizePath(config), as.double(mz),
+        as.double(intensity), verbose = verbose)
+    if (verbose) run() else .runQuietly(run)
+}
+
+## Run the core without its console output. The core prints some notes
+## and the reasons for its errors even in silent mode; the reasons become
+## part of the R error, and problems it only prints become warnings.
+.runQuietly <- function(run) {
+    con <- textConnection(NULL, "w", local = TRUE)
+    sink(con)
+    on.exit({
+        sink()
+        close(con)
+    })
+    res <- tryCatch(run(), error = identity)
+    out <- unique(textConnectionValue(con))
+    if (inherits(res, "error")) {
+        msg <- conditionMessage(res)
+        ## UD_EXIT(10) in SetUpBlur(): nothing left to deconvolve.
+        if (grepl("error code 10$", msg))
+            stop("no data point fits a mass in 'massRange' with a charge ",
+                "in 'chargeRange'; check these settings", call. = FALSE)
+        stop(msg, "\n", sprintf("%s\n", out), call. = FALSE)
+    }
+    for (l in grep("^(ERROR|Invalid)", out, value = TRUE)) {
+        if (grepl("No masses detected", l))
+            warning("UniDec found no masses; check that the spectrum has ",
+                "signal and that 'chargeRange' covers at least two of ",
+                "its charge states", call. = FALSE)
+        else warning("UniDec: ", l, call. = FALSE)
+    }
+    res
+}
+
+## A number as text for a configuration file, with as many digits as it
+## needs to read back exactly and always with a decimal point, whatever
+## getOption("OutDec") is.
+.configNumber <- function(x) {
+    for (d in c(15L, 17L)) {
+        out <- format(x, digits = d, scientific = FALSE, trim = TRUE,
+            decimal.mark = ".")
+        if (as.numeric(out) == x)
+            break
+    }
+    out
 }
 
 ## Write a named list of UniDec configuration keywords as a file that
@@ -89,8 +133,7 @@
             "string; check: ", paste(names(config)[!ok], collapse = ", "))
     vals <- vapply(config, function(x) {
         if (is.logical(x)) x <- as.integer(x)
-        if (is.numeric(x)) format(x, digits = 15, scientific = FALSE,
-            trim = TRUE) else as.character(x)
+        if (is.numeric(x)) .configNumber(x) else as.character(x)
     }, character(1))
     if (any(grepl("[\r\n]", vals)))
         stop("'config' values must not contain line breaks")

@@ -166,13 +166,15 @@ detector-efficiency correction of TOF data; 0 (default) switches it
 off.
 \item \code{smoothWidth}: \code{numeric(1)}, width of the smoothing; for the UniDec
 method the standard deviation of a Gaussian in data points, for the
-other methods the half window size in points (rounded). 0 (default)
-switches smoothing off.
+other methods the half window size in points (rounded; at least 2
+for \code{"SavitzkyGolay"}). 0 (default) switches smoothing off.
 \item \code{smoothMethod}: \code{character(1)}, \code{"unidec"} (default, Gaussian
 filter as in UniDec), \code{"MovingAverage"}, \code{"WeightedMovingAverage"}
 or \code{"SavitzkyGolay"} (from \code{\link[MsCoreUtils:smooth]{MsCoreUtils::smooth()}}).
 \item \code{mzBinSize}: \code{numeric(1)}, bin size for putting the spectrum on a
-regular m/z axis; 0 (default) switches this off.
+regular m/z axis; 0 (default) switches this off. In m/z units,
+except with \code{linFlag} 2 (the default), where it is the number of
+data points to merge.
 \item \code{linFlag}: \code{integer(1)}, how the m/z axis is made regular: 0 linear
 axis, 1 constant resolution, 2 (default) merge points without a new
 axis, 3 linear interpolation, 4 constant-resolution interpolation.
@@ -200,7 +202,8 @@ Default \code{TRUE}.
 
 \itemize{
 \item \code{chargeRange}: \code{integer(2)}, lowest and highest charge state.
-Default \code{c(1, 50)}.
+Default \code{c(1, 50)}. UniDec keeps only signal that is supported by
+neighbouring charge states, so give a range of several charges.
 \item \code{massRange}: \code{numeric(2)}, lowest and highest mass (Da). Default
 \code{c(5000, 500000)}.
 \item \code{massBinSize}: \code{numeric(1)}, mass bin size (Da). Default 10.
@@ -221,11 +224,11 @@ smoothing spacing, for example a subunit or lipid mass), \code{mtabSig}
 (0), \code{zpsFn} (0), the artefact suppression settings
 \code{suppressionTopN} (0), \code{suppressionTopX} (0), \code{suppressionPercent}
 (0), \code{suppressionStartIt} (3), \code{suppressionHarmonic} (0) and
-\code{suppressionSatellite} (0), \code{aggressive} (0), \code{rawFlag} (0),
+\code{suppressionSatellite} (0), \code{aggressive} (0), \code{rawFlag} (0, or 1),
 \code{rescaleNewBlur} (1), \code{nativeZRange} (\code{c(-1000, 1000)}), \code{poolFlag}
 (2), \code{noiseFlag} (0), \code{baselineFlag} (1), \code{orbiMode} (0),
-\code{filterWidth} (20), \code{zeroLog} (-12), \code{variablePw} (0) and \code{minRatio}
-(0). See UniDec's documentation for their meaning.
+\code{filterWidth} (20), \code{zeroLog} (-12), \code{variablePw} (0, the only value
+supported) and \code{minRatio} (0). See UniDec's documentation for their meaning.
 }
 
 \section{Peaks}{

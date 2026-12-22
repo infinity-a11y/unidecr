@@ -5,8 +5,8 @@
 ## whenever src/unidec is copied again.
 .UNIDEC_SOURCE <- "UniDec development commit b70e46a"
 
-## Elements of the result of one spectrum, as .deconvoluteOne() returns
-## them.
+## Elements of the result of one spectrum (`result` of
+## .deconvoluteOne()).
 .RESULT_ELEMENTS <- c("processed", "mass", "fit", "baseline", "peaks",
     "rsquared", "uniscore", "error", "iterations", "charges", "mzgrid",
     "massgrid")
@@ -438,6 +438,8 @@ setMethod("pickPeaks", "UniDecResult", function(object,
 #' @param object a [Spectra::Spectra] object, or a numeric `matrix` or
 #'     `data.frame` with columns `mz` and `intensity`. UniDec expects
 #'     profile (not centroided) data with m/z in increasing order.
+#'     Remove spectra without data points first, for example with
+#'     `Spectra::filterEmptySpectra()`.
 #'
 #' @param param a [UniDecParam] object with the settings.
 #'
@@ -545,11 +547,20 @@ setMethod("deconvolute", c("Spectra", "UniDecParam"), function(object,
             "(preprocessUniDec()); use 'preprocess = FALSE' to run it ",
             "only once")
     pks <- as.list(peaksData(object, columns = c("mz", "intensity")))
+    .checkNotEmpty(pks)
     sp <- .splitCores(length(pks), cores, BPPARAM)
-    res <- bpmapply(.deconvoluteOne, pks, seq_along(pks),
+    ## Forked workers must not inherit OpenMP threads of this process.
+    if (sp$workers > 1L)
+        .ompReleaseThreads()
+    res <- tryCatch(bpmapply(.deconvoluteOne, pks, seq_along(pks),
         MoreArgs = list(param = param, preprocess = preprocess,
             keepGrids = keepGrids, threads = sp$threads),
-        SIMPLIFY = FALSE, USE.NAMES = FALSE, BPPARAM = sp$BPPARAM)
+        SIMPLIFY = FALSE, USE.NAMES = FALSE, BPPARAM = sp$BPPARAM),
+        bplist_error = .stopFirstError)
+    for (r in res)
+        for (w in r$warnings)
+            warning(w, call. = FALSE)
+    res <- lapply(res, function(r) r$result)
     pv <- .provenance()
     pv[c("workers", "threads")] <- list(sp$workers, sp$threads)
     new("UniDecResult", spectra = object, param = param, results = res,
@@ -559,14 +570,35 @@ setMethod("deconvolute", c("Spectra", "UniDecParam"), function(object,
 #' @rdname deconvolute
 setMethod("deconvolute", c("matrix", "UniDecParam"), function(object,
     param, ...) {
-    deconvolute(.asOneSpectrum(object), param, ...)
+    object <- .asOneSpectrum(object)
+    deconvolute(object, param, ...)
 })
 
 #' @rdname deconvolute
 setMethod("deconvolute", c("data.frame", "UniDecParam"), function(object,
     param, ...) {
-    deconvolute(.asOneSpectrum(object), param, ...)
+    object <- .asOneSpectrum(object)
+    deconvolute(object, param, ...)
 })
+
+## Stop before the first deconvolution if a spectrum has no data points.
+.checkNotEmpty <- function(pks) {
+    empty <- which(vapply(pks, nrow, integer(1)) == 0L)
+    if (length(empty))
+        stop(length(empty), " of ", length(pks), " spectra have no data ",
+            "points (first: ", empty[1L], "); remove them first, for ",
+            "example with Spectra::filterEmptySpectra()", call. = FALSE)
+    invisible(TRUE)
+}
+
+## Raise the first error of a spectrum itself instead of BiocParallel's
+## summary of all of them.
+.stopFirstError <- function(e) {
+    res <- attr(e, "result")
+    failed <- vapply(res, inherits, logical(1), what = "remote_error")
+    stop(if (any(failed)) conditionMessage(res[[which(failed)[1L]]])
+        else conditionMessage(e), call. = FALSE)
+}
 
 ## A peaks matrix or data frame as a Spectra with one MS1 spectrum.
 .asOneSpectrum <- function(x) {
@@ -620,17 +652,25 @@ setMethod("deconvolute", c("data.frame", "UniDecParam"), function(object,
 
 ## UniDec's workflow for the peaks matrix of spectrum `i`, with
 ## `threads` OpenMP threads for the core, set in the process that runs
-## this (the main process or a BiocParallel worker).
+## this (the main process or a BiocParallel worker). Returns the result
+## and the warnings, which BiocParallel would drop, as text.
 .deconvoluteOne <- function(x, i, param, preprocess = TRUE,
     keepGrids = TRUE, threads = 1L) {
-    res <- tryCatch(.runUniDec(x, .paramToConfig(param),
+    log <- new.env()
+    log$warnings <- character()
+    res <- withCallingHandlers(.runUniDec(x, .paramToConfig(param),
         preprocess = preprocess, threads = threads,
         peakMethod = param@peakMethod, smoothMethod = param@smoothMethod,
         backgroundMethod = param@backgroundMethod,
         halfWindowSize = param@halfWindowSize, noise = param@noise,
         snr = param@snr, k = param@k),
         error = function(e)
-            stop("spectrum ", i, ": ", conditionMessage(e), call. = FALSE))
+            stop("spectrum ", i, ": ", conditionMessage(e), call. = FALSE),
+        warning = function(w) {
+            log$warnings <- c(log$warnings, paste0("spectrum ", i, ": ",
+                conditionMessage(w)))
+            invokeRestart("muffleWarning")
+        })
     core <- res$core
     out <- list(processed = res$processed,
         mass = as.matrix(res$mass[, c("mass", "intensity")]),
@@ -641,5 +681,5 @@ setMethod("deconvolute", c("data.frame", "UniDecParam"), function(object,
         massgrid = .packGrid(core$massgrid))
     if (!keepGrids)
         out$mzgrid <- out$massgrid <- matrix(numeric(), 0L, 0L)
-    out
+    list(result = out, warnings = log$warnings)
 }

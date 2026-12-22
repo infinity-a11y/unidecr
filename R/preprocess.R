@@ -264,8 +264,8 @@
         "1" = {
             b <- as.integer(subbuff)
             if (b < 1L || b >= n)
-                stop("'subbuff' must be between 1 and the number of ",
-                    "points - 1 for subtype 1")
+                stop("'backgroundWidth' (subbuff) must be between 1 and ",
+                    "the number of points - 1 for background type 1")
             front <- mean(y[seq_len(b)])
             back <- mean(y[(n - b):(n - 1L)])
             y - (front + (back - front) / n * (seq_len(n) - 1))
@@ -287,17 +287,26 @@
 ## Minimum of y in a window around each point, as Python UniDec's
 ## datacompsub(): for 0-based index i, the window is
 ## y[int(max(0, i - b)):int(min(i + b, n))], the upper end excluded.
-## In offsets from i that is -ceiling(b) to floor(b) - 1.
+## In offsets from i that is -ceiling(b) to floor(b) - 1. Minima of
+## windows of doubled length are built from two overlapping halves, so
+## the time grows with log2(b), not with b.
 .runningMinimum <- function(y, b) {
     lo <- -ceiling(b)
     hi <- floor(b) - 1
     if (hi < 0)
-        stop("'subbuff' must be at least 1")
+        stop("'backgroundWidth' (subbuff) must be at least 1 for ",
+            "background type 2")
     n <- length(y)
-    pad <- c(rep(Inf, -lo), y, rep(Inf, hi))
-    res <- rep(Inf, n)
-    for (off in lo:hi)
-        res <- pmin(res, pad[seq_len(n) - lo + off])
+    width <- hi - lo + 1
+    ## res[k] is the minimum of the `len` values from position k on.
+    res <- c(rep(Inf, -lo), y, rep(Inf, hi))
+    len <- 1
+    while (len < width) {
+        step <- min(len, width - len)
+        m <- length(res) - step
+        res <- pmin(res[seq_len(m)], res[seq_len(m) + step])
+        len <- len + step
+    }
     res
 }
 

@@ -63,6 +63,9 @@
     processed <- if (preprocess) .preprocessUniDec(x, config,
         smoothMethod = smoothMethod, backgroundMethod = backgroundMethod)
         else .checkPeaksMatrix(x)
+    if (nrow(processed) < 2L)
+        stop("fewer than two data points to deconvolve; check 'mzRange' ",
+            "and the other preprocessing settings")
     core <- .runUniDecCore(processed[, "mz"], processed[, "intensity"],
         coreConfig, threads = threads)
     pk <- .unidecPeaks(core, processed[, "mz"], config,
