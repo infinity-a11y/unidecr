@@ -23,27 +23,15 @@ fftwVersion <- function() {
     .Call(`_unidecr_ompSetThreads`, n)
 }
 
+.ompReleaseThreads <- function() {
+    invisible(.Call(`_unidecr_ompReleaseThreads`))
+}
+
 .ompAvailable <- function() {
     .Call(`_unidecr_ompAvailable`)
 }
 
 .udRunCore <- function(configFile, mz, intensity, verbose = FALSE) {
     .Call(`_unidecr_udRunCore`, configFile, mz, intensity, verbose)
-}
-
-#' Version string of the compiled unidecr library
-#'
-#' Returns a fixed version string from compiled C++ code. This function
-#' exists only to verify that the package's compiled code builds and
-#' loads correctly.
-#'
-#' @return A character vector of length one.
-#'
-#' @examples
-#' unidecrVersion()
-#'
-#' @export
-unidecrVersion <- function() {
-    .Call(`_unidecr_unidecrVersion`)
 }
 

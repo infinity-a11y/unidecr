@@ -31,6 +31,15 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// ompReleaseThreads
+void ompReleaseThreads();
+RcppExport SEXP _unidecr_ompReleaseThreads() {
+BEGIN_RCPP
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    ompReleaseThreads();
+    return R_NilValue;
+END_RCPP
+}
 // ompAvailable
 bool ompAvailable();
 RcppExport SEXP _unidecr_ompAvailable() {
@@ -55,23 +64,13 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
-// unidecrVersion
-std::string unidecrVersion();
-RcppExport SEXP _unidecr_unidecrVersion() {
-BEGIN_RCPP
-    Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    rcpp_result_gen = Rcpp::wrap(unidecrVersion());
-    return rcpp_result_gen;
-END_RCPP
-}
 
 static const R_CallMethodDef CallEntries[] = {
     {"_unidecr_fftwVersion", (DL_FUNC) &_unidecr_fftwVersion, 0},
     {"_unidecr_ompSetThreads", (DL_FUNC) &_unidecr_ompSetThreads, 1},
+    {"_unidecr_ompReleaseThreads", (DL_FUNC) &_unidecr_ompReleaseThreads, 0},
     {"_unidecr_ompAvailable", (DL_FUNC) &_unidecr_ompAvailable, 0},
     {"_unidecr_udRunCore", (DL_FUNC) &_unidecr_udRunCore, 4},
-    {"_unidecr_unidecrVersion", (DL_FUNC) &_unidecr_unidecrVersion, 0},
     {NULL, NULL, 0}
 };
 

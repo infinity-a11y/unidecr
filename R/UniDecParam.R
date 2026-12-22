@@ -99,13 +99,15 @@
 #'   off.
 #' - `smoothWidth`: `numeric(1)`, width of the smoothing; for the UniDec
 #'   method the standard deviation of a Gaussian in data points, for the
-#'   other methods the half window size in points (rounded). 0 (default)
-#'   switches smoothing off.
+#'   other methods the half window size in points (rounded; at least 2
+#'   for `"SavitzkyGolay"`). 0 (default) switches smoothing off.
 #' - `smoothMethod`: `character(1)`, `"unidec"` (default, Gaussian
 #'   filter as in UniDec), `"MovingAverage"`, `"WeightedMovingAverage"`
 #'   or `"SavitzkyGolay"` (from [MsCoreUtils::smooth()]).
 #' - `mzBinSize`: `numeric(1)`, bin size for putting the spectrum on a
-#'   regular m/z axis; 0 (default) switches this off.
+#'   regular m/z axis; 0 (default) switches this off. In m/z units,
+#'   except with `linFlag` 2 (the default), where it is the number of
+#'   data points to merge.
 #' - `linFlag`: `integer(1)`, how the m/z axis is made regular: 0 linear
 #'   axis, 1 constant resolution, 2 (default) merge points without a new
 #'   axis, 3 linear interpolation, 4 constant-resolution interpolation.
@@ -130,7 +132,8 @@
 #' @section Deconvolution:
 #'
 #' - `chargeRange`: `integer(2)`, lowest and highest charge state.
-#'   Default `c(1, 50)`.
+#'   Default `c(1, 50)`. UniDec keeps only signal that is supported by
+#'   neighbouring charge states, so give a range of several charges.
 #' - `massRange`: `numeric(2)`, lowest and highest mass (Da). Default
 #'   `c(5000, 500000)`.
 #' - `massBinSize`: `numeric(1)`, mass bin size (Da). Default 10.
@@ -150,11 +153,11 @@
 #' (0), `zpsFn` (0), the artefact suppression settings
 #' `suppressionTopN` (0), `suppressionTopX` (0), `suppressionPercent`
 #' (0), `suppressionStartIt` (3), `suppressionHarmonic` (0) and
-#' `suppressionSatellite` (0), `aggressive` (0), `rawFlag` (0),
+#' `suppressionSatellite` (0), `aggressive` (0), `rawFlag` (0, or 1),
 #' `rescaleNewBlur` (1), `nativeZRange` (`c(-1000, 1000)`), `poolFlag`
 #' (2), `noiseFlag` (0), `baselineFlag` (1), `orbiMode` (0),
-#' `filterWidth` (20), `zeroLog` (-12), `variablePw` (0) and `minRatio`
-#' (0). See UniDec's documentation for their meaning.
+#' `filterWidth` (20), `zeroLog` (-12), `variablePw` (0, the only value
+#' supported) and `minRatio` (0). See UniDec's documentation for their meaning.
 #'
 #' @section Peaks:
 #'
@@ -371,11 +374,13 @@ setClass("UniDecParam",
 ## TRUE if x is one non-missing number.
 .isNumber <- function(x) is.numeric(x) && length(x) == 1L && !is.na(x)
 
-## Check that a range is two numbers, the lower one first; `na` allows
-## missing bounds.
-.checkRange <- function(x, name, na = FALSE) {
-    if (length(x) != 2L || (!na && anyNA(x)))
+## Check that a range is two numbers, the lower one first; `open` allows
+## missing and infinite bounds.
+.checkRange <- function(x, name, open = FALSE) {
+    if (length(x) != 2L || (!open && anyNA(x)))
         return(paste0("'", name, "' must be two numbers (lower, upper)"))
+    if (!open && any(is.infinite(x)))
+        return(paste0("'", name, "' must be finite"))
     if (!anyNA(x) && x[1L] > x[2L])
         return(paste0("'", name, "' must have the lower bound first"))
     NULL
@@ -384,7 +389,7 @@ setClass("UniDecParam",
 ## Ranges and the smash windows.
 .validRanges <- function(object) {
     msg <- c(
-        .checkRange(object@mzRange, "mzRange", na = TRUE),
+        .checkRange(object@mzRange, "mzRange", open = TRUE),
         .checkRange(object@chargeRange, "chargeRange"),
         .checkRange(object@massRange, "massRange"),
         .checkRange(object@nativeZRange, "nativeZRange"))
@@ -411,8 +416,9 @@ setClass("UniDecParam",
     msg <- character()
     for (s in setdiff(.UNIDEC_PARAM_MAP$slot, ranges)) {
         v <- slot(object, s)
-        if (length(v) != 1L || is.na(v)) {
-            msg <- c(msg, paste0("'", s, "' must be a single value"))
+        if (length(v) != 1L || is.na(v) || is.infinite(v)) {
+            msg <- c(msg, paste0("'", s, "' must be a single ",
+                if (is.numeric(v)) "finite ", "value"))
             next
         }
         if (s %in% names(choices) && !v %in% choices[[s]])
@@ -435,12 +441,21 @@ setClass("UniDecParam",
         msg <- c(msg, "'linFlag' must be 0 to 4")
     if (!object@backgroundType %in% 0:5)
         msg <- c(msg, "'backgroundType' must be 0 to 5")
-    if (!object@rawFlag %in% 0:3)
-        msg <- c(msg, "'rawFlag' must be 0 to 3")
+    ## UniDec's modes 2 and 3 drop the grids that the peak scores need.
+    if (!object@rawFlag %in% 0:1)
+        msg <- c(msg, "'rawFlag' must be 0 or 1")
+    if (object@variablePw != 0L)
+        msg <- c(msg, paste0("'variablePw' must be 0: variable peak ",
+            "widths are not supported"))
     if (!object@poolFlag %in% 0:2)
         msg <- c(msg, "'poolFlag' must be 0 to 2")
     if (object@smoothWidth < 0 || object@mzBinSize < 0)
         msg <- c(msg, "'smoothWidth' and 'mzBinSize' must not be negative")
+    if (object@linFlag == 2L && object@mzBinSize > 0 &&
+        object@mzBinSize < 1)
+        msg <- c(msg, paste0("'mzBinSize' must be at least 1 with ",
+            "'linFlag' 2, where it is a number of data points; use ",
+            "'linFlag' 0 for a bin size in m/z"))
     if (object@peakWindow <= 0)
         msg <- c(msg, "'peakWindow' must be positive")
     if (object@halfWindowSize < 1L || object@k < 0L || object@snr < 0)
@@ -661,14 +676,6 @@ writeUniDecConfig <- function(object, file) {
     cfg <- .paramToConfig(object)
     cfg$smashlist <- NULL
     ## Unset values (m/z bounds) are written empty, as UniDec does.
-    ## Numbers get as many digits as they need to read back exactly.
-    cfg <- lapply(cfg, function(v) {
-        if (is.na(v))
-            return("")
-        out <- format(v, digits = 15L, scientific = FALSE, trim = TRUE)
-        if (as.numeric(out) != v)
-            out <- format(v, digits = 17L, scientific = FALSE, trim = TRUE)
-        out
-    })
+    cfg[vapply(cfg, is.na, logical(1))] <- ""
     .writeUniDecConfig(cfg, file)
 }

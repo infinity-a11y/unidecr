@@ -145,7 +145,6 @@ flowchart TB
     subgraph utils["Utilities and attribution"]
         direction TB
         U1["fftwVersion()"]:::exists
-        U2["unidecrVersion()<br/>toolchain stub, to be removed"]:::exists
         U3["citation('unidecr')<br/>inst/CITATION"]:::exists
         U4["unidecVersion()<br/>pinned UniDec tag"]:::planned
         U5[".onAttach<br/>suppressible citation message"]:::planned

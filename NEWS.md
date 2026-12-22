@@ -1,3 +1,23 @@
+# unidecr 0.99.21
+
+- Fix: on Linux, `deconvolute(cores = )` no longer hangs when workers
+  with several threads start after a run with threads in the same R
+  session.
+- Fix: results no longer change under `options(OutDec = ",")`; the
+  settings then reached the core without their decimals. This also
+  stopped `writeUniDecConfig()`.
+- `deconvolute()` stops before the first deconvolution if a spectrum has
+  no data points, and reports the error of a spectrum itself instead of
+  BiocParallel's summary. Messages name the settings to check.
+- The UniDec core no longer prints to the console. A spectrum in which
+  UniDec finds no masses gives a warning with its number.
+- `UniDecParam()` rejects settings that could only fail later or be
+  ignored: infinite values (except in `mzRange`), `rawFlag` 2 and 3,
+  `variablePw` other than 0, and `mzBinSize` below 1 with `linFlag` 2.
+- Scoring many peaks and the background types 2 and 5 are faster, with
+  the same results.
+- Removed `unidecrVersion()`, a placeholder from the package set-up.
+
 # unidecr 0.99.20
 
 - `deconvolute()` no longer checks for the removed `threads` argument;

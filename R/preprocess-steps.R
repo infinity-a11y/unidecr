@@ -153,7 +153,7 @@
 .compressPoints <- function(x, n) {
     n <- as.integer(n)
     if (n < 1L)
-        stop("'mzbins' must be at least 1 when linflag is 2")
+        stop("'mzBinSize' (mzbins) must be at least 1 when 'linFlag' is 2")
     g <- (seq_len(nrow(x)) - 1L) %/% n
     s <- rowsum(x, g, reorder = TRUE) / as.vector(table(g))
     rownames(s) <- NULL
@@ -177,14 +177,15 @@
     mz <- x[, "mz"]
     y <- x[, "intensity"]
     starts <- .arange(min(mz), max(mz), w)
+    first <- findInterval(starts, mz, left.open = TRUE) + 1L
+    last <- findInterval(starts + w, mz)
     out <- matrix(NA_real_, length(starts), 2L,
         dimnames = list(NULL, c("mz", "intensity")))
     for (k in seq_along(starts)) {
-        inw <- which(mz >= starts[k] & mz <= starts[k] + w)
-        if (!length(inw))
+        if (first[k] > last[k])
             stop("an m/z window of width ", w, " holds no data points; ",
                 "use a wider window")
-        j <- inw[which.min(y[inw])]
+        j <- first[k] - 1L + which.min(y[first[k]:last[k]])
         out[k, ] <- c(mz[j], y[j])
     }
     out
