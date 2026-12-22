@@ -1,0 +1,23 @@
+# Bioconductor's build and check as R-universe runs it, without
+# deploying anything. Needed because Bioconductor builds packages on
+# R-universe, whose macOS and Windows system libraries (such as single
+# precision FFTW) differ from those of the R-CMD-check workflow.
+# Runs only by hand ("Run workflow" on the Actions tab). See
+# https://docs.r-universe.dev/bioconductor/
+# WebAssembly is left out: its toolchain has no single precision FFTW.
+name: r-universe
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: R-universe build
+    uses: r-universe-org/workflows/.github/workflows/build.yml@v3
+    with:
+      universe: bioc
+      organization: bioconductor
+      skip: wasm

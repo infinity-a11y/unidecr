@@ -99,7 +99,9 @@ test_that("cores gives the same result and restores the threads", {
     on.exit(unidecr:::.ompSetThreads(old))
     b <- deconvolute(x, .simParam(), cores = 2L)
     expect_identical(b@provenance$threads, 2L)
-    expect_identical(unidecr:::.ompSetThreads(3L), 3L)
+    ## Without OpenMP (Apple's default compiler) it is always 1.
+    expect_identical(unidecr:::.ompSetThreads(3L),
+        if (unidecr:::.ompAvailable()) 3L else 1L)
     expect_equal(b@results[[1L]]$peaks$mass, a@results[[1L]]$peaks$mass)
     expect_equal(b@results[[1L]]$mass, a@results[[1L]]$mass,
         tolerance = 1e-5)
