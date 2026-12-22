@@ -34,6 +34,7 @@ spectra: from binary interactions to polydisperse ensembles.
 \seealso{
 Useful links:
 \itemize{
+  \item \url{https://infinity-a11y.github.io/unidecr/}
   \item \url{https://github.com/infinity-a11y/unidecr}
   \item Report bugs at \url{https://github.com/infinity-a11y/unidecr/issues}
 }

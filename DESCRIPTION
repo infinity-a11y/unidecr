@@ -36,7 +36,8 @@ SystemRequirements: fftw3 (single precision, libfftw3f; GPL-2-or-later)
 biocViews: Software, MassSpectrometry, Proteomics, Bayesian, Preprocessing
 VignetteBuilder: knitr
 Encoding: UTF-8
-URL: https://github.com/infinity-a11y/unidecr
+URL: https://infinity-a11y.github.io/unidecr/,
+    https://github.com/infinity-a11y/unidecr
 BugReports: https://github.com/infinity-a11y/unidecr/issues
 Config/testthat/edition: 3
 Roxygen: list(markdown = TRUE)
