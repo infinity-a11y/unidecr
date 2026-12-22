@@ -1,3 +1,6 @@
+## Code copied from: UniDec v.9.0.2 (Python, ported to R; license in
+## inst/COPYRIGHTS). Assisted-by: Claude
+##
 ## Preprocessing of a 1D spectrum before deconvolution: a port of Python
 ## UniDec's tools.dataprep() (UniDec v.9.0.2, unidec/tools.py) to R.
 ##

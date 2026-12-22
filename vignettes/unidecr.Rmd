@@ -2,6 +2,7 @@
 title: "Deconvolving native and intact mass spectra with unidecr"
 author:
 - name: Marian Freisleben
+date: "22 December 2026"
 package: unidecr
 output:
     BiocStyle::html_document
@@ -32,6 +33,20 @@ spectra come in as `r Biocpkg("Spectra")` objects (or plain m/z and
 intensity tables), all settings live in one parameter object, and the
 results come back as `Spectra` objects and tables.
 
+Spectra of native proteins, complexes and other large molecules often
+do not resolve isotopes, so the charge states have to be inferred from
+the spacing of the peaks. Bioconductor's mass spectrometry packages
+cover reading and processing spectra (`r Biocpkg("Spectra")`,
+`r Biocpkg("MsCoreUtils")`), LC-MS feature detection
+(`r Biocpkg("xcms")`) and the design of top-down fragmentation
+experiments (`r Biocpkg("topdownr")`), but not this step: topdownr, for
+example, expects spectra that other software has already deconvolved.
+`r Biocpkg("unidecr")` adds it, so that an analysis can stay in R from
+the raw spectrum to a table of masses. Outside R, the same algorithm is
+available in [UniDec](https://github.com/michaelmarty/UniDec) itself, a
+Python program with a graphical interface, whose configuration files
+`r Biocpkg("unidecr")` reads and writes.
+
 The workflow has three parts, each as in UniDec:
 
 1. **Preprocessing**: crop the m/z range, subtract the background,
@@ -61,11 +76,24 @@ complex of 14 subunits measured by native MS on an Orbitrap, together
 with the UniDec settings for it. The spectrum is a text file with m/z
 and intensity columns after a short header.
 
-```{r data}
+```{r data, message = FALSE}
 library(unidecr)
+library(Spectra)
 file <- system.file("extdata", "groel.txt", package = "unidecr")
 raw <- read.delim(file, skip = 7)
 head(raw)
+```
+
+`deconvolute()` works on `Spectra` objects, Bioconductor's class for
+mass spectra. mzML files can be read straight into one; here it is
+built from the table.
+
+```{r spectra}
+sd <- S4Vectors::DataFrame(msLevel = 1L, rtime = 30)
+sd$mz <- list(raw$Mass)
+sd$intensity <- list(raw$Intensity)
+sp <- Spectra(sd)
+sp
 ```
 
 UniDec stores its settings in a configuration file. `readUniDecConfig()`
@@ -82,13 +110,16 @@ p
 Here the m/z range is cropped to the GroEL signal, background
 subtraction is on (`backgroundWidth`), charges 60 to 75 are considered
 and the mass axis has 100 Da bins. `deconvolute()` runs the whole
-workflow. A data frame with columns `mz` and `intensity` (or any two
-columns, in that order) counts as one spectrum.
+workflow.
 
 ```{r deconvolute}
-res <- deconvolute(raw, p)
+res <- deconvolute(sp, p)
 res
 ```
+
+A matrix or data frame with columns `mz` and `intensity` (or any two
+columns, in that order) also works and counts as one spectrum:
+`deconvolute(raw, p)` gives the same result.
 
 The result holds one deconvolution per input spectrum. `massPeaks()`
 returns the picked peaks of all spectra as one table.
@@ -120,7 +151,7 @@ Settings that are not given keep UniDec's defaults.
 p2 <- UniDecParam(mzRange = c(10600, 13100), backgroundWidth = 100,
     chargeRange = c(50, 90), massRange = c(1e5, 2e6), massBinSize = 100,
     peakWidth = 5, peakWindow = 50000)
-res2 <- deconvolute(raw, p2)
+res2 <- deconvolute(sp, p2)
 massPeaks(res2)[, c("mass", "height", "dScore")]
 ```
 
@@ -131,7 +162,7 @@ and the scores drop. Low DScores and UniScores are the signal to check
 the settings.
 
 ```{r param3}
-res2b <- deconvolute(raw, UniDecParam(mzRange = c(10600, 13100),
+res2b <- deconvolute(sp, UniDecParam(mzRange = c(10600, 13100),
     backgroundWidth = 100, chargeRange = c(50, 90),
     massRange = c(1e5, 2e6), massBinSize = 100, peakWindow = 50000))
 massPeaks(res2b)[, c("mass", "dScore")]
@@ -144,19 +175,9 @@ peak picking can use methods from `r Biocpkg("MsCoreUtils")`, chosen with
 
 # Working with Spectra
 
-Most data come as `Spectra` objects, read from mzML or vendor files.
-Each spectrum is deconvolved on its own. To deconvolve the sum of
-several scans, combine them first, for example with
-`Spectra::combineSpectra()`.
-
-```{r spectra}
-library(Spectra)
-sd <- S4Vectors::DataFrame(msLevel = 1L, rtime = 30)
-sd$mz <- list(raw$Mass)
-sd$intensity <- list(raw$Intensity)
-sp <- Spectra(sd)
-res <- deconvolute(sp, p)
-```
+Each spectrum of a `Spectra` object is deconvolved on its own. To
+deconvolve the sum of several scans, combine them first, for example
+with `Spectra::combineSpectra()`.
 
 The results come back as `Spectra` too. `processedSpectra()` gives the
 preprocessed spectra and `fitted()` UniDec's fit; both are m/z spectra.
@@ -291,9 +312,9 @@ Marty MT, Baldwin AJ, Marklund EG, Hochberg GKA, Benesch JLP,
 Robinson CV (2015). Bayesian deconvolution of mass and ion mobility
 spectra: from binary interactions to polydisperse ensembles.
 *Analytical Chemistry*, 87(8), 4370-4376.
-doi:[10.1021/acs.analchem.5b00140](https://doi.org/10.1021/acs.analchem.5b00140)
+<https://doi.org/10.1021/acs.analchem.5b00140>
 
-```{r citation, eval = FALSE}
+```{r citation}
 citation("unidecr")
 ```
 

@@ -17,6 +17,18 @@ Upstream: https://github.com/michaelmarty/UniDec
 Reference: Marty MT et al. (2015) Anal. Chem. 87(8):4370-4376,
 doi:10.1021/acs.analchem.5b00140
 
+Ports of UniDec's Python code
+-----------------------------
+The preprocessing, the peak picking and the peak scores are ports to R
+of functions of Python UniDec v.9.0.2 (unidec/tools.py and
+unidec/engine.py):
+  - R/preprocess.R, R/preprocess-steps.R, R/peaks.R
+  - the expected values in tests/testthat/test-preprocess-unidec.R and
+    tests/testthat/test-peaks-unidec.R (UniDec's tests/)
+src/unidec_core.cpp follows the call path of UniDec's rcpp_unidec.cpp
+and udinterface.cpp.
+Same copyright holders and license as the UniDec sources above.
+
 UniDec example spectra
 ----------------------
 tests/testthat/ref/ contains spectra from UniDec's bundled "Example
@@ -37,3 +49,11 @@ man/figures/logo.svg and logo.png contain a vector trace of the UniDec
 logo (unidec/bin/UniDecLogoMR.png, UniDec commit 6ab6d99), copyright
 of the UniDec copyright holders listed above. Used to indicate that
 UniDec is used; see tools/logo/README.md.
+
+AI assistance
+=============
+
+unidecr's own code, tests and documentation were written with the help
+of an AI tool and are reviewed and tested by the maintainer. Commits
+written this way carry the trailer "Assisted-by: Claude". The files in
+src/unidec/ are copied from UniDec unchanged.

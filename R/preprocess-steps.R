@@ -1,3 +1,6 @@
+## Code copied from: UniDec v.9.0.2 (Python, ported to R; license in
+## inst/COPYRIGHTS). Assisted-by: Claude
+##
 ## Preprocessing steps that the parity spectra leave off: smash,
 ## detector efficiency, smoothing, linearisation, data reduction and the
 ## background subtypes 4 and 5. Ports of the Python functions of

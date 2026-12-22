@@ -1,8 +1,9 @@
 # unidecr <img src="man/figures/logo.png" align="right" height="200" alt="unidecr logo" />
 
-> Development status: **alpha**. The 1D UniDec workflow
-> (preprocessing, deconvolution, peak picking, scores and plots) works;
-> the interface may still change.
+> Development status: the 1D UniDec workflow (preprocessing,
+> deconvolution, peak picking, scores and plots) is complete and tested
+> against Python UniDec. Until the first Bioconductor release the
+> interface may still change.
 
 `unidecr` provides an R interface, via Rcpp, to the C core of
 [UniDec](https://github.com/michaelmarty/UniDec), a Bayesian
@@ -58,6 +59,14 @@ If you use `unidecr`, please cite the original UniDec publication:
 > [doi:10.1021/acs.analchem.5b00140](https://doi.org/10.1021/acs.analchem.5b00140)
 
 In R: `citation("unidecr")`.
+
+## Provenance
+
+The deconvolution core is UniDec's own C code. The preprocessing, peak
+picking and scores are ports of Python UniDec's functions to R; the
+files say which. unidecr's own code was written with AI assistance
+(Assisted-by: Claude) and is reviewed and tested by the maintainer.
+Details are in `inst/COPYRIGHTS`.
 
 ## License
 
