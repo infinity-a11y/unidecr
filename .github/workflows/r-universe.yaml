@@ -1,0 +1,24 @@
+# Bioconductor's build and check as R-universe runs it, without
+# deploying anything. Needed because Bioconductor builds packages on
+# R-universe, whose macOS and Windows system libraries (such as single
+# precision FFTW) differ from those of the R-CMD-check workflow.
+# Runs by hand ("Run workflow" on the Actions tab) and on pushes to the
+# branch ci/r-universe-check. See
+# https://docs.r-universe.dev/bioconductor/
+name: r-universe
+
+on:
+  push:
+    branches: [ci/r-universe-check]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: R-universe build
+    uses: r-universe-org/workflows/.github/workflows/build.yml@v3
+    with:
+      universe: bioc
+      organization: bioconductor
