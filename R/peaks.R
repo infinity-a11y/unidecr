@@ -1,3 +1,6 @@
+## Code copied from: UniDec v.9.0.2 (Python, ported to R; license in
+## inst/COPYRIGHTS). Assisted-by: Claude
+##
 ## Peak picking and peak scores on the deconvolved mass distribution: a
 ## port of Python UniDec's pick_peaks(), peakdetect(), setup_peaks(),
 ## peaks_error_FWHM() and dscore() (UniDec v.9.0.2, unidec/engine.py and
