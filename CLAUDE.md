@@ -12,7 +12,8 @@ wrapping UniDec's C core (Marty et al., Anal. Chem. 2015) through Rcpp.
   `tools/sync_unidec.R` (pinned tag, provenance recorded). Never edit
   them by hand.
 - `src/unidec/` may be pinned by hand to a development commit of UniDec
-  (D-018); switch to a public release tag before the first release.
+  (D-018); re-pin to the first public release tag that contains its
+  changes (D-027).
 - No git submodules. No binaries in the repository.
 - Parity with Python UniDec (D-012): references in
   `tests/testthat/ref/` come only from `tools/parity/make_references.py`,
@@ -71,5 +72,5 @@ ask the user.
 ## Open items
 
 - Public UniDec release tag to pin, replacing the development pin
-  (D-018).
+  (D-027); not a release blocker.
 - fftw3f availability on Bioconductor builders (ask bioc-devel).

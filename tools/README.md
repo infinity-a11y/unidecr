@@ -54,8 +54,9 @@ The changes that fix this (`udcompat.h` with `-DUNIDEC_R`, and
 currently holds a development commit of UniDec, copied by hand and
 recorded in `UPSTREAM` with `Mode: manual` and SHA-256 sums. Syncing a
 tag over it needs `--force`; `--check` works as before and still runs
-in CI. Before the first release or a Bioconductor submission,
-`src/unidec/` is synced again from a public release tag.
+in CI. Releases and the Bioconductor submission may ship this pin.
+Once a public release tag contains these changes, `src/unidec/` is
+synced from it again and the parity references are regenerated (D-027).
 
 ### What blocked building the vendored core (v.9.0.2)
 
