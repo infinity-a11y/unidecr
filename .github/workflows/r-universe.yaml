@@ -5,6 +5,7 @@
 # Runs by hand ("Run workflow" on the Actions tab) and on pushes to the
 # branch ci/r-universe-check. See
 # https://docs.r-universe.dev/bioconductor/
+# WebAssembly is left out: its toolchain has no single precision FFTW.
 name: r-universe
 
 on:
@@ -22,3 +23,4 @@ jobs:
     with:
       universe: bioc
       organization: bioconductor
+      skip: wasm
