@@ -59,7 +59,7 @@ spectra, and threads, which share the work on one spectrum; see
 the workers from \code{cores}. Give a \code{BPPARAM} to choose the workers
 yourself, for example on a cluster; each worker then gets
 \code{cores} divided by the number of workers as threads (at least
-one).}
+one; always one without OpenMP).}
 }
 \value{
 A \link{UniDecResult}.
@@ -100,14 +100,17 @@ each;
 \item \code{N >= cores}: \code{cores} workers with one thread each.
 }
 
+Threads need a build of unidecr with OpenMP, which Apple's default
+compiler on macOS does not support. Without it, every split has one
+thread per worker, and unidecr starts one worker per spectrum, up to
+\code{cores}; a single spectrum then runs on one core.
+
 Workers are \code{\link[BiocParallel:SnowParam]{BiocParallel::SnowParam()}} on Windows and
-\code{\link[BiocParallel:MulticoreParam]{BiocParallel::MulticoreParam()}} elsewhere. Threads only help where
-unidecr was built with OpenMP (not with Apple's default compiler on
-macOS); elsewhere the core runs on one thread. The split used is
-stored in the result (slot \code{provenance}). Keep \code{cores} at or below the
-number of physical cores; \code{\link[parallel:detectCores]{parallel::detectCores()}} counts logical
-ones. For hundreds of spectra, \code{keepGrids = FALSE} also reduces the
-data the workers send back.
+\code{\link[BiocParallel:MulticoreParam]{BiocParallel::MulticoreParam()}} elsewhere. The split used is stored
+in the result (slot \code{provenance}). Keep \code{cores} at or below the number
+of physical cores; \code{\link[parallel:detectCores]{parallel::detectCores()}} counts logical ones. For
+hundreds of spectra, \code{keepGrids = FALSE} also reduces the data the
+workers send back.
 
 On Windows, the FFTW library that comes with Rtools is built without
 SIMD instructions (SSE/AVX), so the deconvolution core runs about

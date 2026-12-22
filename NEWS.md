@@ -1,3 +1,10 @@
+# unidecr 0.99.22
+
+- `deconvolute(cores = )` without OpenMP (Apple's default compiler on
+  macOS) starts one worker per spectrum, up to `cores`. Before, cores
+  stayed idle with fewer spectra than `cores`. The number of threads in
+  the result's `provenance` is then always 1.
+
 # unidecr 0.99.21
 
 - Fix: on Linux, `deconvolute(cores = )` no longer hangs when workers

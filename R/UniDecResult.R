@@ -468,7 +468,7 @@ setMethod("pickPeaks", "UniDecResult", function(object,
 #'     the workers from `cores`. Give a `BPPARAM` to choose the workers
 #'     yourself, for example on a cluster; each worker then gets
 #'     `cores` divided by the number of workers as threads (at least
-#'     one).
+#'     one; always one without OpenMP).
 #'
 #' @param ... ignored.
 #'
@@ -492,14 +492,17 @@ setMethod("pickPeaks", "UniDecResult", function(object,
 #'   each;
 #' - `N >= cores`: `cores` workers with one thread each.
 #'
+#' Threads need a build of unidecr with OpenMP, which Apple's default
+#' compiler on macOS does not support. Without it, every split has one
+#' thread per worker, and unidecr starts one worker per spectrum, up to
+#' `cores`; a single spectrum then runs on one core.
+#'
 #' Workers are [BiocParallel::SnowParam()] on Windows and
-#' [BiocParallel::MulticoreParam()] elsewhere. Threads only help where
-#' unidecr was built with OpenMP (not with Apple's default compiler on
-#' macOS); elsewhere the core runs on one thread. The split used is
-#' stored in the result (slot `provenance`). Keep `cores` at or below the
-#' number of physical cores; [parallel::detectCores()] counts logical
-#' ones. For hundreds of spectra, `keepGrids = FALSE` also reduces the
-#' data the workers send back.
+#' [BiocParallel::MulticoreParam()] elsewhere. The split used is stored
+#' in the result (slot `provenance`). Keep `cores` at or below the number
+#' of physical cores; [parallel::detectCores()] counts logical ones. For
+#' hundreds of spectra, `keepGrids = FALSE` also reduces the data the
+#' workers send back.
 #'
 #' On Windows, the FFTW library that comes with Rtools is built without
 #' SIMD instructions (SSE/AVX), so the deconvolution core runs about
@@ -620,8 +623,11 @@ setMethod("deconvolute", c("data.frame", "UniDecParam"), function(object,
 }
 
 ## Workers and threads per worker for `n` spectra on `cores` cores (the
-## rule in ?deconvolute), or threads for a BPPARAM given by the user.
-.splitWorkers <- function(n, cores) {
+## rule in ?deconvolute). Without OpenMP (`openmp = FALSE`) threads do
+## nothing, so only workers can use the cores.
+.splitWorkers <- function(n, cores, openmp = .ompAvailable()) {
+    if (!openmp)
+        return(c(workers = max(1L, min(n, cores)), threads = 1L))
     if (cores == 1L || n <= 1L || n < cores / 2)
         return(c(workers = 1L, threads = cores))
     if (n < cores) {
@@ -631,18 +637,22 @@ setMethod("deconvolute", c("data.frame", "UniDecParam"), function(object,
     c(workers = cores, threads = 1L)
 }
 
+## The backend, workers and threads per worker: from .splitWorkers(), or
+## for a BPPARAM given by the user its workers and a share of the cores.
 #' @importFrom BiocParallel SerialParam SnowParam MulticoreParam
 #'     bpnworkers
 #' @noRd
-.splitCores <- function(n, cores, BPPARAM = NULL) {
+.splitCores <- function(n, cores, BPPARAM = NULL,
+    openmp = .ompAvailable()) {
     if (!is.null(BPPARAM)) {
         if (!is(BPPARAM, "BiocParallelParam"))
             stop("'BPPARAM' must be NULL or a BiocParallelParam")
         w <- if (is(BPPARAM, "SerialParam")) 1L else bpnworkers(BPPARAM)
         return(list(BPPARAM = BPPARAM, workers = as.integer(w),
-            threads = max(1L, cores %/% as.integer(w))))
+            threads = if (openmp) max(1L, cores %/% as.integer(w))
+                else 1L))
     }
-    s <- .splitWorkers(n, cores)
+    s <- .splitWorkers(n, cores, openmp)
     w <- unname(s["workers"])
     bp <- if (w == 1L) SerialParam()
         else if (.Platform$OS.type == "windows") SnowParam(w)
