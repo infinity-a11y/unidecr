@@ -216,11 +216,11 @@ res <- deconvolute(sp, p, cores = 4)
 unidecr then splits the cores between two kinds of parallel work:
 
 - worker processes, which each deconvolve whole spectra
-  (`SnowParam()` on Windows, `MulticoreParam()` elsewhere, from
-  BiocParallel);
+    (`SnowParam()` on Windows, `MulticoreParam()` elsewhere, from
+    BiocParallel);
 - threads (OpenMP), which share the deconvolution of one spectrum.
-  They work where unidecr was built with OpenMP, which is not the case
-  with Apple's default compiler on macOS.
+    They work where unidecr was built with OpenMP, which is not the case
+    with Apple's default compiler on macOS.
 
 Workers scale better, but each one is a separate R process that needs
 its own memory (about 0.5 GB) and start-up time. Threads need no extra
