@@ -1,7 +1,7 @@
 Package: unidecr
 Type: Package
 Title: R Interface to the UniDec Deconvolution Engine
-Version: 0.99.22
+Version: 0.99.23
 Authors@R: c(
     person("Marian", "Freisleben",
         email = "marian-freisleben@outlook.com",
