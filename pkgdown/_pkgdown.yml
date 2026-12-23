@@ -27,6 +27,8 @@ reference:
       ggplot2 plots of UniDec results.
     contents:
       - plotUniDec
+      - plotChargeLadder
+      - plotStacked
   - title: Parameters
     desc: >
       Settings of the UniDec workflow and import and export of UniDec

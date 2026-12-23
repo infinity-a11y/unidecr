@@ -1,3 +1,11 @@
+# unidecr 0.99.23
+
+- New `plotChargeLadder()`: the charge-state ladder of each mass peak on
+  the m/z spectrum, labelled with charge and mass or with species names
+  given in `labels`.
+- New `plotStacked()`: the mass distributions or m/z spectra of a series
+  above each other on one axis.
+
 # unidecr 0.99.22
 
 - `deconvolute(cores = )` without OpenMP (Apple's default compiler on
