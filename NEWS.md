@@ -1,4 +1,4 @@
-# unidecr 0.99.23
+# unidecr (development version)
 
 - New function `combineScans(object, f, mzBinSize, FUN)` sums or averages
   the scans of each sample of a `Spectra` into one spectrum for
