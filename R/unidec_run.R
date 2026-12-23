@@ -39,7 +39,8 @@
 #'     - `fit`: `numeric`, the fit at the processed m/z values;
 #'     - `peaks`: `data.frame`, one row per peak: mass, height
 #'       (normalised by peaknorm), errorFWHM, fwhmLow, fwhmHigh, badFWHM,
-#'       dscore, mscore, uscore, fscore, cs_score;
+#'       area, centroid, avgCharge, sdCharge, sdMass, dscore, mscore,
+#'       uscore, fscore, cs_score;
 #'     - `rsquared`, `uniscore`: `numeric(1)`;
 #'     - `core`: the complete result of `.runUniDecCore()`.
 #'
@@ -90,6 +91,8 @@
             "with rawflag 0 or 1")
     norm <- .normalizePeaks(peaks, mass, cfg$peaknorm)
     peaks <- .peaksFwhm(norm$peaks, norm$mass)
+    peaks <- .measurePeaks(peaks, norm$mass, core$massgrid, core$mzgrid,
+        mz, core$charges, cfg)
     .scorePeaks(peaks, norm$mass, core$massgrid, core$mzgrid, mz,
         core$fit, core$charges, cfg, core$rsquared)
 }
