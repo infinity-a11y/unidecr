@@ -1,7 +1,7 @@
 // Bridge between R and the UniDec 1D deconvolution core (src/unidec/).
 //
 // The call path follows the prototype in UniDec's rcpp_unidec.cpp and
-// udinterface.cpp (D-003): default configuration -> read parameters ->
+// udinterface.cpp: default configuration -> read parameters ->
 // copy the spectrum into the core's input arrays -> run the core ->
 // copy the result arrays back into R vectors -> free the C memory.
 //
