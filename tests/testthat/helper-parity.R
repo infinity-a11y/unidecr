@@ -73,6 +73,7 @@
         mass = .readGz(file.path(d, "mass.txt.gz")),
         fit = .readGz(file.path(d, "fit.txt.gz")),
         peaks = utils::read.delim(file.path(d, "peaks.tsv")),
+        params = utils::read.delim(file.path(d, "peakparams.tsv")),
         rsquared = as.numeric(summ[, "RSquared"]),
         uniscore = as.numeric(summ[, "UniScore"]),
         npeaks = as.integer(summ[, "NumPeaks"]),

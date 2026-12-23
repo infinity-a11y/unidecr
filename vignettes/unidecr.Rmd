@@ -129,11 +129,35 @@ massPeaks(res)
 ```
 
 The mass of GroEL comes out at about 801 kDa, with a DScore close to 1.
+Besides the mass (`mass`, the highest point of the peak) and the height,
+the table gives:
+
+- `area`, the area of the peak, which compares peaks of different width
+    better than the height does. The setting `integrationRange` sets the
+    masses it covers. Heights and areas are relative; the largest is 100.
+- `centroid`, the centre of gravity of the peak.
+- `avgCharge` and `sdCharge`, the average charge state and its spread.
+- `sdMass`, how far the charge states disagree about the mass. Every
+    charge state gives its own estimate of the mass, so a large spread is
+    a sign that the settings or the assignment are wrong.
+
+`?UniDecResult` describes all columns.
+
 `plotUniDec()` shows the preprocessed spectrum with UniDec's fit, the
 mass distribution and the charge states that make up each mass.
 
 ```{r overview, fig.height = 7, fig.width = 7}
 plotUniDec(res)
+```
+
+`plotChargeLadder()` shows which peaks of the m/z spectrum belong to a
+mass: each mass has a ladder with one tick per charge state. A strong
+peak without a tick, or a ladder that skips every second peak, is a
+sign that the settings need another look. Names for the species can be
+given with `labels`.
+
+```{r ladder, fig.height = 3.5, fig.width = 7}
+plotChargeLadder(res, labels = "GroEL 14-mer")
 ```
 
 # Choosing the settings
@@ -158,16 +182,59 @@ massPeaks(res2)[, c("mass", "height", "dScore")]
 The peak width (`peakWidth`, the width of a single charge state peak in
 m/z) matters. The GroEL peaks are several m/z wide; with UniDec's
 default of 0.85 the deconvolution assigns the signal to a wrong mass,
-and the scores drop. Low DScores and UniScores are the signal to check
-the settings.
+the charge states disagree about it (`sdMass`), and the scores drop. Low
+DScores and UniScores are the signal to check the settings.
 
 ```{r param3}
 res2b <- deconvolute(sp, UniDecParam(mzRange = c(10600, 13100),
     backgroundWidth = 100, chargeRange = c(50, 90),
     massRange = c(1e5, 2e6), massBinSize = 100, peakWindow = 50000))
-massPeaks(res2b)[, c("mass", "dScore")]
+massPeaks(res2b)[, c("mass", "sdMass", "dScore")]
 uniScore(res2b)
 ```
+
+`suggestPeakWidth()` estimates the width and the peak shape from the
+tallest peak, as UniDec's automatic peak width does. It also checks the
+estimate: `rSquared` tells how well the peak could be fitted, and
+`medianWidth`, `minWidth` and `maxWidth` are the widths of all tall
+peaks, read at half height.
+
+```{r suggest}
+s <- suggestPeakWidth(sp, p2)
+s
+```
+
+If the `status` is not `"ok"`, there is no suggestion, only a warning
+and the measured widths. This happens, for example, when a spectrum
+holds both narrow and broad peaks: UniDec uses one width for the whole
+spectrum, so one of them has to be chosen. A suggestion is used only
+when it is passed on:
+
+```{r suggest-use}
+res2c <- deconvolute(sp, UniDecParam(mzRange = c(10600, 13100),
+    backgroundWidth = 100, chargeRange = c(50, 90),
+    massRange = c(1e5, 2e6), massBinSize = 100, peakWindow = 50000,
+    peakWidth = s$peakWidth, peakShape = s$peakShape))
+massPeaks(res2c)[, c("mass", "dScore")]
+```
+
+For a new kind of sample, `presetUniDecParam()` gives UniDec's starting
+settings for low-resolution native (`"lowResNative"`), high-resolution
+native (`"highResNative"`) and nanodisc (`"nanodisc"`) spectra. Further
+arguments replace settings of the preset. The mass and charge ranges
+must fit the sample; the 801 kDa of GroEL, for example, lie outside the
+range of `"highResNative"`.
+
+```{r preset}
+presetUniDecParam("highResNative", massRange = c(1e5, 2e6),
+    chargeRange = c(50, 90))
+```
+
+In negative mode, ions have lost protons instead of gaining them. Set
+`adductMass = -1.007276467` for such spectra; with the default, every
+mass comes out about 2 Da per charge too low. `deconvolute()` warns if
+the spectra variable `polarity` does not fit the sign of `adductMass`.
+Text files carry no polarity, so nothing can be checked for them.
 
 Besides UniDec's own methods, the smoothing, background subtraction and
 peak picking can use methods from `r Biocpkg("MsCoreUtils")`, chosen with
@@ -305,6 +372,9 @@ res <- deconvolute(sps, p)
 massPeaks(res, spectraVariables = c("sample", "ligand"))[,
     c("sample", "ligand", "mass", "dScore")]
 ```
+
+`plotStacked(res, labels = "sample")` draws the mass distributions of
+the series above each other, and `type = "mz"` the spectra.
 
 The spectra variables also appear in `massSpectra()`. Scans of the same
 sample are best summed first, for example with

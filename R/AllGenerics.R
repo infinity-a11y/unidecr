@@ -63,3 +63,9 @@ setGeneric("matchSpecies", function(object, species, tolerance, ...)
 setGeneric("matchShifts", function(object, shifts, tolerance, ...)
     standardGeneric("matchShifts"),
     signature = "object")
+
+#' @rdname suggestPeakWidth
+#'
+#' @export
+setGeneric("suggestPeakWidth", function(object, param, ...)
+    standardGeneric("suggestPeakWidth"))

@@ -9,15 +9,19 @@ export(massSpectra)
 export(matchShifts)
 export(matchSpecies)
 export(param)
+export(plotChargeLadder)
 export(plotChargeStates)
 export(plotFit)
 export(plotMassPeaks)
 export(plotMassSpectrum)
+export(plotStacked)
 export(plotUniDec)
 export(preprocessUniDec)
+export(presetUniDecParam)
 export(processedSpectra)
 export(rSquared)
 export(readUniDecConfig)
+export(suggestPeakWidth)
 export(uniScore)
 export(writeUniDecConfig)
 exportClasses(UniDecParam)
@@ -36,6 +40,7 @@ exportMethods(processedSpectra)
 exportMethods(rSquared)
 exportMethods(show)
 exportMethods(spectra)
+exportMethods(suggestPeakWidth)
 exportMethods(uniScore)
 importClassesFrom(ProtGenerics,Param)
 importClassesFrom(Spectra,Spectra)
@@ -51,17 +56,22 @@ importFrom(S4Vectors,DataFrame)
 importFrom(ggplot2,
   .data,
   aes,
+  expansion,
   facet_wrap,
   geom_line,
   geom_point,
   geom_raster,
+  geom_segment,
   geom_text,
   ggplot,
+  guides,
   labs,
   scale_colour_manual,
   scale_colour_viridis_c,
   scale_fill_viridis_c,
+  scale_shape_manual,
   scale_x_continuous,
+  scale_y_continuous,
   theme_bw
 )
 importFrom(methods,

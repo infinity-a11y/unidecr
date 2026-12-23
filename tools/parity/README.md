@@ -47,6 +47,8 @@ UniDec ships for it:
 | `mass.txt.gz` | deconvolved mass distribution (core output) |
 | `fit.txt.gz` | fitted spectrum on the processed m/z grid |
 | `peaks.tsv` | picked peaks with FWHM, DScore and its four components |
+| `peakparams.tsv` | average charge, centroid, spread between charge states and areas of the peaks, as in UniDec's peak export |
+| `massgrid.txt.gz`, `mzgrid.txt.gz` | GroEL only: intensity per mass or m/z (rows) and charge state (columns) |
 | `summary.dcf` | R squared, UniScore, number of peaks, input checksum, conditioning (`MassSensitivity`, `FitSensitivity`) |
 
 `PROVENANCE` records the tag, Python UniDec version, engine checksum
@@ -74,6 +76,45 @@ On ill-conditioned ones a flat-topped peak can move by one mass bin,
 which moves its scoring windows; there the test allows one bin for peak
 masses, 0.02 for DScores, 0.05 for their components and 5e-3 for the
 UniScore.
+
+### Peak width and presets (`--settings`)
+
+`make_references.py --settings` writes two small tables. It needs only
+the installed Python UniDec.
+
+- `peak_width.tsv`: UniDec's automatic peak width (`auto_peak_width()`)
+  on the stored preprocessed spectra, with the width and the squared
+  error of each of the three peak shapes. On ADH the curve fit fails in
+  UniDec: all three shapes end as a flat line at zero, and the reported
+  width of 63 has no meaning. unidecr repeats a poor fit in a narrower
+  window and finds 21.1 there, as UniDec's own fit function does. For
+  some other fits, GroEL HCD among them, UniDec's search stops at the
+  limit of zero background, short of the best fit. unidecr finds a fit
+  with an equal or smaller error, so its width on GroEL HCD is 0.5 %
+  larger.
+- `presets.tsv`: the keywords set by UniDec's presets.
+
+### Peak values (`--params`)
+
+`peakparams.tsv` holds the values of UniDec's peak export
+(`export_params()`) that `massPeaks()` returns too, with three areas:
+`area` over the automatic integration range (the peak window on either
+side), `areaRange` over -20 to +10 mass bins and `areaSum` scaled to a
+sum of 100 (`peaknorm` 2). `make_references.py --params` writes only
+these files and the GroEL grids. It needs only the installed Python UniDec, and stops if the
+run does not reproduce the committed mass distribution. The test
+compares areas and centroids on the reference mass distribution, and all
+values on the GroEL grids; there they must match exactly. It then
+compares all values on the whole pipeline. The spread between charge
+states is computed from the mass bin in which each charge state is
+highest, so rounding can move it when two bins are nearly equal (GroEL
+at charge 72: 0.1 % apart); the pipeline test allows one mass bin.
+
+UniDec 9.0.2 writes an integration range that is not set as -1 for both
+bounds and then reads it back as a range of zero width, which gives
+areas of 0 (as in the shipped BSA configuration). unidecr reads it as
+not set, as later versions of UniDec do, so the references are made with
+the range set explicitly.
 
 ### Preprocessing variants (`--prep`)
 

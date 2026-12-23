@@ -19,11 +19,12 @@ doi:10.1021/acs.analchem.5b00140
 
 Ports of UniDec's Python code
 -----------------------------
-The preprocessing, the peak picking, the peak scores and the species
-matching are ports to R of functions of Python UniDec v.9.0.2
-(unidec/tools.py, unidec/engine.py and
-unidec/modules/unidecstructure.py):
-  - R/preprocess.R, R/preprocess-steps.R, R/peaks.R, R/matching.R
+The preprocessing, the peak picking, the peak scores, the automatic peak
+width, the presets and the species matching are ports to R of functions of
+Python UniDec v.9.0.2 (unidec/tools.py, unidec/engine.py,
+unidec/modules/fitting.py and unidec/modules/unidecstructure.py):
+  - R/preprocess.R, R/preprocess-steps.R, R/peaks.R, R/peakwidth.R,
+    R/presets.R, R/matching.R
   - the expected values in tests/testthat/test-preprocess-unidec.R and
     tests/testthat/test-peaks-unidec.R (UniDec's tests/)
 src/unidec_core.cpp follows the call path of UniDec's rcpp_unidec.cpp

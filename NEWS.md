@@ -1,5 +1,27 @@
-# unidecr 0.99.23
+# unidecr 0.99.24
 
+- `deconvolute()` warns if the polarity stored in the spectra and the
+  sign of `adductMass` disagree. Before, negative-mode spectra gave
+  masses about 2 Da per charge too low with the default settings,
+  without a notice. The sign is never changed for you.
+- `massPeaks()` has new columns, computed as in UniDec's peak export:
+  the area of each peak (`area`), its centre of gravity (`centroid`),
+  the average charge and its spread (`avgCharge`, `sdCharge`), and how
+  far the charge states disagree about the mass (`sdMass`).
+  `massSpectra(type = "peaks")` has them as peaks variables.
+- `UniDecParam(integrationRange = )` sets the masses over which areas
+  are taken (UniDec's `integratelb` and `integrateub`); by default the
+  peak window on either side.
+- `make_references.py --params` writes reference values of Python UniDec
+  for the new columns; unidecr gives the same values.
+- `suggestPeakWidth(object, param)` estimates the peak width and shape
+  from the data, as UniDec's automatic peak width does, and checks the
+  estimate. If the tallest peak cannot be fitted well, or the tall peaks
+  have very different widths, it suggests nothing, warns, and reports
+  the widths it measured. `deconvolute()` never uses the estimate by
+  itself.
+- `presetUniDecParam()` returns UniDec's starting settings for
+  low-resolution native, high-resolution native and nanodisc spectra.
 - `matchSpecies()` names the peaks of a result, or plain masses, by the
   combination of expected building blocks (such as subunits and ligands,
   given as a table of masses and copy numbers) with the closest mass
@@ -13,6 +35,14 @@
   example to select from.
 - `make_references.py --match` writes reference matches of Python UniDec
   to `tests/testthat/ref/match/`; unidecr gives the same matches.
+
+# unidecr 0.99.23
+
+- New `plotChargeLadder()`: the charge-state ladder of each mass peak on
+  the m/z spectrum, labelled with charge and mass or with species names
+  given in `labels`.
+- New `plotStacked()`: the mass distributions or m/z spectra of a series
+  above each other on one axis.
 
 # unidecr 0.99.22
 

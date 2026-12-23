@@ -33,12 +33,16 @@ reference:
       ggplot2 plots of UniDec results.
     contents:
       - plotUniDec
+      - plotChargeLadder
+      - plotStacked
   - title: Parameters
     desc: >
-      Settings of the UniDec workflow and import and export of UniDec
+      Settings of the UniDec workflow, starting values, and import and export of UniDec
       configuration files.
     contents:
       - UniDecParam
+      - presetUniDecParam
+      - suggestPeakWidth
   - title: Toolchain checks
     desc: >
       Functions that confirm the compiled code and the FFTW library
