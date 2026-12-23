@@ -137,7 +137,7 @@ flowchart TB
         direction TB
         I1["matchSpecies(object, species, tolerance)<br/>peaks to combinations of building blocks"]:::exists
         I2["matchShifts(object, shifts, tolerance)<br/>differences between peaks to known shifts"]:::exists
-        I3[".massCombinations<br/>.closestMatches  .allMatches"]:::exists
+        I3[".massCombinations<br/>.rankMatches<br/>.bestMatches  .allMatches"]:::exists
         I1 --> I3
         I2 --> I3
     end

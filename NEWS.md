@@ -4,8 +4,9 @@
   combination of expected building blocks (such as subunits and ligands,
   given as a table of masses and copy numbers) with the closest mass
   within a tolerance, as UniDec's Mass and Oligomer Tools do. It also
-  counts how many combinations fit. `massPeaks()` then returns the
-  labels, errors and counts.
+  counts how many combinations fit; `prefer` sets which of them gives the
+  label: the closest mass, the fewest copies or the order of the table.
+  `massPeaks()` then returns the labels, errors and counts.
 - `matchShifts()` explains the mass differences between peaks with a
   table of known shifts, such as adducts or lipids. UniDec's table of
   common masses and shifts is in `inst/extdata` (`mass_table.csv`) as an

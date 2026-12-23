@@ -194,7 +194,9 @@ heavier than expected, because water and salt stay attached. With
 several building blocks, such as subunits, ligands and lipids, all their
 combinations are tried and the closest one gives the label. `nMatches`
 counts how many combinations lie within the tolerance. With a value
-above 1, the mass alone does not decide between them.
+above 1, the mass alone does not decide between them; the argument
+`prefer` then sets whether the closest mass, the fewest copies or the
+order of the table gives the label.
 
 `matchShifts()` works without knowing the molecule: it looks up the
 distances between peaks in a table of known mass shifts. These masses

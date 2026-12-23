@@ -14,6 +14,7 @@ matchShifts(object, shifts, tolerance, ...)
   tolerance,
   relativeTo = c("previous", "all"),
   combine = TRUE,
+  prefer = c("closest", "fewest", "listed"),
   ...
 )
 
@@ -23,6 +24,7 @@ matchShifts(object, shifts, tolerance, ...)
   tolerance,
   relativeTo = c("previous", "highest", "all"),
   combine = TRUE,
+  prefer = c("closest", "fewest", "listed"),
   ...
 )
 }
@@ -47,16 +49,21 @@ for a \code{UniDecResult}); \code{"all"}, every pair of peaks.}
 
 \item{combine}{\code{logical(1)}, also consider sums of different shifts
 (default \code{TRUE}).}
+
+\item{prefer}{\code{character(1)}, which shift gives the label if several
+lie within the tolerance: \code{"closest"} (default), \code{"fewest"} or
+\code{"listed"}, as in \code{\link[=matchSpecies]{matchSpecies()}}.}
 }
 \value{
 A \code{DataFrame} with one row per pair of peaks: for a
 \code{UniDecResult} the \code{spectrumIndex}; the mass of the lighter
 (\code{massFrom}) and heavier peak (\code{massTo}); their \code{difference}; the
-label of the closest \code{shift} (\code{NA} without a match); its mass
-(\code{shiftMass}); the difference minus this mass (\code{shiftError}); the
-number of shifts within the tolerance (\code{nMatches}); and the integer
-matrix \code{counts} with the number of times each shift occurs. With
-\code{relativeTo = "all"}, only pairs with a match are returned.
+label of the \code{shift} (\code{NA} without a match); its mass
+(\code{shiftMass}; without a match, of the closest shift); the difference
+minus this mass (\code{shiftError}); the number of shifts within the
+tolerance (\code{nMatches}); and the integer matrix \code{counts} with the number
+of times each shift occurs. With \code{relativeTo = "all"}, only pairs with a
+match are returned.
 }
 \description{
 \code{matchShifts()} explains the distances between peaks. It takes the

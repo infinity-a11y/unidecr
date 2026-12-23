@@ -13,8 +13,9 @@
 #' building blocks that are expected in the sample (for example a
 #' subunit and a ligand), each with its mass and the possible number of
 #' copies, it computes the mass of every combination and assigns to each
-#' peak the combination with the closest mass, if it lies within the
-#' tolerance. This is the matching of UniDec's *Mass and Oligomer Tools*.
+#' peak a combination that lies within the tolerance, by default the one
+#' with the closest mass. This is the matching of UniDec's *Mass and
+#' Oligomer Tools*.
 #'
 #' For a [UniDecResult], the matches are stored in the result and
 #' [massPeaks()] returns them as further columns. Matching again replaces
@@ -50,6 +51,23 @@
 #' above 1 means that the mass alone does not decide between them. List
 #' them with `candidates = "all"`.
 #'
+#' `prefer` sets which of them gives the label:
+#'
+#' - `"closest"` (default): the closest mass, as in UniDec;
+#' - `"fewest"`: the smallest total number of copies, then the closest
+#'   mass. Prefers simple explanations;
+#' - `"listed"`: the order of the rows in `species`, with the preferred
+#'   building blocks first. The combination with the fewest copies of the
+#'   last building block wins, then with the fewest of the one before it,
+#'   and so on.
+#'
+#' For example, with a protein of 20,000 Da and ligands of 133 and 267 Da
+#' (in this order), a peak at 20,266.2 Da fits the protein with two copies
+#' of the first ligand (0.2 Da off) or one copy of the second (0.8 Da
+#' off). `"closest"` and `"listed"` choose the first, `"fewest"` the
+#' second. The rule never makes a match out of a combination outside the
+#' tolerance, and it does not change `nMatches`.
+#'
 #' @param object a [UniDecResult], or a `numeric` vector of masses in Da.
 #'
 #' @param species `data.frame` of building blocks, see below.
@@ -65,9 +83,13 @@
 #' @param combine `logical(1)`, combine different building blocks
 #'     (default `TRUE`) or take each one alone (`FALSE`).
 #'
-#' @param candidates for `numeric` masses: `"closest"` (default) for one
-#'     row per mass with the closest species, or `"all"` for one row per
-#'     mass and species within the tolerance, closest first.
+#' @param prefer `character(1)`, which species gives the label if several
+#'     lie within the tolerance: `"closest"` (default), `"fewest"` or
+#'     `"listed"`, see *Ambiguous matches*.
+#'
+#' @param candidates for `numeric` masses: `"best"` (default) for one row
+#'     per mass with the preferred species, or `"all"` for one row per
+#'     mass and species within the tolerance, the preferred one first.
 #'
 #' @param ... ignored.
 #'
@@ -77,9 +99,9 @@
 #'
 #' - `species`: the label, for example `"2 x A + L"`; `NA` without a
 #'   match;
-#' - `matchMass`, `matchError`, `matchPpm`: the mass of the closest
-#'   species, and the mass of the peak minus this mass in Da and in ppm.
-#'   As in UniDec, these are also given for peaks without a match;
+#' - `matchMass`, `matchError`, `matchPpm`: the mass of the species, and
+#'   the mass of the peak minus this mass in Da and in ppm. As in UniDec,
+#'   peaks without a match show the values of the closest species;
 #' - `nMatches`: the number of species within the tolerance;
 #' - `counts`: an integer matrix with the number of copies of each
 #'   building block (one column per building block); `NA` without a
@@ -104,6 +126,12 @@
 #' m
 #' m$counts
 #'
+#' ## Two ways to read one peak.
+#' species <- data.frame(name = c("P", "L1", "L2"),
+#'     mass = c(20000, 133, 267), min = c(1, 0, 0), max = c(1, 3, 3))
+#' matchSpecies(20266.2, species, tolerance = 2, candidates = "all")
+#' matchSpecies(20266.2, species, tolerance = 2, prefer = "fewest")$species
+#'
 #' ## The same on a deconvolved spectrum.
 #' mz <- seq(900, 2200, by = 0.5)
 #' centres <- (20000 + 10:20 * 1.007276467) / 10:20
@@ -111,7 +139,8 @@
 #'     exp(-(mz - m)^2 / (2 * 1.5^2))))
 #' res <- deconvolute(cbind(mz = mz, intensity = intensity),
 #'     UniDecParam(chargeRange = c(5, 30), massRange = c(10000, 30000)))
-#' res <- matchSpecies(res, species, tolerance = 20)
+#' protein <- data.frame(name = "protein", mass = 20000, max = 2)
+#' res <- matchSpecies(res, protein, tolerance = 20)
 #' massPeaks(res)[, c("mass", "species", "matchError", "nMatches")]
 #'
 #' @name matchSpecies
@@ -121,27 +150,31 @@ NULL
 #'
 #' @exportMethod matchSpecies
 setMethod("matchSpecies", "numeric", function(object, species, tolerance,
-    ppm = 0, combine = TRUE, candidates = c("closest", "all"), ...) {
+    ppm = 0, combine = TRUE, prefer = c("closest", "fewest", "listed"),
+    candidates = c("best", "all"), ...) {
+    prefer <- match.arg(prefer)
     candidates <- match.arg(candidates)
     .checkMasses(object)
     cand <- .massCombinations(species, combine, "species")
     tol <- .matchTolerance(object, tolerance, ppm)
-    if (candidates == "closest")
+    if (candidates == "best")
         return(cbind(DataFrame(mass = as.numeric(object)),
-            .closestMatches(object, cand, tol)))
-    .allMatches(object, cand, tol)
+            .bestMatches(object, cand, tol, prefer)))
+    .allMatches(object, cand, tol, prefer)
 })
 
 #' @rdname matchSpecies
 #'
 #' @exportMethod matchSpecies
 setMethod("matchSpecies", "UniDecResult", function(object, species,
-    tolerance, ppm = 0, combine = TRUE, ...) {
+    tolerance, ppm = 0, combine = TRUE,
+    prefer = c("closest", "fewest", "listed"), ...) {
+    prefer <- match.arg(prefer)
     cand <- .massCombinations(species, combine, "species")
     object@results <- lapply(object@results, function(r) {
         m <- .peakTable(r$peaks)$mass
-        r$matches <- .closestMatches(m, cand,
-            .matchTolerance(m, tolerance, ppm))
+        r$matches <- .bestMatches(m, cand,
+            .matchTolerance(m, tolerance, ppm), prefer)
         r
     })
     object
@@ -185,16 +218,21 @@ setMethod("matchSpecies", "UniDecResult", function(object, species,
 #' @param combine `logical(1)`, also consider sums of different shifts
 #'     (default `TRUE`).
 #'
+#' @param prefer `character(1)`, which shift gives the label if several
+#'     lie within the tolerance: `"closest"` (default), `"fewest"` or
+#'     `"listed"`, as in [matchSpecies()].
+#'
 #' @param ... ignored.
 #'
 #' @return A `DataFrame` with one row per pair of peaks: for a
 #'     `UniDecResult` the `spectrumIndex`; the mass of the lighter
 #'     (`massFrom`) and heavier peak (`massTo`); their `difference`; the
-#'     label of the closest `shift` (`NA` without a match); its mass
-#'     (`shiftMass`); the difference minus this mass (`shiftError`); the
-#'     number of shifts within the tolerance (`nMatches`); and the integer
-#'     matrix `counts` with the number of times each shift occurs. With
-#'     `relativeTo = "all"`, only pairs with a match are returned.
+#'     label of the `shift` (`NA` without a match); its mass
+#'     (`shiftMass`; without a match, of the closest shift); the difference
+#'     minus this mass (`shiftError`); the number of shifts within the
+#'     tolerance (`nMatches`); and the integer matrix `counts` with the number
+#'     of times each shift occurs. With `relativeTo = "all"`, only pairs with a
+#'     match are returned.
 #'
 #' @seealso [matchSpecies()]
 #'
@@ -218,11 +256,14 @@ NULL
 #'
 #' @exportMethod matchShifts
 setMethod("matchShifts", "numeric", function(object, shifts, tolerance,
-    relativeTo = c("previous", "all"), combine = TRUE, ...) {
+    relativeTo = c("previous", "all"), combine = TRUE,
+    prefer = c("closest", "fewest", "listed"), ...) {
     relativeTo <- match.arg(relativeTo)
+    prefer <- match.arg(prefer)
     .checkMasses(object)
     cand <- .massCombinations(shifts, combine, "shifts")
-    .shiftTable(as.numeric(object), NULL, cand, tolerance, relativeTo)
+    .shiftTable(as.numeric(object), NULL, cand, tolerance, relativeTo,
+        prefer)
 })
 
 #' @rdname matchShifts
@@ -230,17 +271,20 @@ setMethod("matchShifts", "numeric", function(object, shifts, tolerance,
 #' @exportMethod matchShifts
 setMethod("matchShifts", "UniDecResult", function(object, shifts,
     tolerance, relativeTo = c("previous", "highest", "all"),
-    combine = TRUE, ...) {
+    combine = TRUE, prefer = c("closest", "fewest", "listed"), ...) {
     relativeTo <- match.arg(relativeTo)
+    prefer <- match.arg(prefer)
     cand <- .massCombinations(shifts, combine, "shifts")
     out <- lapply(seq_along(object@results), function(i) {
         p <- .peakTable(object@results[[i]]$peaks)
-        d <- .shiftTable(p$mass, p$height, cand, tolerance, relativeTo)
+        d <- .shiftTable(p$mass, p$height, cand, tolerance, relativeTo,
+            prefer)
         cbind(DataFrame(spectrumIndex = rep(i, nrow(d))), d)
     })
     if (!length(out))
         out <- list(cbind(DataFrame(spectrumIndex = integer()),
-            .shiftTable(numeric(), NULL, cand, tolerance, "previous")))
+            .shiftTable(numeric(), NULL, cand, tolerance, relativeTo,
+                prefer)))
     do.call(rbind, out)
 })
 
@@ -347,29 +391,46 @@ setMethod("matchShifts", "UniDecResult", function(object, shifts,
     tolerance + abs(mass) * ppm * 1e-6
 }
 
-## The closest combination for each mass (of several equally close ones
-## the first in UniDec's order), a match if closer than `tol`.
-.closestMatches <- function(mass, cand, tol) {
+## The combinations closer than `tol`, as indices into `cand`, the
+## preferred one first. `d` holds the absolute errors of all of them.
+## Combinations that the rule leaves tied stay in UniDec's order. For
+## "fewest", errors are rounded, so that floating-point noise does not
+## decide between equally close masses.
+.rankMatches <- function(d, tol, cand, prefer) {
+    h <- which(d < tol)
+    if (length(h) < 2L)
+        return(h)
+    counts <- cand$counts[h, , drop = FALSE]
+    keys <- switch(prefer,
+        closest = list(d[h]),
+        fewest = list(rowSums(counts), round(d[h], 6L)),
+        listed = lapply(rev(seq_len(ncol(counts))),
+            function(j) counts[, j]))
+    h[do.call(order, keys)]
+}
+
+## The preferred combination for each mass; without one closer than `tol`
+## the closest mass, but no counts.
+.bestMatches <- function(mass, cand, tol, prefer) {
     n <- length(mass)
     best <- integer(n)
     nm <- integer(n)
     for (i in seq_len(n)) {
         d <- abs(mass[i] - cand$mass)
-        best[i] <- which.min(d)
-        nm[i] <- sum(d < tol[i])
+        h <- .rankMatches(d, tol[i], cand, prefer)
+        nm[i] <- length(h)
+        best[i] <- if (nm[i]) h[1L] else which.min(d)
     }
     counts <- cand$counts[best, , drop = FALSE]
     counts[nm == 0L, ] <- NA_integer_
     .matchTable(mass, cand$mass[best], counts, nm)
 }
 
-## Every combination closer than `tol`, one row each, closest first.
-.allMatches <- function(mass, cand, tol) {
-    hits <- lapply(seq_along(mass), function(i) {
-        d <- abs(mass[i] - cand$mass)
-        h <- which(d < tol[i])
-        h[order(d[h])]
-    })
+## Every combination closer than `tol`, one row each, the preferred one
+## first.
+.allMatches <- function(mass, cand, tol, prefer) {
+    hits <- lapply(seq_along(mass), function(i)
+        .rankMatches(abs(mass[i] - cand$mass), tol[i], cand, prefer))
     nm <- lengths(hits)
     idx <- rep(seq_along(mass), nm)
     h <- as.integer(unlist(hits))
@@ -388,10 +449,11 @@ setMethod("matchShifts", "UniDecResult", function(object, shifts,
 }
 
 ## The table of matchShifts() for the peaks of one spectrum.
-.shiftTable <- function(mass, height, cand, tolerance, relativeTo) {
+.shiftTable <- function(mass, height, cand, tolerance, relativeTo,
+    prefer) {
     p <- .peakPairs(mass, height, relativeTo)
     d <- mass[p$to] - mass[p$from]
-    m <- .closestMatches(d, cand, .matchTolerance(d, tolerance))
+    m <- .bestMatches(d, cand, .matchTolerance(d, tolerance), prefer)
     out <- DataFrame(massFrom = mass[p$from], massTo = mass[p$to],
         difference = d, shift = m$species, shiftMass = m$matchMass,
         shiftError = m$matchError, nMatches = m$nMatches)

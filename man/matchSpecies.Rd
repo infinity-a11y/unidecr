@@ -14,11 +14,20 @@ matchSpecies(object, species, tolerance, ...)
   tolerance,
   ppm = 0,
   combine = TRUE,
-  candidates = c("closest", "all"),
+  prefer = c("closest", "fewest", "listed"),
+  candidates = c("best", "all"),
   ...
 )
 
-\S4method{matchSpecies}{UniDecResult}(object, species, tolerance, ppm = 0, combine = TRUE, ...)
+\S4method{matchSpecies}{UniDecResult}(
+  object,
+  species,
+  tolerance,
+  ppm = 0,
+  combine = TRUE,
+  prefer = c("closest", "fewest", "listed"),
+  ...
+)
 }
 \arguments{
 \item{object}{a \link{UniDecResult}, or a \code{numeric} vector of masses in Da.}
@@ -38,9 +47,13 @@ in parts per million, added to \code{tolerance}. Default 0.}
 \item{combine}{\code{logical(1)}, combine different building blocks
 (default \code{TRUE}) or take each one alone (\code{FALSE}).}
 
-\item{candidates}{for \code{numeric} masses: \code{"closest"} (default) for one
-row per mass with the closest species, or \code{"all"} for one row per
-mass and species within the tolerance, closest first.}
+\item{prefer}{\code{character(1)}, which species gives the label if several
+lie within the tolerance: \code{"closest"} (default), \code{"fewest"} or
+\code{"listed"}, see \emph{Ambiguous matches}.}
+
+\item{candidates}{for \code{numeric} masses: \code{"best"} (default) for one row
+per mass with the preferred species, or \code{"all"} for one row per
+mass and species within the tolerance, the preferred one first.}
 }
 \value{
 For a \code{UniDecResult}, the same object with the matches. For
@@ -49,9 +62,9 @@ that \code{\link[=massPeaks]{massPeaks()}} shows after matching:
 \itemize{
 \item \code{species}: the label, for example \code{"2 x A + L"}; \code{NA} without a
 match;
-\item \code{matchMass}, \code{matchError}, \code{matchPpm}: the mass of the closest
-species, and the mass of the peak minus this mass in Da and in ppm.
-As in UniDec, these are also given for peaks without a match;
+\item \code{matchMass}, \code{matchError}, \code{matchPpm}: the mass of the species, and
+the mass of the peak minus this mass in Da and in ppm. As in UniDec,
+peaks without a match show the values of the closest species;
 \item \code{nMatches}: the number of species within the tolerance;
 \item \code{counts}: an integer matrix with the number of copies of each
 building block (one column per building block); \code{NA} without a
@@ -66,8 +79,9 @@ of the mass in \code{object}; masses without a match have no row.
 building blocks that are expected in the sample (for example a
 subunit and a ligand), each with its mass and the possible number of
 copies, it computes the mass of every combination and assigns to each
-peak the combination with the closest mass, if it lies within the
-tolerance. This is the matching of UniDec's \emph{Mass and Oligomer Tools}.
+peak a combination that lies within the tolerance, by default the one
+with the closest mass. This is the matching of UniDec's \emph{Mass and
+Oligomer Tools}.
 
 For a \link{UniDecResult}, the matches are stored in the result and
 \code{\link[=massPeaks]{massPeaks()}} returns them as further columns. Matching again replaces
@@ -106,6 +120,24 @@ With many small building blocks, some combination fits almost every
 mass. \code{nMatches} counts the combinations within the tolerance: a value
 above 1 means that the mass alone does not decide between them. List
 them with \code{candidates = "all"}.
+
+\code{prefer} sets which of them gives the label:
+\itemize{
+\item \code{"closest"} (default): the closest mass, as in UniDec;
+\item \code{"fewest"}: the smallest total number of copies, then the closest
+mass. Prefers simple explanations;
+\item \code{"listed"}: the order of the rows in \code{species}, with the preferred
+building blocks first. The combination with the fewest copies of the
+last building block wins, then with the fewest of the one before it,
+and so on.
+}
+
+For example, with a protein of 20,000 Da and ligands of 133 and 267 Da
+(in this order), a peak at 20,266.2 Da fits the protein with two copies
+of the first ligand (0.2 Da off) or one copy of the second (0.8 Da
+off). \code{"closest"} and \code{"listed"} choose the first, \code{"fewest"} the
+second. The rule never makes a match out of a combination outside the
+tolerance, and it does not change \code{nMatches}.
 }
 
 \examples{
@@ -116,6 +148,12 @@ m <- matchSpecies(c(20001, 41003, 30000), species, tolerance = 10)
 m
 m$counts
 
+## Two ways to read one peak.
+species <- data.frame(name = c("P", "L1", "L2"),
+    mass = c(20000, 133, 267), min = c(1, 0, 0), max = c(1, 3, 3))
+matchSpecies(20266.2, species, tolerance = 2, candidates = "all")
+matchSpecies(20266.2, species, tolerance = 2, prefer = "fewest")$species
+
 ## The same on a deconvolved spectrum.
 mz <- seq(900, 2200, by = 0.5)
 centres <- (20000 + 10:20 * 1.007276467) / 10:20
@@ -123,7 +161,8 @@ intensity <- rowSums(sapply(centres, function(m)
     exp(-(mz - m)^2 / (2 * 1.5^2))))
 res <- deconvolute(cbind(mz = mz, intensity = intensity),
     UniDecParam(chargeRange = c(5, 30), massRange = c(10000, 30000)))
-res <- matchSpecies(res, species, tolerance = 20)
+protein <- data.frame(name = "protein", mass = 20000, max = 2)
+res <- matchSpecies(res, protein, tolerance = 20)
 massPeaks(res)[, c("mass", "species", "matchError", "nMatches")]
 
 }

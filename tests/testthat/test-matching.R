@@ -40,6 +40,41 @@ test_that("candidates = \"all\" lists every species, closest first", {
     expect_identical(dim(none), c(0L, ncol(m)))
 })
 
+test_that("prefer sets which of several species gives the label", {
+    ## Two readings of one peak, 0.2 and 0.8 Da off.
+    sp <- data.frame(name = c("P", "L1", "L2"),
+        mass = c(20000, 133, 267), min = c(1, 0, 0), max = c(1, 3, 3))
+    f <- function(x, prefer, ...)
+        matchSpecies(x, sp, 2, prefer = prefer, ...)
+    expect_identical(f(20266.2, "closest")$species, "P + 2 x L1")
+    expect_identical(f(20266.2, "fewest")$species, "P + L2")
+    expect_identical(f(20266.2, "listed")$species, "P + 2 x L1")
+    expect_equal(f(20266.2, "fewest")$matchError, -0.8)
+    expect_identical(f(20266.2, "fewest")$nMatches, 2L)
+    ## The order of the rows decides for "listed", not the mass.
+    expect_identical(matchSpecies(20266.2, sp[c(1L, 3L, 2L), ], 2,
+        prefer = "listed")$species, "P + L2")
+    expect_identical(f(20266.2, "fewest", candidates = "all")$species,
+        c("P + L2", "P + 2 x L1"))
+    ## Same number of copies: the closest mass decides.
+    s2 <- data.frame(name = c("A", "B"), mass = c(100, 103))
+    expect_identical(matchSpecies(102, s2, 5, prefer = "fewest")$species,
+        "B")
+    ## A rule never accepts a species outside the tolerance.
+    for (p in c("closest", "fewest", "listed")) {
+        m <- f(20300, p)
+        expect_identical(m$species, NA_character_)
+        expect_equal(m$matchMass, 20267)
+        expect_identical(f(20267.9, p)$nMatches, 2L)
+    }
+    expect_error(f(1, "heaviest"), "should be one of")
+    sh <- sp[-1L, ]
+    expect_identical(matchShifts(c(20000, 20266.2), sh, 2)$shift,
+        "2 x L1")
+    expect_identical(matchShifts(c(20000, 20266.2), sh, 2,
+        prefer = "fewest")$shift, "L2")
+})
+
 test_that("combine = FALSE takes each building block alone", {
     sp <- data.frame(name = c("A", "B"), mass = c(1000, 300),
         min = c(1, 2), max = c(2, 3))
@@ -76,6 +111,12 @@ test_that("matches are stored in a UniDecResult", {
     sp <- data.frame(name = c("A", "gap"), mass = c(18000, 2000))
     m <- matchSpecies(r, sp, tolerance = 50)
     expect_true(validObject(m))
+    two <- data.frame(name = c("A", "half"), mass = c(18010, 9000),
+        max = c(1, 2))
+    expect_identical(massPeaks(matchSpecies(r[2L], two, 50,
+        prefer = "fewest"))$species, "A")
+    expect_identical(massPeaks(matchSpecies(r[2L], two, 50))$species,
+        "2 x half")
     pk <- massPeaks(m)
     expect_identical(pk[, colnames(before)], before)
     expect_identical(pk$species, c("A + gap", "A"))
