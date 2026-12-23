@@ -1,5 +1,5 @@
 ## Parity of the species matching with Python UniDec's Mass and Oligomer
-## Tools, on the peak masses of the reference spectra (D-012).
+## Tools, on the peak masses of the reference spectra.
 
 for (nm in .parityMatchCases()) {
     test_that(paste("species matching equals Python UniDec:", nm), {
