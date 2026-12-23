@@ -1,3 +1,20 @@
+# unidecr 0.99.24
+
+- `deconvolute()` warns if the polarity stored in the spectra and the
+  sign of `adductMass` disagree. Before, negative-mode spectra gave
+  masses about 2 Da per charge too low with the default settings,
+  without a notice. The sign is never changed for you.
+- `massPeaks()` has new columns, computed as in UniDec's peak export:
+  the area of each peak (`area`), its centre of gravity (`centroid`),
+  the average charge and its spread (`avgCharge`, `sdCharge`), and how
+  far the charge states disagree about the mass (`sdMass`).
+  `massSpectra(type = "peaks")` has them as peaks variables.
+- `UniDecParam(integrationRange = )` sets the masses over which areas
+  are taken (UniDec's `integratelb` and `integrateub`); by default the
+  peak window on either side.
+- `make_references.py --params` writes reference values of Python UniDec
+  for the new columns; unidecr gives the same values.
+
 # unidecr 0.99.23
 
 - New `plotChargeLadder()`: the charge-state ladder of each mass peak on

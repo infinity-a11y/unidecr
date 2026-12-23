@@ -107,7 +107,8 @@ flowchart TB
         K1[".pickPeaks(x, method)<br/>unidec (default) or localMaxima"]:::exists
         K2[".normalizePeaks"]:::exists
         K3[".peaksFwhm"]:::exists
-        K1 --> K2 --> K3
+        K4[".measurePeaks<br/>area, centroid, average charge,<br/>spread between charge states"]:::exists
+        K1 --> K2 --> K3 --> K4
     end
 
     subgraph scores["Scoring (port of Python engine.dscore)"]

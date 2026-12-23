@@ -129,6 +129,20 @@ massPeaks(res)
 ```
 
 The mass of GroEL comes out at about 801 kDa, with a DScore close to 1.
+Besides the mass (`mass`, the highest point of the peak) and the height,
+the table gives:
+
+- `area`, the area of the peak, which compares peaks of different width
+    better than the height does. The setting `integrationRange` sets the
+    masses it covers. Heights and areas are relative; the largest is 100.
+- `centroid`, the centre of gravity of the peak.
+- `avgCharge` and `sdCharge`, the average charge state and its spread.
+- `sdMass`, how far the charge states disagree about the mass. Every
+    charge state gives its own estimate of the mass, so a large spread is
+    a sign that the settings or the assignment are wrong.
+
+`?UniDecResult` describes all columns.
+
 `plotUniDec()` shows the preprocessed spectrum with UniDec's fit, the
 mass distribution and the charge states that make up each mass.
 
@@ -168,16 +182,22 @@ massPeaks(res2)[, c("mass", "height", "dScore")]
 The peak width (`peakWidth`, the width of a single charge state peak in
 m/z) matters. The GroEL peaks are several m/z wide; with UniDec's
 default of 0.85 the deconvolution assigns the signal to a wrong mass,
-and the scores drop. Low DScores and UniScores are the signal to check
-the settings.
+the charge states disagree about it (`sdMass`), and the scores drop. Low
+DScores and UniScores are the signal to check the settings.
 
 ```{r param3}
 res2b <- deconvolute(sp, UniDecParam(mzRange = c(10600, 13100),
     backgroundWidth = 100, chargeRange = c(50, 90),
     massRange = c(1e5, 2e6), massBinSize = 100, peakWindow = 50000))
-massPeaks(res2b)[, c("mass", "dScore")]
+massPeaks(res2b)[, c("mass", "sdMass", "dScore")]
 uniScore(res2b)
 ```
+
+In negative mode, ions have lost protons instead of gaining them. Set
+`adductMass = -1.007276467` for such spectra; with the default, every
+mass comes out about 2 Da per charge too low. `deconvolute()` warns if
+the spectra variable `polarity` does not fit the sign of `adductMass`.
+Text files carry no polarity, so nothing can be checked for them.
 
 Besides UniDec's own methods, the smoothing, background subtraction and
 peak picking can use methods from `r Biocpkg("MsCoreUtils")`, chosen with
