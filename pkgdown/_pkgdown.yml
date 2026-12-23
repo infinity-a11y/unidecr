@@ -20,6 +20,7 @@ reference:
       Run UniDec on spectra and hold its results.
     contents:
       - deconvolute
+      - combineScans
       - UniDecResult
       - preprocessUniDec
   - title: Several samples
@@ -27,6 +28,12 @@ reference:
       Compare species across samples.
     contents:
       - quantify
+  - title: Interpretation
+    desc: >
+      Name the peaks and explain the distances between them.
+    contents:
+      - matchSpecies
+      - matchShifts
   - title: Plots
     desc: >
       ggplot2 plots of UniDec results.
@@ -36,10 +43,12 @@ reference:
       - plotStacked
   - title: Parameters
     desc: >
-      Settings of the UniDec workflow and import and export of UniDec
+      Settings of the UniDec workflow, starting values, and import and export of UniDec
       configuration files.
     contents:
       - UniDecParam
+      - presetUniDecParam
+      - suggestPeakWidth
   - title: Toolchain checks
     desc: >
       Functions that confirm the compiled code and the FFTW library

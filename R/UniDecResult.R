@@ -44,36 +44,74 @@
 #'   m/z (plotting, `combineSpectra()`, export, ...). Spectra variables
 #'   `uniScore` and `rSquared` hold the fit statistics.
 #'   `type = "peaks"` returns the picked peaks instead, as centroided
-#'   spectra (mass, height), with the peak scores (`dScore`, `uScore`,
-#'   `mScore`, `csScore`, `fScore`) and the peak width (`fwhm`) as peaks
+#'   spectra (mass, height), with the numeric values and scores of
+#'   `massPeaks()` (`area` to `sdMass`, `dScore` to `fScore`) as peaks
 #'   variables.
 #' - `massPeaks(object, spectraVariables = character())`: a
 #'   `DataFrame` with one row per peak of all spectra: `spectrumIndex`
 #'   (position of the spectrum in `object`), the spectra variables of
 #'   the input named in `spectraVariables` (for example a sample name
 #'   stored as a spectra variable),
-#'   `mass`, `height`, the full width at half maximum (`fwhm`) and its
+#'   `mass`, `height`, the values described in section *Peak values*
+#'   (`area`, `centroid`, `avgCharge`, `sdCharge`, `sdMass`), the full
+#'   width at half maximum (`fwhm`) and its
 #'   bounds (`fwhmLow`, `fwhmHigh`), `badFwhm` (`TRUE` if the width could
 #'   not be measured on both sides), the DScore (`dScore`) and its
 #'   components: uniqueness and fit (`uScore`), mass peak shape
 #'   (`mScore`), charge state distribution (`csScore`) and FWHM
-#'   (`fScore`).
+#'   (`fScore`). After [matchSpecies()], further columns name the
+#'   species of each peak (`species`, `matchMass`, `matchError`,
+#'   `matchPpm`, `nMatches`, `counts`).
 #' - `uniScore(object)`, `rSquared(object)`: `numeric`, one value per
 #'   spectrum: UniDec's UniScore and the R-squared of the fit.
 #' - `param(object)`: the [UniDecParam] used.
 #' - `object[i]`: the results of spectra `i` only.
 #'
+#' @section Peak values:
+#'
+#' Besides mass and height, `massPeaks()` gives for each peak, computed
+#' as in UniDec's peak export:
+#'
+#' - `area`: the area of the mass distribution around the peak. The
+#'   setting `integrationRange` of [UniDecParam] sets the masses it
+#'   covers; by default they reach `peakWindow` to either side, which
+#'   includes neighbouring peaks that are closer than that. Like the
+#'   heights, areas are relative: with the default `peakNorm`, the
+#'   largest area of a spectrum is 100. Areas compare peaks of different
+#'   width better than heights do.
+#' - `centroid`: the centre of gravity (Da) of the peak within its full
+#'   width at half maximum. Unlike `mass`, the highest point, it is not
+#'   tied to the mass bins.
+#' - `avgCharge`, `sdCharge`: the average charge state of the peak and
+#'   its standard deviation, weighted by the deconvolved intensity at
+#'   each charge state. Charges are positive numbers in negative mode
+#'   too.
+#' - `sdMass`: how far the charge states disagree about the mass (Da):
+#'   the intensity-weighted standard deviation of the mass at which each
+#'   charge state has its maximum. A large value points to a wrong peak
+#'   width, wrong charges or overlapping species. It is made of whole
+#'   mass bins, so it is 0 if all charge states agree on the bin, and
+#'   values below `massBinSize` are not resolved. For weak peaks it is
+#'   only a rough guide: rounding differences between computers can move
+#'   it by a few mass bins. It does not include
+#'   errors that all charge states share, such as the m/z calibration,
+#'   and is not the width of the peak.
+#'
+#' A value that has no signal to be computed from is `NA`.
+#'
 #' @section Picking peaks again:
 #'
 #' `pickPeaks(object, param)` picks and scores the peaks of every
 #' spectrum again with the peak settings of `param` (`peakMethod`,
-#' `peakWindow`, `peakThreshold`, `normThresh`, `peakNorm` and the
-#' `"localMaxima"` settings), from the stored mass distributions and
-#' grids, without running the deconvolution again. All other settings of
+#' `peakWindow`, `peakThreshold`, `normThresh`, `peakNorm`,
+#' `integrationRange` and the `"localMaxima"` settings), from the stored
+#' mass distributions and grids, without running the deconvolution
+#' again. All other settings of
 #' `param` must equal those of `param(object)`; to change them, run
 #' [deconvolute()] again. The result stores `param`. This needs the
 #' charge state grids, so it fails on results made with
-#' `keepGrids = FALSE`.
+#' `keepGrids = FALSE`. Matches from [matchSpecies()] are dropped; match
+#' the new peaks again.
 #'
 #' @param x,object a `UniDecResult`.
 #'
@@ -93,7 +131,7 @@
 #' @return See section *Accessors*. `UniDecResult()` returns an empty
 #'     `UniDecResult`.
 #'
-#' @seealso [deconvolute()], [UniDecParam()]
+#' @seealso [deconvolute()], [UniDecParam()], [matchSpecies()]
 #'
 #' @examples
 #' UniDecResult()
@@ -131,7 +169,9 @@ NULL
 #'     preprocessed spectrum (`processed`), the mass distribution
 #'     (`mass`), the fit (`fit`, `baseline`), the peaks (`peaks`), the fit
 #'     statistics (`rsquared`, `uniscore`, `error`, `iterations`), and the
-#'     charge states and grids (`charges`, `mzgrid`, `massgrid`).
+#'     charge states and grids (`charges`, `mzgrid`, `massgrid`). After
+#'     [matchSpecies()] also a `DataFrame` with one row per peak
+#'     (`matches`).
 #'
 #' @slot provenance `list` with the versions of unidecr, the vendored
 #'     UniDec code and FFTW, the date of the run, and the number of
@@ -306,6 +346,9 @@ setMethod("massPeaks", "UniDecResult", function(object,
     if (!length(pk))
         pk <- list(cbind(spectrumIndex = integer(), .peakTable(NULL)))
     out <- DataFrame(do.call(rbind, pk), check.names = FALSE)
+    m <- lapply(object@results, function(r) r$matches)
+    if (length(m) && !is.null(m[[1L]]))
+        out <- cbind(out, do.call(rbind, m))
     if (length(spectraVariables)) {
         sv <- spectraData(object@spectra, columns = spectraVariables)
         out <- cbind(out[, "spectrumIndex", drop = FALSE],
@@ -359,18 +402,21 @@ setMethod("pickPeaks", "UniDecResult", function(object,
         noise = param@noise, snr = param@snr, k = param@k)
     r$peaks <- pk$peaks
     r$uniscore <- pk$uniscore
+    r$matches <- NULL
     r
 }
 
 ## Peak table columns: public name = internal name of .scorePeaks().
-.PEAK_COLUMNS <- c(mass = "mass", height = "height", fwhm = "errorFWHM",
+.PEAK_COLUMNS <- c(mass = "mass", height = "height", area = "area",
+    centroid = "centroid", avgCharge = "avgCharge",
+    sdCharge = "sdCharge", sdMass = "sdMass", fwhm = "errorFWHM",
     fwhmLow = "fwhmLow", fwhmHigh = "fwhmHigh", badFwhm = "badFWHM",
     dScore = "dscore", uScore = "uscore", mScore = "mscore",
     csScore = "cs_score", fScore = "fscore")
 
 ## Numeric peak variables of massSpectra(type = "peaks").
-.PEAK_SCORE_VARIABLES <- c("fwhm", "dScore", "uScore", "mScore",
-    "csScore", "fScore")
+.PEAK_SCORE_VARIABLES <- c("area", "centroid", "avgCharge", "sdCharge",
+    "sdMass", "fwhm", "dScore", "uScore", "mScore", "csScore", "fScore")
 
 ## The peaks of one spectrum with the public column names. Columns that
 ## the peak picking did not produce (no peaks found) are NA.
@@ -427,10 +473,17 @@ setMethod("pickPeaks", "UniDecResult", function(object,
 #' [UniDecParam] object. The result is a [UniDecResult].
 #'
 #' Each spectrum is deconvolved on its own. To deconvolve the sum of
-#' several scans, combine them first, for example with
-#' `Spectra::combineSpectra()`. Any processing steps queued on the
-#' `Spectra` (for example with `Spectra::addProcessing()`) are applied
-#' before UniDec's own preprocessing.
+#' several scans, combine them first with [combineScans()]. Any
+#' processing steps queued on the `Spectra` (for example with
+#' `Spectra::addProcessing()`) are applied before UniDec's own
+#' preprocessing.
+#'
+#' If the spectra variable `polarity` is set (0 negative, 1 positive),
+#' `deconvolute()` checks it against the sign of the parameter
+#' `adductMass` and warns if they disagree, because every mass would then
+#' be off by about 2 Da per charge. It does not change the sign. UniDec
+#' itself sets the sign from the polarity in the file. A matrix or data
+#' frame has no polarity, so nothing is checked.
 #'
 #' A numeric matrix or data frame with columns `mz` and `intensity` (or
 #' any two columns, in that order) is treated as one spectrum.
@@ -551,6 +604,7 @@ setMethod("deconvolute", c("Spectra", "UniDecParam"), function(object,
             "only once")
     pks <- as.list(peaksData(object, columns = c("mz", "intensity")))
     .checkNotEmpty(pks)
+    .checkPolarity(object$polarity, param@adductMass)
     sp <- .splitCores(length(pks), cores, BPPARAM)
     ## Forked workers must not inherit OpenMP threads of this process.
     if (sp$workers > 1L)
@@ -592,6 +646,22 @@ setMethod("deconvolute", c("data.frame", "UniDecParam"), function(object,
             "points (first: ", empty[1L], "); remove them first, for ",
             "example with Spectra::filterEmptySpectra()", call. = FALSE)
     invisible(TRUE)
+}
+
+## Warn if the polarity of a spectrum (0 negative, 1 positive; anything
+## else is unknown) and the sign of the adduct mass disagree.
+.checkPolarity <- function(polarity, adductMass) {
+    wrong <- which(polarity == if (adductMass > 0) 0L else 1L)
+    if (adductMass == 0 || !length(wrong))
+        return(invisible(TRUE))
+    mode <- if (adductMass > 0) "negative" else "positive"
+    warning(length(wrong), " of ", length(polarity), " spectra are in ",
+        mode, " mode (first: ", wrong[1L], "), but 'adductMass' is ",
+        .formatSlot(adductMass), ", so their masses are off by about ",
+        .formatSlot(signif(2 * abs(adductMass), 3L)), " Da per charge; ",
+        "use adductMass = ", .formatSlot(-adductMass), " for ", mode,
+        " mode", call. = FALSE)
+    invisible(FALSE)
 }
 
 ## Raise the first error of a spectrum itself instead of BiocParallel's

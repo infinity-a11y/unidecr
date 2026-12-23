@@ -64,6 +64,7 @@ flowchart TB
     subgraph api["User entry point"]
         direction TB
         A1["deconvolute(object, param, ..., BPPARAM)<br/>S4 generic; methods: Spectra, matrix, data.frame"]:::exists
+        A2["combineScans(object, f, mzBinSize, FUN)<br/>optional, before A1: one spectrum per sample"]:::exists
     end
 
     subgraph params["Parameters"]
@@ -71,6 +72,8 @@ flowchart TB
         P1["UniDecParam(...)<br/>S4 class (ProtGenerics Param),<br/>constructor, validity, show"]:::exists
         P2["readUniDecConfig(file)<br/>config.dat to UniDecParam"]:::exists
         P3["writeUniDecConfig(object, file)<br/>UniDecParam to config.dat"]:::exists
+        P5["suggestPeakWidth(object, param)<br/>UniDec's automatic peak width,<br/>with a check of the fit"]:::exists
+        P6["presetUniDecParam(preset, ...)<br/>UniDec's Presets menu"]:::exists
         P4[".paramToConfig / .configToParam<br/>UniDecParam to and from keywords"]:::exists
     end
 
@@ -107,7 +110,8 @@ flowchart TB
         K1[".pickPeaks(x, method)<br/>unidec (default) or localMaxima"]:::exists
         K2[".normalizePeaks"]:::exists
         K3[".peaksFwhm"]:::exists
-        K1 --> K2 --> K3
+        K4[".measurePeaks<br/>area, centroid, average charge,<br/>spread between charge states"]:::exists
+        K1 --> K2 --> K3 --> K4
     end
 
     subgraph scores["Scoring (port of Python engine.dscore)"]
@@ -141,6 +145,15 @@ flowchart TB
         Q4["assay area<br/>with the areas of massPeaks()"]:::planned
         Q2 --> Q3 --> Q1
         Q4 -.-> Q1
+    end
+
+    subgraph interpret["Interpretation (port of Python Mass and Oligomer Tools)"]
+        direction TB
+        I1["matchSpecies(object, species, tolerance)<br/>peaks to combinations of building blocks"]:::exists
+        I2["matchShifts(object, shifts, tolerance)<br/>differences between peaks to known shifts"]:::exists
+        I3[".massCombinations<br/>.rankMatches<br/>.bestMatches  .allMatches"]:::exists
+        I1 --> I3
+        I2 --> I3
     end
 
     subgraph plots["Plots (ggplot2)"]
@@ -184,6 +197,7 @@ flowchart TB
     api --> prep --> engine --> peaks --> scores --> result --> plots
     result --> samples
     params -.-> api
+    result --> interpret --> plots
 
     classDef exists fill:#c8e6c9,stroke:#2e7d32,color:#1b1b1b
     classDef experimental fill:#fff3c4,stroke:#b28704,color:#1b1b1b

@@ -74,9 +74,61 @@ PREP_VARIANTS = {
                            "reductionpercent": 20, "intthresh": 0.01}),
 }
 
+## Matching of peak masses to species (UniDec's Mass and Oligomer Tools).
+## Each case takes the masses of a reference peak list (or its own list)
+## and an oligomer table as UniDec holds it: base offset, mass, minimum
+## and maximum count, name. The masses of the building blocks are round
+## values near the real ones; the test compares arithmetic, not biology.
+## Written by --match to <out>/match/<name>/.
+MATCH_CASES = {
+    "adh_subunits": ("adh", False, 600.0, [
+        [0, 36850.0, 0, 5, "ADH"]]),
+    "hcd_mixed": ("groel_hcd", False, 1000.0, [
+        [0, 57200.0, 0, 14, "GroEL"], [0, 60.0, 0, 5, "adduct"]]),
+    "popc_mixed": ("popc_nanodisc", False, 30.0, [
+        [0, 22044.0, 2, 2, "MSP"], [0, 760.08, 60, 200, "POPC"],
+        [0, 21.98, 0, 10, "Na"]]),
+    "popc_isolated": ("popc_nanodisc", True, 200.0, [
+        [0, 760.08, 0, 250, "POPC"], [0, 44088.0, 0, 4, "MSP dimer"]]),
+    ## Ties (two B weigh as much as one A) and masses off every species.
+    "ties": ([1000.0, 1250.0, 1500.0, 2000.0, 700.0, 5000.0], False,
+             300.0, [[0, 1000.0, 0, 2, "A"], [0, 500.0, 0, 3, "B"],
+                     [0, 250.0, 0, 1, "C"]]),
+    ## Differences between consecutive peaks as masses: matchShifts().
+    "popc_shifts": ("diff:popc_nanodisc", False, 15.0, [
+        [0, 760.08, 0, 5, "POPC"], [0, 21.98, 0, 2, "Na"]]),
+}
+
+## UniDec's presets, by the name unidecr gives them, and the keywords
+## that at least one of them sets.
+PRESETS = {
+    "lowResNative": "default_low_res",
+    "highResNative": "default_high_res",
+    "nanodisc": "default_nanodisc",
+}
+PRESET_KEYWORDS = ["mzbins", "linflag", "adductmass", "startz", "endz",
+                   "masslb", "massub", "massbins", "mzsig", "psfun",
+                   "molig", "msig", "numit", "zzsig", "psig", "poolflag"]
+
 ## Per-peak fields written to peaks.tsv.
 PEAK_FIELDS = ["mass", "height", "errorFWHM", "dscore", "mscore", "uscore",
                "fscore", "cs_score"]
+
+## Peak values of UniDec's peak export (export_params()), written by
+## --params to <out>/<spectrum>/peakparams.tsv: columns of
+## eng.peakparams by position, then three areas. "area" uses the
+## automatic integration range (the peak window on either side) and
+## peaknorm 1, "areaRange" the range PARAM_RANGE (in mass bins, relative
+## to the peak) and "areaSum" the automatic range and peaknorm 2.
+PARAM_FIELDS = {"mass": 0, "avgCharge": 2, "sdCharge": 3, "centroid": 6,
+                "sdMass": 8}
+PARAM_RANGE = (-20, 10)
+
+## Spectra whose charge state grids are stored too (massgrid.txt.gz and
+## mzgrid.txt.gz: masses or m/z in rows, charge states in columns), so
+## that the values computed from them can be compared exactly. Only the
+## smallest; the other grids take megabytes.
+PARAM_GRIDS = ["groel"]
 
 ## float32 needs 9 significant digits to round-trip exactly; float64
 ## needs 17. Spectra that Python holds in double precision (raw and
@@ -300,6 +352,19 @@ def run_prep_variant(engine, example_dir, base, settings, outdir):
         shutil.rmtree(work, ignore_errors=True)
 
 
+def check_provenance(out, pyver):
+    """Stop unless the references were made with this Python UniDec."""
+    prov = {}
+    with open(os.path.join(out, "PROVENANCE")) as f:
+        for line in f:
+            if ":" in line:
+                k, v = line.split(":", 1)
+                prov[k.strip()] = v.strip()
+    if prov.get("PythonUniDec") != pyver:
+        sys.exit("Python UniDec is %s but the references were made with "
+                 "%s." % (pyver, prov.get("PythonUniDec")))
+
+
 def prep_main(args, root):
     """--prep: write the preprocessing variants to <out>/prep/.
 
@@ -308,15 +373,7 @@ def prep_main(args, root):
     import unidec
     from unidec import engine
     from unidec._version import __version__ as pyver
-    prov = {}
-    with open(os.path.join(args.out, "PROVENANCE")) as f:
-        for line in f:
-            if ":" in line:
-                k, v = line.split(":", 1)
-                prov[k.strip()] = v.strip()
-    if prov.get("PythonUniDec") != pyver:
-        sys.exit("Python UniDec is %s but the references were made with "
-                 "%s." % (pyver, prov.get("PythonUniDec")))
+    check_provenance(args.out, pyver)
     example_dir = os.path.join(os.path.dirname(unidec.__file__), "bin",
                                "Example Data")
     for name in sorted(PREP_VARIANTS):
@@ -338,6 +395,185 @@ def prep_main(args, root):
         f.write("Variants: %s\n" % ", ".join(sorted(PREP_VARIANTS)))
 
 
+def run_match_case(out, source, isolated, tolerance, table, outdir):
+    """Match one list of masses with UniDec; write input and result."""
+    from unidec import tools as ud
+    from unidec.modules import peakstructure, unidecstructure
+    if isinstance(source, str):
+        base = source.split(":")[-1]
+        with open(os.path.join(out, base, "peaks.tsv")) as f:
+            masses = [float(line.split("\t")[0])
+                      for line in f.readlines()[1:]]
+    else:
+        base, masses = "none", source
+
+    def as_peaks(x):
+        pks = peakstructure.Peaks()
+        pks.add_peaks(np.column_stack((x, np.ones(len(x)))))
+        return pks
+
+    if isinstance(source, str) and source.startswith("diff:"):
+        masses = list(as_peaks(masses).diffs_consecutive()[1:])
+    pks = as_peaks(masses)
+    oligos = np.array(table)
+    box = unidecstructure.OligomerContainer()
+    box.make_oligomers(isolated=isolated, oligomerlist=oligos)
+    masslist = np.array(box.oligomasslist)
+    names = np.array(box.oligonames)
+    _, numbers = ud.match(pks, masslist, names, oligos,
+                          tolerance=tolerance, return_numbers=True)
+    box.oligomasslist, box.oligonames = masslist, names
+    _, _, nmatches = box.get_alts(pks, tolerance=tolerance)
+
+    os.makedirs(outdir, exist_ok=True)
+    with open(os.path.join(outdir, "case.dcf"), "w") as f:
+        f.write("Base: %s\n" % base)
+        f.write("Isolated: %s\n" % str(isolated).upper())
+        f.write("Tolerance: %s\n" % (FMT_DOUBLE % tolerance))
+        f.write("Combinations: %d\n" % len(masslist))
+    with open(os.path.join(outdir, "species.tsv"), "w") as f:
+        f.write("name\tmass\tmin\tmax\n")
+        for row in table:
+            f.write("%s\t%s\t%d\t%d\n" % (row[4], FMT_DOUBLE % row[1],
+                                          row[2], row[3]))
+    with open(os.path.join(outdir, "matches.tsv"), "w") as f:
+        f.write("\t".join(["mass", "matchMass", "matchError", "nMatches",
+                           "label"] + ["n%d" % (i + 1)
+                                       for i in range(len(table))]) + "\n")
+        for p, n, alts in zip(pks.peaks, numbers, nmatches):
+            f.write("\t".join([FMT_DOUBLE % p.mass, FMT_DOUBLE % p.match,
+                               FMT_DOUBLE % p.matcherror, "%d" % alts,
+                               p.label.strip()]
+                              + ["%d" % v for v in n]) + "\n")
+
+
+def match_main(args):
+    """--match: write the matching cases to <out>/match/."""
+    from unidec._version import __version__ as pyver
+    check_provenance(args.out, pyver)
+    for name in sorted(MATCH_CASES):
+        source, isolated, tolerance, table = MATCH_CASES[name]
+        print("Matching case", name, flush=True)
+        run_match_case(args.out, source, isolated, tolerance, table,
+                       os.path.join(args.out, "match", name))
+    with open(os.path.join(args.out, "match", "PROVENANCE"), "w") as f:
+        f.write("Note: Written by tools/parity/make_references.py "
+                "--match; do not edit by hand.\n")
+        f.write("PythonUniDec: %s\n" % pyver)
+        f.write("Platform: %s %s\n" % (platform.system(),
+                                       platform.machine()))
+        f.write("Python: %s\n" % platform.python_version())
+        f.write("NumPy: %s\n" % np.__version__)
+        f.write("Created: %s\n" % datetime.date.today().isoformat())
+        f.write("Cases: %s\n" % ", ".join(sorted(MATCH_CASES)))
+
+
+def settings_main(args):
+    """--settings: write peak_width.tsv and presets.tsv to <out>.
+
+    peak_width.tsv: UniDec's automatic peak width on the stored
+    preprocessed spectra, and the width and squared error of each of the
+    three peak shapes in the window UniDec chose. presets.tsv: the
+    keywords that UniDec's presets set. Only Python code runs."""
+    from unidec import tools
+    from unidec._version import __version__ as pyver
+    from unidec.modules.unidecstructure import UniDecConfig
+    check_provenance(args.out, pyver)
+    fits = []
+    isolated_peak_fit = tools.isolated_peak_fit
+
+    def record(x, y, psfun, **kwargs):
+        fit, fitdat = isolated_peak_fit(x, y, psfun, **kwargs)
+        fits.append((len(x), fit[0, 0], np.sum((y - fitdat) ** 2)))
+        return fit, fitdat
+
+    tools.isolated_peak_fit = record
+    with open(os.path.join(args.out, "peak_width.tsv"), "w") as f:
+        f.write("spectrum\twidth\tpsfun\tmz\tpoints\t" + "\t".join(
+            "width%d\tsse%d" % (k, k) for k in range(3)) + "\n")
+        for key in sorted(SPECTRA):
+            data = np.loadtxt(os.path.join(args.out, key,
+                                           "input_processed.txt.gz"),
+                              skiprows=1)
+            fits.clear()
+            fwhm, psfun, mz = tools.auto_peak_width(data)
+            row = [fwhm, psfun, mz, fits[0][0]]
+            for _, width, sse in fits:
+                row += [width, sse]
+            f.write(key + "\t" + "\t".join(FMT % v for v in row) + "\n")
+    with open(os.path.join(args.out, "presets.tsv"), "w") as f:
+        f.write("preset\tkeyword\tvalue\n")
+        for name, method in PRESETS.items():
+            config = UniDecConfig()
+            config.default_decon_params()
+            getattr(config, method)()
+            for key in PRESET_KEYWORDS:
+                f.write("%s\t%s\t%s\n"
+                        % (name, key, FMT_DOUBLE % getattr(config, key)))
+
+
+def run_params(engine, example_dir, filename, outdir, grids=False):
+    """Write the peak export values of one spectrum (peakparams.tsv)."""
+    work = tempfile.mkdtemp(prefix="unidecr-parity-")
+    try:
+        stem = os.path.splitext(filename)[0]
+        shutil.copy(os.path.join(example_dir, filename), work)
+        confsrc = os.path.join(example_dir, stem + "_unidecfiles")
+        shutil.copytree(confsrc, os.path.join(work, stem + "_unidecfiles"))
+        eng = engine.UniDec()
+        eng.open_file(filename, work, silent=True)
+        eng.process_data(silent=True)
+        if eng.run_unidec(silent=True) != 0:
+            sys.exit("UniDec run failed for " + filename)
+        ## The run must reproduce the committed mass distribution.
+        ref = np.loadtxt(os.path.join(outdir, "mass.txt.gz"), skiprows=1)
+        if (ref.shape != eng.data.massdat.shape or
+                max_rel_diff(eng.data.massdat[:, 1], ref[:, 1]) > 1e-8):
+            sys.exit("Mass distribution differs from the reference for "
+                     + filename)
+        eng.pick_peaks()
+        areas = {}
+        bins = eng.config.massbins
+        for name, lb, ub, norm in (
+                ("area", "", "", 1),
+                ("areaRange", PARAM_RANGE[0] * bins,
+                 PARAM_RANGE[1] * bins, 1),
+                ("areaSum", "", "", 2)):
+            eng.config.integratelb, eng.config.integrateub = lb, ub
+            eng.config.peaknorm = norm
+            eng.export_params(silent=True)
+            areas[name] = eng.peakparams[:, 5]
+        values = [eng.peakparams[:, i] for i in PARAM_FIELDS.values()]
+        with open(os.path.join(outdir, "peakparams.tsv"), "w") as f:
+            f.write("\t".join(list(PARAM_FIELDS) + list(areas)) + "\n")
+            for row in np.column_stack(values + list(areas.values())):
+                f.write("\t".join(FMT % v for v in row) + "\n")
+        if grids:
+            nz = len(eng.data.ztab)
+            header = ["z%d" % z for z in eng.data.ztab]
+            write_matrix(os.path.join(outdir, "massgrid.txt.gz"),
+                         np.reshape(eng.data.massgrid, (-1, nz)), header)
+            write_matrix(os.path.join(outdir, "mzgrid.txt.gz"),
+                         np.reshape(eng.data.mzgrid[:, 2], (-1, nz)),
+                         header)
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
+def params_main(args):
+    """--params: add peakparams.tsv to the existing references."""
+    import unidec
+    from unidec import engine
+    from unidec._version import __version__ as pyver
+    check_provenance(args.out, pyver)
+    example_dir = os.path.join(os.path.dirname(unidec.__file__), "bin",
+                               "Example Data")
+    for key in (args.only or sorted(SPECTRA)):
+        print("Peak values", key, flush=True)
+        run_params(engine, example_dir, SPECTRA[key],
+                   os.path.join(args.out, key), key in PARAM_GRIDS)
+
+
 def main():
     here = os.path.dirname(os.path.abspath(__file__))
     root = os.path.normpath(os.path.join(here, "..", ".."))
@@ -347,12 +583,27 @@ def main():
     ap.add_argument("--only", nargs="*", choices=sorted(SPECTRA))
     ap.add_argument("--prep", action="store_true",
                     help="write only the preprocessing variants")
+    ap.add_argument("--match", action="store_true",
+                    help="write only the species matching cases")
+    ap.add_argument("--settings", action="store_true",
+                    help="write only peak_width.tsv and presets.tsv")
+    ap.add_argument("--params", action="store_true",
+                    help="write only the values of UniDec's peak export")
     args = ap.parse_args()
     ## UniDec's engine parses sys.argv itself (getopt in UniDec.__init__)
     ## and would treat our --out as its own output option.
     sys.argv = sys.argv[:1]
     if args.prep:
         prep_main(args, root)
+        return
+    if args.match:
+        match_main(args)
+        return
+    if args.settings:
+        settings_main(args)
+        return
+    if args.params:
+        params_main(args)
         return
 
     import unidec
@@ -368,6 +619,8 @@ def main():
         print("Running", key, flush=True)
         run_one(engine, example_dir, SPECTRA[key],
                 os.path.join(args.out, key))
+        run_params(engine, example_dir, SPECTRA[key],
+                   os.path.join(args.out, key), key in PARAM_GRIDS)
 
     with open(os.path.join(args.out, "PROVENANCE"), "w") as f:
         f.write("Note: Written by tools/parity/make_references.py; "

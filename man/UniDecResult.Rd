@@ -109,7 +109,9 @@ input spectrum, in the same order, with the input's spectra variables
 preprocessed spectrum (\code{processed}), the mass distribution
 (\code{mass}), the fit (\code{fit}, \code{baseline}), the peaks (\code{peaks}), the fit
 statistics (\code{rsquared}, \code{uniscore}, \code{error}, \code{iterations}), and the
-charge states and grids (\code{charges}, \code{mzgrid}, \code{massgrid}).}
+charge states and grids (\code{charges}, \code{mzgrid}, \code{massgrid}). After
+\code{\link[=matchSpecies]{matchSpecies()}} also a \code{DataFrame} with one row per peak
+(\code{matches}).}
 
 \item{\code{provenance}}{\code{list} with the versions of unidecr, the vendored
 UniDec code and FFTW, the date of the run, and the number of
@@ -132,20 +134,24 @@ in Da}, not m/z; use them only with functions that do not assume
 m/z (plotting, \code{combineSpectra()}, export, ...). Spectra variables
 \code{uniScore} and \code{rSquared} hold the fit statistics.
 \code{type = "peaks"} returns the picked peaks instead, as centroided
-spectra (mass, height), with the peak scores (\code{dScore}, \code{uScore},
-\code{mScore}, \code{csScore}, \code{fScore}) and the peak width (\code{fwhm}) as peaks
+spectra (mass, height), with the numeric values and scores of
+\code{massPeaks()} (\code{area} to \code{sdMass}, \code{dScore} to \code{fScore}) as peaks
 variables.
 \item \code{massPeaks(object, spectraVariables = character())}: a
 \code{DataFrame} with one row per peak of all spectra: \code{spectrumIndex}
 (position of the spectrum in \code{object}), the spectra variables of
 the input named in \code{spectraVariables} (for example a sample name
 stored as a spectra variable),
-\code{mass}, \code{height}, the full width at half maximum (\code{fwhm}) and its
+\code{mass}, \code{height}, the values described in section \emph{Peak values}
+(\code{area}, \code{centroid}, \code{avgCharge}, \code{sdCharge}, \code{sdMass}), the full
+width at half maximum (\code{fwhm}) and its
 bounds (\code{fwhmLow}, \code{fwhmHigh}), \code{badFwhm} (\code{TRUE} if the width could
 not be measured on both sides), the DScore (\code{dScore}) and its
 components: uniqueness and fit (\code{uScore}), mass peak shape
 (\code{mScore}), charge state distribution (\code{csScore}) and FWHM
-(\code{fScore}).
+(\code{fScore}). After \code{\link[=matchSpecies]{matchSpecies()}}, further columns name the
+species of each peak (\code{species}, \code{matchMass}, \code{matchError},
+\code{matchPpm}, \code{nMatches}, \code{counts}).
 \item \code{uniScore(object)}, \code{rSquared(object)}: \code{numeric}, one value per
 spectrum: UniDec's UniScore and the R-squared of the fit.
 \item \code{param(object)}: the \link{UniDecParam} used.
@@ -153,18 +159,55 @@ spectrum: UniDec's UniScore and the R-squared of the fit.
 }
 }
 
+\section{Peak values}{
+
+
+Besides mass and height, \code{massPeaks()} gives for each peak, computed
+as in UniDec's peak export:
+\itemize{
+\item \code{area}: the area of the mass distribution around the peak. The
+setting \code{integrationRange} of \link{UniDecParam} sets the masses it
+covers; by default they reach \code{peakWindow} to either side, which
+includes neighbouring peaks that are closer than that. Like the
+heights, areas are relative: with the default \code{peakNorm}, the
+largest area of a spectrum is 100. Areas compare peaks of different
+width better than heights do.
+\item \code{centroid}: the centre of gravity (Da) of the peak within its full
+width at half maximum. Unlike \code{mass}, the highest point, it is not
+tied to the mass bins.
+\item \code{avgCharge}, \code{sdCharge}: the average charge state of the peak and
+its standard deviation, weighted by the deconvolved intensity at
+each charge state. Charges are positive numbers in negative mode
+too.
+\item \code{sdMass}: how far the charge states disagree about the mass (Da):
+the intensity-weighted standard deviation of the mass at which each
+charge state has its maximum. A large value points to a wrong peak
+width, wrong charges or overlapping species. It is made of whole
+mass bins, so it is 0 if all charge states agree on the bin, and
+values below \code{massBinSize} are not resolved. For weak peaks it is
+only a rough guide: rounding differences between computers can move
+it by a few mass bins. It does not include
+errors that all charge states share, such as the m/z calibration,
+and is not the width of the peak.
+}
+
+A value that has no signal to be computed from is \code{NA}.
+}
+
 \section{Picking peaks again}{
 
 
 \code{pickPeaks(object, param)} picks and scores the peaks of every
 spectrum again with the peak settings of \code{param} (\code{peakMethod},
-\code{peakWindow}, \code{peakThreshold}, \code{normThresh}, \code{peakNorm} and the
-\code{"localMaxima"} settings), from the stored mass distributions and
-grids, without running the deconvolution again. All other settings of
+\code{peakWindow}, \code{peakThreshold}, \code{normThresh}, \code{peakNorm},
+\code{integrationRange} and the \code{"localMaxima"} settings), from the stored
+mass distributions and grids, without running the deconvolution
+again. All other settings of
 \code{param} must equal those of \code{param(object)}; to change them, run
 \code{\link[=deconvolute]{deconvolute()}} again. The result stores \code{param}. This needs the
 charge state grids, so it fails on results made with
-\code{keepGrids = FALSE}.
+\code{keepGrids = FALSE}. Matches from \code{\link[=matchSpecies]{matchSpecies()}} are dropped; match
+the new peaks again.
 }
 
 \examples{
@@ -192,5 +235,5 @@ Spectra::peaksData(pk, columns = Spectra::peaksVariables(pk))[[1L]]
 
 }
 \seealso{
-\code{\link[=deconvolute]{deconvolute()}}, \code{\link[=UniDecParam]{UniDecParam()}}
+\code{\link[=deconvolute]{deconvolute()}}, \code{\link[=UniDecParam]{UniDecParam()}}, \code{\link[=matchSpecies]{matchSpecies()}}
 }

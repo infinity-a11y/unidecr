@@ -294,7 +294,7 @@ test_that("accessors handle a spectrum without peaks", {
     r@results[[1L]]$peaks <- data.frame(mass = numeric(), height = numeric())
     mp <- massPeaks(r)
     expect_identical(nrow(mp), 0L)
-    expect_identical(ncol(mp), 12L)
+    expect_identical(ncol(mp), 17L)
     pk <- massSpectra(r, type = "peaks")
     expect_identical(length(pk), 1L)
     expect_identical(lengths(pk), 0L)

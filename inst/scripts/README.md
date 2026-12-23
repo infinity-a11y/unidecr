@@ -12,6 +12,10 @@ at release tag v.9.0.2 (commit d2630ed):
 Only the file names were changed (spaces are not portable). `groel.txt`
 has seven header lines, then tab-separated m/z and intensity columns.
 
+`mass_table.csv` is UniDec's table of common masses and mass shifts,
+copied unchanged from `unidec/bin/mass_table.csv` of the same release. It
+has no header; the columns are name, mass (Da) and type.
+
 Source: https://github.com/michaelmarty/UniDec (modified BSD license with
 a citation clause; same copyright holders and license as the vendored
 UniDec sources, see `src/unidec/LICENSE` and `inst/COPYRIGHTS`).

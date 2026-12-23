@@ -129,6 +129,20 @@ massPeaks(res)
 ```
 
 The mass of GroEL comes out at about 801 kDa, with a DScore close to 1.
+Besides the mass (`mass`, the highest point of the peak) and the height,
+the table gives:
+
+- `area`, the area of the peak, which compares peaks of different width
+    better than the height does. The setting `integrationRange` sets the
+    masses it covers. Heights and areas are relative; the largest is 100.
+- `centroid`, the centre of gravity of the peak.
+- `avgCharge` and `sdCharge`, the average charge state and its spread.
+- `sdMass`, how far the charge states disagree about the mass. Every
+    charge state gives its own estimate of the mass, so a large spread is
+    a sign that the settings or the assignment are wrong.
+
+`?UniDecResult` describes all columns.
+
 `plotUniDec()` shows the preprocessed spectrum with UniDec's fit, the
 mass distribution and the charge states that make up each mass.
 
@@ -168,26 +182,111 @@ massPeaks(res2)[, c("mass", "height", "dScore")]
 The peak width (`peakWidth`, the width of a single charge state peak in
 m/z) matters. The GroEL peaks are several m/z wide; with UniDec's
 default of 0.85 the deconvolution assigns the signal to a wrong mass,
-and the scores drop. Low DScores and UniScores are the signal to check
-the settings.
+the charge states disagree about it (`sdMass`), and the scores drop. Low
+DScores and UniScores are the signal to check the settings.
 
 ```{r param3}
 res2b <- deconvolute(sp, UniDecParam(mzRange = c(10600, 13100),
     backgroundWidth = 100, chargeRange = c(50, 90),
     massRange = c(1e5, 2e6), massBinSize = 100, peakWindow = 50000))
-massPeaks(res2b)[, c("mass", "dScore")]
+massPeaks(res2b)[, c("mass", "sdMass", "dScore")]
 uniScore(res2b)
 ```
+
+`suggestPeakWidth()` estimates the width and the peak shape from the
+tallest peak, as UniDec's automatic peak width does. It also checks the
+estimate: `rSquared` tells how well the peak could be fitted, and
+`medianWidth`, `minWidth` and `maxWidth` are the widths of all tall
+peaks, read at half height.
+
+```{r suggest}
+s <- suggestPeakWidth(sp, p2)
+s
+```
+
+If the `status` is not `"ok"`, there is no suggestion, only a warning
+and the measured widths. This happens, for example, when a spectrum
+holds both narrow and broad peaks: UniDec uses one width for the whole
+spectrum, so one of them has to be chosen. A suggestion is used only
+when it is passed on:
+
+```{r suggest-use}
+res2c <- deconvolute(sp, UniDecParam(mzRange = c(10600, 13100),
+    backgroundWidth = 100, chargeRange = c(50, 90),
+    massRange = c(1e5, 2e6), massBinSize = 100, peakWindow = 50000,
+    peakWidth = s$peakWidth, peakShape = s$peakShape))
+massPeaks(res2c)[, c("mass", "dScore")]
+```
+
+For a new kind of sample, `presetUniDecParam()` gives UniDec's starting
+settings for low-resolution native (`"lowResNative"`), high-resolution
+native (`"highResNative"`) and nanodisc (`"nanodisc"`) spectra. Further
+arguments replace settings of the preset. The mass and charge ranges
+must fit the sample; the 801 kDa of GroEL, for example, lie outside the
+range of `"highResNative"`.
+
+```{r preset}
+presetUniDecParam("highResNative", massRange = c(1e5, 2e6),
+    chargeRange = c(50, 90))
+```
+
+In negative mode, ions have lost protons instead of gaining them. Set
+`adductMass = -1.007276467` for such spectra; with the default, every
+mass comes out about 2 Da per charge too low. `deconvolute()` warns if
+the spectra variable `polarity` does not fit the sign of `adductMass`.
+Text files carry no polarity, so nothing can be checked for them.
 
 Besides UniDec's own methods, the smoothing, background subtraction and
 peak picking can use methods from `r Biocpkg("MsCoreUtils")`, chosen with
 `smoothMethod`, `backgroundMethod` and `peakMethod`.
 
+# Naming the peaks
+
+A mass becomes useful once it is clear what it belongs to.
+`matchSpecies()` compares the peaks with the masses that are expected
+from the building blocks of the sample, given as a table with the mass
+of each block and the smallest and largest number of copies. It is a
+port of UniDec's *Mass and Oligomer Tools*. The GroEL subunit has a mass
+of about 57.2 kDa; here up to 16 copies are allowed.
+
+```{r species}
+species <- data.frame(name = "GroEL", mass = 57200, min = 1, max = 16)
+res <- matchSpecies(res, species, tolerance = 1000)
+massPeaks(res)[, c("mass", "species", "matchError", "nMatches")]
+```
+
+The peak is the complex of 14 subunits. `matchError` is the measured
+minus the expected mass in Da; native complexes are often somewhat
+heavier than expected, because water and salt stay attached. With
+several building blocks, such as subunits, ligands and lipids, all their
+combinations are tried and the closest one gives the label. `nMatches`
+counts how many combinations lie within the tolerance. With a value
+above 1, the mass alone does not decide between them; the argument
+`prefer` then sets whether the closest mass, the fewest copies or the
+order of the table gives the label.
+
+`matchShifts()` works without knowing the molecule: it looks up the
+distances between peaks in a table of known mass shifts. These masses
+are the first peaks of UniDec's example of a lipid nanodisc, which holds
+a varying number of POPC lipids. The mass of POPC comes from UniDec's
+table of common masses and shifts, which the package includes as an
+example file. Select only the entries that make sense for the sample: a
+long list explains almost every distance by chance.
+
+```{r shifts}
+file <- system.file("extdata", "mass_table.csv", package = "unidecr")
+masses <- read.csv(file, header = FALSE,
+    col.names = c("name", "mass", "type"))
+shifts <- masses[masses$name == "POPC", ]
+matchShifts(c(100550, 101310, 102070, 102830, 103590), shifts,
+    tolerance = 15)[, c("massFrom", "massTo", "shift", "shiftError")]
+```
+
 # Working with Spectra
 
 Each spectrum of a `Spectra` object is deconvolved on its own. To
-deconvolve the sum of several scans, combine them first, for example
-with `Spectra::combineSpectra()`.
+deconvolve the sum of several scans, combine them first with
+`combineScans()` (see [Several scans per sample](#scans)).
 
 The results come back as `Spectra` too. `processedSpectra()` gives the
 preprocessed spectra and `fitted()` UniDec's fit; both are m/z spectra.
@@ -277,10 +376,46 @@ massPeaks(res, spectraVariables = c("sample", "ligand"))[,
 `plotStacked(res, labels = "sample")` draws the mass distributions of
 the series above each other, and `type = "mz"` the spectra.
 
-The spectra variables also appear in `massSpectra()`. Scans of the same
-sample are best summed first, for example with
-`combineSpectra(sps, f = sps$sample)`. Data held in an `MsExperiment`
-can be deconvolved the same way, with `deconvolute(spectra(x), p)`.
+The spectra variables also appear in `massSpectra()`. Data held in an
+`MsExperiment` can be deconvolved the same way, with
+`deconvolute(spectra(x), p)`.
+
+## Several scans per sample {#scans}
+
+An LC-MS run holds many scans of a sample. `combineScans()` sums them
+into one spectrum per sample, by default one per file. The m/z values
+may differ from scan to scan, as they often do in time-of-flight data:
+the scans are interpolated onto a common m/z axis first, as UniDec does
+for mzML files. Here three scans of the GroEL spectrum with slightly
+shifted m/z values stand in for a run.
+
+```{r scans}
+run <- c(sp, sp, sp)
+run$rtime <- c(30, 31, 32)
+run$mz <- lapply(1:3, function(i) raw$Mass * (1 + (i - 2) * 1e-5))
+run$sample <- "A"
+summed <- combineScans(run, f = run$sample)
+massPeaks(deconvolute(summed, p))[, c("mass", "dScore")]
+```
+
+Choose the scans before combining them: `filterRt()` keeps a retention
+time window, and scans that do not belong to the sample, such as lock
+mass scans, have to be removed. With files, this looks as follows:
+
+```{r scansFiles, eval = FALSE}
+run <- Spectra(files, source = MsBackendMzR())
+run <- filterRt(filterMsLevel(run, 1L), c(35, 60))
+res <- deconvolute(combineScans(run), p)
+```
+
+`combineScans(mzBinSize = )` sets an even m/z spacing instead of the
+resolution of the data. A coarser spacing makes the deconvolution
+faster, but it has to stay well below the width of a peak.
+`Spectra::combineSpectra()` is made for centroided data and does not
+suit profile scans: it groups data points with similar m/z values, which
+fails when the scans are shifted by as much as the distance between data
+points, and by default it averages only the scans that have a data point
+at an m/z value.
 
 `massPeaks()` picks the peaks of every spectrum on its own, so the masses
 can differ a little between samples and weak peaks can be missing. To

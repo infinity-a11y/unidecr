@@ -1,10 +1,13 @@
-# unidecr 0.99.23
+# unidecr (development version)
 
-- New `plotChargeLadder()`: the charge-state ladder of each mass peak on
-  the m/z spectrum, labelled with charge and mass or with species names
-  given in `labels`.
-- New `plotStacked()`: the mass distributions or m/z spectra of a series
-  above each other on one axis.
+- New function `combineScans(object, f, mzBinSize, FUN)` sums or averages
+  the scans of each sample of a `Spectra` into one spectrum for
+  `deconvolute()`, by default one per file. Scans whose m/z values differ
+  (time-of-flight data) are interpolated onto a common m/z axis, as
+  UniDec does for mzML files.
+- The vignette and the help of `deconvolute()` recommend `combineScans()`
+  for summing scans instead of `Spectra::combineSpectra()`, which does
+  not suit profile scans with different m/z values.
 - `quantify()` compares samples: it picks peaks once on the summed mass
   distribution of all spectra in a result and reads the height of each
   peak in every sample, as UniDec's MetaUniDec does. The result is a
@@ -14,6 +17,52 @@
   UniDec are available. It works on results made with
   `keepGrids = FALSE`.
 - New dependency: SummarizedExperiment.
+
+# unidecr 0.99.24
+
+- `deconvolute()` warns if the polarity stored in the spectra and the
+  sign of `adductMass` disagree. Before, negative-mode spectra gave
+  masses about 2 Da per charge too low with the default settings,
+  without a notice. The sign is never changed for you.
+- `massPeaks()` has new columns, computed as in UniDec's peak export:
+  the area of each peak (`area`), its centre of gravity (`centroid`),
+  the average charge and its spread (`avgCharge`, `sdCharge`), and how
+  far the charge states disagree about the mass (`sdMass`).
+  `massSpectra(type = "peaks")` has them as peaks variables.
+- `UniDecParam(integrationRange = )` sets the masses over which areas
+  are taken (UniDec's `integratelb` and `integrateub`); by default the
+  peak window on either side.
+- `make_references.py --params` writes reference values of Python UniDec
+  for the new columns; unidecr gives the same values.
+- `suggestPeakWidth(object, param)` estimates the peak width and shape
+  from the data, as UniDec's automatic peak width does, and checks the
+  estimate. If the tallest peak cannot be fitted well, or the tall peaks
+  have very different widths, it suggests nothing, warns, and reports
+  the widths it measured. `deconvolute()` never uses the estimate by
+  itself.
+- `presetUniDecParam()` returns UniDec's starting settings for
+  low-resolution native, high-resolution native and nanodisc spectra.
+- `matchSpecies()` names the peaks of a result, or plain masses, by the
+  combination of expected building blocks (such as subunits and ligands,
+  given as a table of masses and copy numbers) with the closest mass
+  within a tolerance, as UniDec's Mass and Oligomer Tools do. It also
+  counts how many combinations fit; `prefer` sets which of them gives the
+  label: the closest mass, the fewest copies or the order of the table.
+  `massPeaks()` then returns the labels, errors and counts.
+- `matchShifts()` explains the mass differences between peaks with a
+  table of known shifts, such as adducts or lipids. UniDec's table of
+  common masses and shifts is in `inst/extdata` (`mass_table.csv`) as an
+  example to select from.
+- `make_references.py --match` writes reference matches of Python UniDec
+  to `tests/testthat/ref/match/`; unidecr gives the same matches.
+
+# unidecr 0.99.23
+
+- New `plotChargeLadder()`: the charge-state ladder of each mass peak on
+  the m/z spectrum, labelled with charge and mass or with species names
+  given in `labels`.
+- New `plotStacked()`: the mass distributions or m/z spectra of a series
+  above each other on one axis.
 
 # unidecr 0.99.22
 

@@ -29,7 +29,8 @@
         "zeroLog", "variablePw", "minRatio",
         ## peaks
         "peakMethod", "peakWindow", "peakThreshold", "normThresh",
-        "peakNorm", "halfWindowSize", "noise", "snr", "k"),
+        "peakNorm", "integrationRange", "halfWindowSize", "noise", "snr",
+        "k"),
     keyword = c(
         "minmz maxmz", "smashlist", "detectoreffva", "smooth", "",
         "mzbins", "linflag", "subtype", "subbuff", "",
@@ -42,10 +43,10 @@
         "rawflag", "rescale_newblur", "nativezlb nativezub", "poolflag",
         "noiseflag", "baselineflag", "orbimode", "filterwidth",
         "zerolog", "variablepw", "minratio",
-        "", "peakwindow", "peakthresh", "normthresh", "peaknorm", "", "",
-        "", ""),
+        "", "peakwindow", "peakthresh", "normthresh", "peaknorm",
+        "integratelb integrateub", "", "", "", ""),
     group = rep(c("preprocessing", "deconvolution", "peaks"),
-        c(13L, 32L, 9L)),
+        c(13L, 32L, 10L)),
     stringsAsFactors = FALSE)
 
 ## Allowed values of the method and shape settings.
@@ -138,13 +139,16 @@
 #'   `c(5000, 500000)`.
 #' - `massBinSize`: `numeric(1)`, mass bin size (Da). Default 10.
 #' - `peakWidth`: `numeric(1)`, full width at half maximum of a peak in
-#'   m/z. Default 0.85.
+#'   m/z. Default 0.85. [suggestPeakWidth()] estimates it from the data.
 #' - `peakShape`: `character(1)`, `"gaussian"` (default), `"lorentzian"`
 #'   or `"splitGaussianLorentzian"`.
 #' - `iterations`: `integer(1)`, maximum number of iterations. Default
 #'   100.
 #' - `adductMass`: `numeric(1)`, mass of the charge carrier (Da).
-#'   Default 1.007276467 (a proton); negative for negative mode.
+#'   Default 1.007276467 (a proton gained, positive mode). For negative
+#'   mode, where ions have lost protons, set it to -1.007276467.
+#'   [deconvolute()] warns if its sign does not fit the polarity stored
+#'   in the spectra; it never changes the sign itself.
 #'
 #' Expert settings, with UniDec's defaults: `zzSig` (1, charge
 #' smoothing width), `pSig` (1, point smoothing width), `beta` (0,
@@ -171,7 +175,13 @@
 #'   a value above 1 (with `normThresh` 1) is a multiple of a noise level
 #'   instead, the 90th percentile of the non-zero intensities.
 #' - `normThresh` (1) and `peakNorm` (1): UniDec's peak normalisation
-#'   settings.
+#'   settings; `peakNorm` scales heights and areas alike: 1 sets the
+#'   largest to 100, 2 their sum to 100, 0 does not scale areas.
+#' - `integrationRange`: `numeric(2)`, the masses over which the area of
+#'   a peak is taken, relative to the peak's mass (Da), for example
+#'   `c(-200, 200)`. `NA` (default) stands for `peakWindow` on that side,
+#'   as in UniDec. Peaks closer together than the range share signal;
+#'   choose a range that covers one peak only.
 #' - `halfWindowSize` (`2L`), `noise` (`"MAD"` or `"SuperSmoother"`),
 #'   `snr` (0) and `k` (`0L`): settings of the `"localMaxima"` method, as
 #'   in `Spectra::pickPeaks()`; ignored by the UniDec method.
@@ -227,6 +237,7 @@
 #' | `peakThreshold` | `peakthresh` |
 #' | `normThresh` | `normthresh` |
 #' | `peakNorm` | `peaknorm` |
+#' | `integrationRange` | `integratelb`, `integrateub` |
 #'
 #' `smoothMethod`, `backgroundMethod`, `peakMethod`, `halfWindowSize`,
 #' `noise`, `snr` and `k` have no UniDec keyword: they choose the
@@ -258,7 +269,7 @@
 #' @param variablePw,minRatio See section *Deconvolution*.
 #' @param peakMethod,peakWindow,peakThreshold,normThresh,peakNorm See
 #'     section *Peaks*.
-#' @param halfWindowSize,noise,snr,k See section *Peaks*.
+#' @param integrationRange,halfWindowSize,noise,snr,k See section *Peaks*.
 #'
 #' @param file `character(1)`, path to a UniDec configuration file (to
 #'     read, or to write with `writeUniDecConfig()`; an existing file is
@@ -344,7 +355,8 @@ setClass("UniDecParam",
         minRatio = "numeric",
         peakMethod = "character", peakWindow = "numeric",
         peakThreshold = "numeric", normThresh = "numeric",
-        peakNorm = "integer", halfWindowSize = "integer",
+        peakNorm = "integer", integrationRange = "numeric",
+        halfWindowSize = "integer",
         noise = "character", snr = "numeric", k = "integer"),
     prototype = prototype(
         mzRange = c(NA_real_, NA_real_),
@@ -366,7 +378,8 @@ setClass("UniDecParam",
         baselineFlag = 1L, orbiMode = 0L, filterWidth = 20,
         zeroLog = -12, variablePw = 0L, minRatio = 0,
         peakMethod = "unidec", peakWindow = 500, peakThreshold = 0.1,
-        normThresh = 1, peakNorm = 1L, halfWindowSize = 2L,
+        normThresh = 1, peakNorm = 1L,
+        integrationRange = c(NA_real_, NA_real_), halfWindowSize = 2L,
         noise = "MAD", snr = 0, k = 0L))
 
 ## ---- Validity -----------------------------------------------------------
@@ -392,7 +405,9 @@ setClass("UniDecParam",
         .checkRange(object@mzRange, "mzRange", open = TRUE),
         .checkRange(object@chargeRange, "chargeRange"),
         .checkRange(object@massRange, "massRange"),
-        .checkRange(object@nativeZRange, "nativeZRange"))
+        .checkRange(object@nativeZRange, "nativeZRange"),
+        .checkRange(object@integrationRange, "integrationRange",
+            open = TRUE))
     if (length(object@chargeRange) == 2L && !anyNA(object@chargeRange) &&
         object@chargeRange[1L] < 1L)
         msg <- c(msg, "'chargeRange' must be 1 or higher")
@@ -409,7 +424,7 @@ setClass("UniDecParam",
 ## All other slots hold one value; method slots one of their choices.
 .validSingleValues <- function(object) {
     ranges <- c("mzRange", "smashList", "chargeRange", "massRange",
-        "nativeZRange")
+        "nativeZRange", "integrationRange")
     choices <- list(smoothMethod = .SMOOTH_METHODS,
         backgroundMethod = .BACKGROUND_METHODS, peakMethod = .PEAK_METHODS,
         peakShape = .PEAK_SHAPES, noise = c("MAD", "SuperSmoother"))
@@ -458,6 +473,12 @@ setClass("UniDecParam",
             "'linFlag' 0 for a bin size in m/z"))
     if (object@peakWindow <= 0)
         msg <- c(msg, "'peakWindow' must be positive")
+    r <- object@integrationRange
+    r[is.na(r)] <- (c(-1, 1) * object@peakWindow)[is.na(r)]
+    if (any(is.infinite(r)) || r[1L] >= r[2L])
+        msg <- c(msg, paste0("'integrationRange' must be finite, with the ",
+            "lower bound (or minus 'peakWindow') below the upper one (or ",
+            "'peakWindow')"))
     if (object@halfWindowSize < 1L || object@k < 0L || object@snr < 0)
         msg <- c(msg, paste0("'halfWindowSize' must be 1 or more, 'k' ",
             "and 'snr' must not be negative"))
@@ -495,7 +516,8 @@ UniDecParam <- function(mzRange = c(NA_real_, NA_real_),
     noiseFlag = 0L, baselineFlag = 1L, orbiMode = 0L, filterWidth = 20,
     zeroLog = -12, variablePw = 0L, minRatio = 0, peakMethod = "unidec",
     peakWindow = 500, peakThreshold = 0.1, normThresh = 1, peakNorm = 1L,
-    halfWindowSize = 2L, noise = "MAD", snr = 0, k = 0L) {
+    integrationRange = c(NA_real_, NA_real_), halfWindowSize = 2L,
+    noise = "MAD", snr = 0, k = 0L) {
     if (is.numeric(smashList) && is.null(dim(smashList)) &&
         length(smashList) == 2L)
         smashList <- matrix(smashList, 1L)
@@ -508,6 +530,7 @@ UniDecParam <- function(mzRange = c(NA_real_, NA_real_),
             args[[s]] <- as.integer(v)
     }
     args$mzRange <- as.numeric(args$mzRange)
+    args$integrationRange <- as.numeric(args$integrationRange)
     if (is.numeric(args$smashList))
         storage.mode(args$smashList) <- "double"
     do.call(new, c(list("UniDecParam"), args))
@@ -583,7 +606,8 @@ setMethod("show", "UniDecParam", function(object) {
         } else cfg[[kw]] <- as.numeric(v)
     }
     ## Unset m/z bounds stay NA, which the preprocessing reads as "up to
-    ## the end of the data" (UniDec writes empty strings).
+    ## the end of the data" (UniDec writes empty strings); so do unset
+    ## integration bounds, which .measurePeaks() replaces.
     cfg$numz <- cfg$endz - cfg$startz + 1
     cfg
 }
@@ -646,11 +670,15 @@ setMethod("show", "UniDecParam", function(object) {
 readUniDecConfig <- function(file, ...) {
     if (!is.character(file) || length(file) != 1L || !file.exists(file))
         stop("'file' must be the path to an existing file")
-    overrides <- list(...)
-    if (length(overrides) && (is.null(names(overrides)) ||
-        any(!nzchar(names(overrides)))))
-        stop("settings in '...' must be named")
-    .configToParam(.readUniDecConfig(file), overrides)
+    .configToParam(.readUniDecConfig(file), .namedSettings(...))
+}
+
+## Settings given in `...` as a list; every one needs a name.
+.namedSettings <- function(...) {
+    x <- list(...)
+    if (length(x) && (is.null(names(x)) || any(!nzchar(names(x)))))
+        stop("settings in '...' must be named", call. = FALSE)
+    x
 }
 
 #' @rdname UniDecParam
@@ -675,7 +703,8 @@ writeUniDecConfig <- function(object, file) {
             "windows in its configuration file")
     cfg <- .paramToConfig(object)
     cfg$smashlist <- NULL
-    ## Unset values (m/z bounds) are written empty, as UniDec does.
+    ## Unset values (m/z and integration bounds) are written empty, which
+    ## UniDec reads as not set.
     cfg[vapply(cfg, is.na, logical(1))] <- ""
     .writeUniDecConfig(cfg, file)
 }
