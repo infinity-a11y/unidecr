@@ -115,7 +115,7 @@ FMT_DOUBLE = "%.17g"
 ## seed, so reruns stay byte-identical). The resulting change of the mass
 ## distribution and fit, relative to their maxima, says how strongly this
 ## spectrum amplifies rounding differences such as another compiler's.
-## The R tests derive their tolerances from it (D-013).
+## The R tests derive their tolerances from it.
 PROBE_SEEDS = [1, 2, 3]
 
 ## The C library's strtof(), which the UniDec core uses to read its input

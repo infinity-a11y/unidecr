@@ -2,7 +2,7 @@
 ##
 ## The reference files in tests/testthat/ref/ are written by
 ## tools/parity/make_references.py, which is run by hand (never in CI).
-## See tools/parity/README.md, D-012 and D-013.
+## See tools/parity/README.md.
 
 .parityDir <- function(...) test_path("ref", ...)
 
@@ -136,7 +136,7 @@
     max(abs(obs - ref)) / max(abs(ref))
 }
 
-## Tolerance for the core output of one spectrum (D-013). `sensitivity`
+## Tolerance for the core output of one spectrum. `sensitivity`
 ## is how much the reference engine's output moved when every input
 ## intensity was nudged by one float32 step (summary.dcf). A different
 ## compiler, FFTW plan or platform rounds differently, which acts like

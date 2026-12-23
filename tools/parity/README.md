@@ -4,7 +4,7 @@
 writes the results to `tests/testthat/ref/`. The R test
 `tests/testthat/test-parity.R` compares unidecr against these files.
 Python is needed only on the machine that creates the references, never
-in CI and never by users of the package (D-012).
+in CI and never by users of the package.
 
 ## When to run it
 
@@ -105,7 +105,7 @@ UniDec, not the engine checksums.
 The oligomer tables leave out UniDec's base offset, which unidecr does
 not have (a building block with `min` and `max` of 1 replaces it).
 
-### Exact core input and tolerances (D-013)
+### Exact core input and tolerances
 
 Python UniDec writes the processed spectrum to a text file with six
 decimals, and the C core reads it back into single-precision floats

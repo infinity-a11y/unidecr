@@ -39,5 +39,8 @@ conftest*
 __pycache__/
 .venv-parity/
 
+# Developer notes kept outside the repository
+/DECISIONS.md
+
 # pkgdown site output
 docs/

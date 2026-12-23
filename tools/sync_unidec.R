@@ -3,7 +3,7 @@
 ## sync_unidec.R: copy a pinned UniDec release into src/unidec/
 ##
 ## This script is the only supported way to change the contents of
-## src/unidec/ (see DECISIONS.md, D-004). It fetches the sources of
+## src/unidec/. It fetches the sources of
 ## one tagged UniDec release from GitHub, copies a fixed list of C
 ## sources and headers, and records provenance in src/unidec/UPSTREAM.
 ## It never applies local patches: changes to UniDec go upstream.
@@ -14,7 +14,7 @@
 ##     Rscript tools/sync_unidec.R --check    # verify src/unidec/ is clean
 ##
 ## While src/unidec/UPSTREAM says "Mode: manual" (a hand-copied
-## development commit, D-018), syncing a tag needs --force.
+## development commit), syncing a tag needs --force.
 ##
 ## Example:
 ##
@@ -167,7 +167,7 @@ sync <- function(tag, force = FALSE) {
     if (!is.null(up) && identical(unname(up[, "Mode"]), "manual") &&
         !force)
         stop("src/unidec/ is pinned by hand to a development commit ",
-            "(see src/unidec/UPSTREAM and DECISIONS.md, D-018); ",
+            "(see src/unidec/UPSTREAM); ",
             "automated sync is paused.\nRe-run with --force to replace ",
             "it with release ", tag, ".")
     problems <- .checkClean()

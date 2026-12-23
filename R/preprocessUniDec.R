@@ -1,4 +1,4 @@
-## Public, lazy UniDec preprocessing of Spectra (D-023, point 9).
+## Public, lazy UniDec preprocessing of Spectra.
 
 #' UniDec preprocessing as a Spectra processing step
 #'

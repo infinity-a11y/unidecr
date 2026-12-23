@@ -9,7 +9,7 @@ recorded in `UPSTREAM`; the upstream license is in `LICENSE`.
 **Do not edit files here by hand.** This directory is managed by
 `tools/sync_unidec.R`, which copies a fixed file list from one tagged
 UniDec release. While `UPSTREAM` says `Mode: manual`, the files are a
-development commit copied by hand (DECISIONS.md, D-018) and the script
+development commit copied by hand and the script
 refuses to sync without `--force`. In both cases
 `Rscript tools/sync_unidec.R --check` verifies that the files still
 match `UPSTREAM`. Changes to UniDec belong upstream.

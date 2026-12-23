@@ -16,7 +16,7 @@ dot and are not exported.
   needs to change.
 - Add a function as one node line in the right subgraph.
 - Diagram 1 lists only the stages. It should change only when the
-  architecture changes (then also add an entry to `DECISIONS.md`).
+  architecture changes.
 
 Status classes: `exists` (on `main`), `experimental` (runs on a
 throwaway branch, not mergeable), `blocked` (needs a UniDec release
@@ -206,5 +206,5 @@ flowchart TB
   file or a named list of its keywords, written to a temporary file and
   read by UniDec's own `LoadConfig()`; a `UniDecParam` class will later
   produce that list. The vendored core is a development commit pinned
-  by hand (D-018) until a public release contains the R shim and the
+  by hand until a public release contains the R shim and the
   HDF5-free build.
