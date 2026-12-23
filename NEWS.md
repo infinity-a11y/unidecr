@@ -1,3 +1,14 @@
+# unidecr 0.99.23
+
+- New function `combineScans(object, f, mzBinSize, FUN)` sums or averages
+  the scans of each sample of a `Spectra` into one spectrum for
+  `deconvolute()`, by default one per file. Scans whose m/z values differ
+  (time-of-flight data) are interpolated onto a common m/z axis, as
+  UniDec does for mzML files.
+- The vignette and the help of `deconvolute()` recommend `combineScans()`
+  for summing scans instead of `Spectra::combineSpectra()`, which does
+  not suit profile scans with different m/z values.
+
 # unidecr 0.99.22
 
 - `deconvolute(cores = )` without OpenMP (Apple's default compiler on

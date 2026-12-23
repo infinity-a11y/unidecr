@@ -427,10 +427,10 @@ setMethod("pickPeaks", "UniDecResult", function(object,
 #' [UniDecParam] object. The result is a [UniDecResult].
 #'
 #' Each spectrum is deconvolved on its own. To deconvolve the sum of
-#' several scans, combine them first, for example with
-#' `Spectra::combineSpectra()`. Any processing steps queued on the
-#' `Spectra` (for example with `Spectra::addProcessing()`) are applied
-#' before UniDec's own preprocessing.
+#' several scans, combine them first with [combineScans()]. Any
+#' processing steps queued on the `Spectra` (for example with
+#' `Spectra::addProcessing()`) are applied before UniDec's own
+#' preprocessing.
 #'
 #' A numeric matrix or data frame with columns `mz` and `intensity` (or
 #' any two columns, in that order) is treated as one spectrum.

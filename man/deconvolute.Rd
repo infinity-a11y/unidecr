@@ -71,10 +71,10 @@ distribution, peak picking and scoring. All settings come from a
 \link{UniDecParam} object. The result is a \link{UniDecResult}.
 
 Each spectrum is deconvolved on its own. To deconvolve the sum of
-several scans, combine them first, for example with
-\code{Spectra::combineSpectra()}. Any processing steps queued on the
-\code{Spectra} (for example with \code{Spectra::addProcessing()}) are applied
-before UniDec's own preprocessing.
+several scans, combine them first with \code{\link[=combineScans]{combineScans()}}. Any
+processing steps queued on the \code{Spectra} (for example with
+\code{Spectra::addProcessing()}) are applied before UniDec's own
+preprocessing.
 
 A numeric matrix or data frame with columns \code{mz} and \code{intensity} (or
 any two columns, in that order) is treated as one spectrum.

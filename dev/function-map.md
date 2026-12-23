@@ -64,6 +64,7 @@ flowchart TB
     subgraph api["User entry point"]
         direction TB
         A1["deconvolute(object, param, ..., BPPARAM)<br/>S4 generic; methods: Spectra, matrix, data.frame"]:::exists
+        A2["combineScans(object, f, mzBinSize, FUN)<br/>optional, before A1: one spectrum per sample"]:::exists
     end
 
     subgraph params["Parameters"]

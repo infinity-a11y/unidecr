@@ -2,6 +2,7 @@
 
 export(UniDecParam)
 export(UniDecResult)
+export(combineScans)
 export(deconvolute)
 export(fftwVersion)
 export(massPeaks)
@@ -73,6 +74,7 @@ importFrom(methods,
   validObject
 )
 importFrom(stats,fitted)
+importMethodsFrom(ProtGenerics,dataOrigin)
 importMethodsFrom(ProtGenerics,peaksData)
 importMethodsFrom(ProtGenerics,spectra)
 importMethodsFrom(ProtGenerics,spectraData)

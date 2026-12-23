@@ -20,6 +20,7 @@ reference:
       Run UniDec on spectra and hold its results.
     contents:
       - deconvolute
+      - combineScans
       - UniDecResult
       - preprocessUniDec
   - title: Plots

@@ -25,6 +25,8 @@ unidec/engine.py):
   - R/preprocess.R, R/preprocess-steps.R, R/peaks.R
   - the expected values in tests/testthat/test-preprocess-unidec.R and
     tests/testthat/test-peaks-unidec.R (UniDec's tests/)
+R/combineScans.R is a port of merge_spectra() and get_resolution() of
+Python UniDec v.7.0.3 (unidec/modules/mzMLimporter.py).
 src/unidec_core.cpp follows the call path of UniDec's rcpp_unidec.cpp
 and udinterface.cpp.
 Same copyright holders and license as the UniDec sources above.
