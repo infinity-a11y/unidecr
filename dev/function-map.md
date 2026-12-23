@@ -16,7 +16,7 @@ dot and are not exported.
   needs to change.
 - Add a function as one node line in the right subgraph.
 - Diagram 1 lists only the stages. It should change only when the
-  architecture changes (then also add an entry to `DECISIONS.md`).
+  architecture changes.
 
 Status classes: `exists` (on `main`), `experimental` (runs on a
 throwaway branch, not mergeable), `blocked` (needs a UniDec release
@@ -109,7 +109,8 @@ flowchart TB
         K1[".pickPeaks(x, method)<br/>unidec (default) or localMaxima"]:::exists
         K2[".normalizePeaks"]:::exists
         K3[".peaksFwhm"]:::exists
-        K1 --> K2 --> K3
+        K4[".measurePeaks<br/>area, centroid, average charge,<br/>spread between charge states"]:::exists
+        K1 --> K2 --> K3 --> K4
     end
 
     subgraph scores["Scoring (port of Python engine.dscore)"]
@@ -142,6 +143,8 @@ flowchart TB
         G3["plotFit()<br/>data vs fit in m/z"]:::exists
         G4["plotChargeStates()<br/>mass by charge"]:::exists
         G5["plotMassPeaks()"]:::exists
+        G6["plotChargeLadder()<br/>charge states on the m/z spectrum"]:::exists
+        G7["plotStacked()<br/>a series on one axis"]:::exists
     end
 
     subgraph utils["Utilities and attribution"]
@@ -198,5 +201,5 @@ flowchart TB
   file or a named list of its keywords, written to a temporary file and
   read by UniDec's own `LoadConfig()`; a `UniDecParam` class will later
   produce that list. The vendored core is a development commit pinned
-  by hand (D-018) until a public release contains the R shim and the
+  by hand until a public release contains the R shim and the
   HDF5-free build.

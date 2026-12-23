@@ -60,6 +60,7 @@ UniDecParam(
   peakThreshold = 0.1,
   normThresh = 1,
   peakNorm = 1L,
+  integrationRange = c(NA_real_, NA_real_),
   halfWindowSize = 2L,
   noise = "MAD",
   snr = 0,
@@ -107,7 +108,7 @@ section \emph{Deconvolution}.}
 \item{peakMethod, peakWindow, peakThreshold, normThresh, peakNorm}{See
 section \emph{Peaks}.}
 
-\item{halfWindowSize, noise, snr, k}{See section \emph{Peaks}.}
+\item{integrationRange, halfWindowSize, noise, snr, k}{See section \emph{Peaks}.}
 
 \item{object}{a \code{UniDecParam}. For \code{writeUniDecConfig()}, the
 settings to write.}
@@ -214,7 +215,10 @@ or \code{"splitGaussianLorentzian"}.
 \item \code{iterations}: \code{integer(1)}, maximum number of iterations. Default
 100.
 \item \code{adductMass}: \code{numeric(1)}, mass of the charge carrier (Da).
-Default 1.007276467 (a proton); negative for negative mode.
+Default 1.007276467 (a proton gained, positive mode). For negative
+mode, where ions have lost protons, set it to -1.007276467.
+\code{\link[=deconvolute]{deconvolute()}} warns if its sign does not fit the polarity stored
+in the spectra; it never changes the sign itself.
 }
 
 Expert settings, with UniDec's defaults: \code{zzSig} (1, charge
@@ -244,7 +248,13 @@ peak height relative to the highest peak. Default 0.1. As in UniDec,
 a value above 1 (with \code{normThresh} 1) is a multiple of a noise level
 instead, the 90th percentile of the non-zero intensities.
 \item \code{normThresh} (1) and \code{peakNorm} (1): UniDec's peak normalisation
-settings.
+settings; \code{peakNorm} scales heights and areas alike: 1 sets the
+largest to 100, 2 their sum to 100, 0 does not scale areas.
+\item \code{integrationRange}: \code{numeric(2)}, the masses over which the area of
+a peak is taken, relative to the peak's mass (Da), for example
+\code{c(-200, 200)}. \code{NA} (default) stands for \code{peakWindow} on that side,
+as in UniDec. Peaks closer together than the range share signal;
+choose a range that covers one peak only.
 \item \code{halfWindowSize} (\code{2L}), \code{noise} (\code{"MAD"} or \code{"SuperSmoother"}),
 \code{snr} (0) and \code{k} (\code{0L}): settings of the \code{"localMaxima"} method, as
 in \code{Spectra::pickPeaks()}; ignored by the UniDec method.
@@ -301,6 +311,7 @@ in \code{Spectra::pickPeaks()}; ignored by the UniDec method.
    \code{peakThreshold} \tab \code{peakthresh} \cr
    \code{normThresh} \tab \code{normthresh} \cr
    \code{peakNorm} \tab \code{peaknorm} \cr
+   \code{integrationRange} \tab \code{integratelb}, \code{integrateub} \cr
 }
 
 

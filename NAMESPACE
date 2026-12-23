@@ -7,10 +7,12 @@ export(fftwVersion)
 export(massPeaks)
 export(massSpectra)
 export(param)
+export(plotChargeLadder)
 export(plotChargeStates)
 export(plotFit)
 export(plotMassPeaks)
 export(plotMassSpectrum)
+export(plotStacked)
 export(plotUniDec)
 export(preprocessUniDec)
 export(presetUniDecParam)
@@ -50,17 +52,22 @@ importFrom(S4Vectors,DataFrame)
 importFrom(ggplot2,
   .data,
   aes,
+  expansion,
   facet_wrap,
   geom_line,
   geom_point,
   geom_raster,
+  geom_segment,
   geom_text,
   ggplot,
+  guides,
   labs,
   scale_colour_manual,
   scale_colour_viridis_c,
   scale_fill_viridis_c,
+  scale_shape_manual,
   scale_x_continuous,
+  scale_y_continuous,
   theme_bw
 )
 importFrom(methods,

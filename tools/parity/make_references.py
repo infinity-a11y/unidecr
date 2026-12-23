@@ -89,6 +89,22 @@ PRESET_KEYWORDS = ["mzbins", "linflag", "adductmass", "startz", "endz",
 PEAK_FIELDS = ["mass", "height", "errorFWHM", "dscore", "mscore", "uscore",
                "fscore", "cs_score"]
 
+## Peak values of UniDec's peak export (export_params()), written by
+## --params to <out>/<spectrum>/peakparams.tsv: columns of
+## eng.peakparams by position, then three areas. "area" uses the
+## automatic integration range (the peak window on either side) and
+## peaknorm 1, "areaRange" the range PARAM_RANGE (in mass bins, relative
+## to the peak) and "areaSum" the automatic range and peaknorm 2.
+PARAM_FIELDS = {"mass": 0, "avgCharge": 2, "sdCharge": 3, "centroid": 6,
+                "sdMass": 8}
+PARAM_RANGE = (-20, 10)
+
+## Spectra whose charge state grids are stored too (massgrid.txt.gz and
+## mzgrid.txt.gz: masses or m/z in rows, charge states in columns), so
+## that the values computed from them can be compared exactly. Only the
+## smallest; the other grids take megabytes.
+PARAM_GRIDS = ["groel"]
+
 ## float32 needs 9 significant digits to round-trip exactly; float64
 ## needs 17. Spectra that Python holds in double precision (raw and
 ## preprocessed input) are written with 17, so that no value is rounded,
@@ -101,7 +117,7 @@ FMT_DOUBLE = "%.17g"
 ## seed, so reruns stay byte-identical). The resulting change of the mass
 ## distribution and fit, relative to their maxima, says how strongly this
 ## spectrum amplifies rounding differences such as another compiler's.
-## The R tests derive their tolerances from it (D-013).
+## The R tests derive their tolerances from it.
 PROBE_SEEDS = [1, 2, 3]
 
 ## The C library's strtof(), which the UniDec core uses to read its input
@@ -311,10 +327,10 @@ def run_prep_variant(engine, example_dir, base, settings, outdir):
         shutil.rmtree(work, ignore_errors=True)
 
 
-def check_python_version(args, pyver):
-    """Stop unless Python UniDec is the release of the references."""
+def check_provenance(out, pyver):
+    """Stop unless the references were made with this Python UniDec."""
     prov = {}
-    with open(os.path.join(args.out, "PROVENANCE")) as f:
+    with open(os.path.join(out, "PROVENANCE")) as f:
         for line in f:
             if ":" in line:
                 k, v = line.split(":", 1)
@@ -332,7 +348,7 @@ def prep_main(args, root):
     import unidec
     from unidec import engine
     from unidec._version import __version__ as pyver
-    check_python_version(args, pyver)
+    check_provenance(args.out, pyver)
     example_dir = os.path.join(os.path.dirname(unidec.__file__), "bin",
                                "Example Data")
     for name in sorted(PREP_VARIANTS):
@@ -364,7 +380,7 @@ def settings_main(args):
     from unidec import tools
     from unidec._version import __version__ as pyver
     from unidec.modules.unidecstructure import UniDecConfig
-    check_python_version(args, pyver)
+    check_provenance(args.out, pyver)
     fits = []
     isolated_peak_fit = tools.isolated_peak_fit
 
@@ -398,6 +414,68 @@ def settings_main(args):
                         % (name, key, FMT_DOUBLE % getattr(config, key)))
 
 
+def run_params(engine, example_dir, filename, outdir, grids=False):
+    """Write the peak export values of one spectrum (peakparams.tsv)."""
+    work = tempfile.mkdtemp(prefix="unidecr-parity-")
+    try:
+        stem = os.path.splitext(filename)[0]
+        shutil.copy(os.path.join(example_dir, filename), work)
+        confsrc = os.path.join(example_dir, stem + "_unidecfiles")
+        shutil.copytree(confsrc, os.path.join(work, stem + "_unidecfiles"))
+        eng = engine.UniDec()
+        eng.open_file(filename, work, silent=True)
+        eng.process_data(silent=True)
+        if eng.run_unidec(silent=True) != 0:
+            sys.exit("UniDec run failed for " + filename)
+        ## The run must reproduce the committed mass distribution.
+        ref = np.loadtxt(os.path.join(outdir, "mass.txt.gz"), skiprows=1)
+        if (ref.shape != eng.data.massdat.shape or
+                max_rel_diff(eng.data.massdat[:, 1], ref[:, 1]) > 1e-8):
+            sys.exit("Mass distribution differs from the reference for "
+                     + filename)
+        eng.pick_peaks()
+        areas = {}
+        bins = eng.config.massbins
+        for name, lb, ub, norm in (
+                ("area", "", "", 1),
+                ("areaRange", PARAM_RANGE[0] * bins,
+                 PARAM_RANGE[1] * bins, 1),
+                ("areaSum", "", "", 2)):
+            eng.config.integratelb, eng.config.integrateub = lb, ub
+            eng.config.peaknorm = norm
+            eng.export_params(silent=True)
+            areas[name] = eng.peakparams[:, 5]
+        values = [eng.peakparams[:, i] for i in PARAM_FIELDS.values()]
+        with open(os.path.join(outdir, "peakparams.tsv"), "w") as f:
+            f.write("\t".join(list(PARAM_FIELDS) + list(areas)) + "\n")
+            for row in np.column_stack(values + list(areas.values())):
+                f.write("\t".join(FMT % v for v in row) + "\n")
+        if grids:
+            nz = len(eng.data.ztab)
+            header = ["z%d" % z for z in eng.data.ztab]
+            write_matrix(os.path.join(outdir, "massgrid.txt.gz"),
+                         np.reshape(eng.data.massgrid, (-1, nz)), header)
+            write_matrix(os.path.join(outdir, "mzgrid.txt.gz"),
+                         np.reshape(eng.data.mzgrid[:, 2], (-1, nz)),
+                         header)
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
+def params_main(args):
+    """--params: add peakparams.tsv to the existing references."""
+    import unidec
+    from unidec import engine
+    from unidec._version import __version__ as pyver
+    check_provenance(args.out, pyver)
+    example_dir = os.path.join(os.path.dirname(unidec.__file__), "bin",
+                               "Example Data")
+    for key in (args.only or sorted(SPECTRA)):
+        print("Peak values", key, flush=True)
+        run_params(engine, example_dir, SPECTRA[key],
+                   os.path.join(args.out, key), key in PARAM_GRIDS)
+
+
 def main():
     here = os.path.dirname(os.path.abspath(__file__))
     root = os.path.normpath(os.path.join(here, "..", ".."))
@@ -409,6 +487,8 @@ def main():
                     help="write only the preprocessing variants")
     ap.add_argument("--settings", action="store_true",
                     help="write only peak_width.tsv and presets.tsv")
+    ap.add_argument("--params", action="store_true",
+                    help="write only the values of UniDec's peak export")
     args = ap.parse_args()
     ## UniDec's engine parses sys.argv itself (getopt in UniDec.__init__)
     ## and would treat our --out as its own output option.
@@ -418,6 +498,9 @@ def main():
         return
     if args.settings:
         settings_main(args)
+        return
+    if args.params:
+        params_main(args)
         return
 
     import unidec
@@ -433,6 +516,8 @@ def main():
         print("Running", key, flush=True)
         run_one(engine, example_dir, SPECTRA[key],
                 os.path.join(args.out, key))
+        run_params(engine, example_dir, SPECTRA[key],
+                   os.path.join(args.out, key), key in PARAM_GRIDS)
 
     with open(os.path.join(args.out, "PROVENANCE"), "w") as f:
         f.write("Note: Written by tools/parity/make_references.py; "
