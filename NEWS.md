@@ -1,3 +1,15 @@
+# unidecr (development version)
+
+- `quantify()` compares samples: it picks peaks once on the summed mass
+  distribution of all spectra in a result and reads the height of each
+  peak in every sample, as UniDec's MetaUniDec does. The result is a
+  `SummarizedExperiment` with a row per species and a column per sample.
+  Masses of your own can be read instead of picked peaks, the height can
+  be the largest value in a mass window, and all normalisations of
+  UniDec are available. It works on results made with
+  `keepGrids = FALSE`.
+- New dependency: SummarizedExperiment.
+
 # unidecr 0.99.22
 
 - `deconvolute(cores = )` without OpenMP (Apple's default compiler on

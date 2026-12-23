@@ -12,7 +12,7 @@
 \alias{UniDecResult-class}
 \alias{length,UniDecResult-method}
 \alias{spectra,UniDecResult-method}
-\alias{[,UniDecResult-method}
+\alias{[,UniDecResult,ANY,ANY,ANY-method}
 \alias{show,UniDecResult-method}
 \alias{param,UniDecResult-method}
 \alias{uniScore,UniDecResult-method}
@@ -42,7 +42,7 @@ UniDecResult()
 
 \S4method{spectra}{UniDecResult}(object, ...)
 
-\S4method{[}{UniDecResult}(x, i, j, ..., drop = FALSE)
+\S4method{[}{UniDecResult,ANY,ANY,ANY}(x, i, j, ..., drop = FALSE)
 
 \S4method{show}{UniDecResult}(object)
 

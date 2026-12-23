@@ -133,6 +133,16 @@ flowchart TB
         O7["pickPeaks(result, param)<br/>re-pick and re-score"]:::exists
     end
 
+    subgraph samples["Across samples (port of MetaUniDec)"]
+        direction TB
+        Q1["quantify(result, masses)<br/>SummarizedExperiment, species by samples"]:::exists
+        Q2[".sumMasses  .pooledPeaks<br/>pick once on the sum"]:::exists
+        Q3[".massHeights<br/>height or local maximum"]:::exists
+        Q4["assay area<br/>with the areas of massPeaks()"]:::planned
+        Q2 --> Q3 --> Q1
+        Q4 -.-> Q1
+    end
+
     subgraph plots["Plots (ggplot2)"]
         direction TB
         G1["plotUniDec(result)<br/>overview, facets"]:::exists
@@ -170,6 +180,7 @@ flowchart TB
     end
 
     api --> prep --> engine --> peaks --> scores --> result --> plots
+    result --> samples
     params -.-> api
 
     classDef exists fill:#c8e6c9,stroke:#2e7d32,color:#1b1b1b

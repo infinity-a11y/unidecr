@@ -25,6 +25,8 @@ unidec/engine.py):
   - R/preprocess.R, R/preprocess-steps.R, R/peaks.R
   - the expected values in tests/testthat/test-preprocess-unidec.R and
     tests/testthat/test-peaks-unidec.R (UniDec's tests/)
+Comparing samples (R/quantify.R) is a port to R of functions of UniDec
+v.9.0.2 (unidec/metaunidec/mudeng.py and unidec/src/UD_analysis.c).
 src/unidec_core.cpp follows the call path of UniDec's rcpp_unidec.cpp
 and udinterface.cpp.
 Same copyright holders and license as the UniDec sources above.

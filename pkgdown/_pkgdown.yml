@@ -22,6 +22,11 @@ reference:
       - deconvolute
       - UniDecResult
       - preprocessUniDec
+  - title: Several samples
+    desc: >
+      Compare species across samples.
+    contents:
+      - quantify
   - title: Plots
     desc: >
       ggplot2 plots of UniDec results.

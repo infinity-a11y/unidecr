@@ -29,6 +29,7 @@ exportMethods(param)
 exportMethods(pickPeaks)
 exportMethods(preprocessUniDec)
 exportMethods(processedSpectra)
+exportMethods(quantify)
 exportMethods(rSquared)
 exportMethods(show)
 exportMethods(spectra)
@@ -44,6 +45,7 @@ importFrom(BiocParallel,
 )
 importFrom(Rcpp,sourceCpp)
 importFrom(S4Vectors,DataFrame)
+importFrom(SummarizedExperiment,SummarizedExperiment)
 importFrom(ggplot2,
   .data,
   aes,
@@ -74,6 +76,7 @@ importFrom(methods,
 )
 importFrom(stats,fitted)
 importMethodsFrom(ProtGenerics,peaksData)
+importMethodsFrom(ProtGenerics,quantify)
 importMethodsFrom(ProtGenerics,spectra)
 importMethodsFrom(ProtGenerics,spectraData)
 importMethodsFrom(ProtGenerics,spectraVariables)
