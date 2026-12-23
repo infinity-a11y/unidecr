@@ -64,13 +64,29 @@ mass differences between pairs of peaks and looks them up in a table
 of known mass shifts, such as adducts, lipids or drugs. The mass of
 the molecule itself need not be known; if it is, use \code{\link[=matchSpecies]{matchSpecies()}}.
 
-unidecr has no built-in list of shifts: \code{shifts} holds those that make
-sense for the sample.
+\code{shifts} should hold only the shifts that make sense for the sample,
+because a long list explains almost every difference by chance.
+UniDec's own table of 273 common masses and shifts (buffers, cofactors,
+detergents, ions, lipids, protein modifications and glycans) is
+included as an example file to select from, see the examples. It has
+the columns name, mass and type, without a header. Some of its masses
+are rounded, so check those that matter for the analysis.
+
+Differences are taken from the lighter to the heavier peak, so they are
+never negative. For a loss, give its mass as a positive number.
 }
 \examples{
 shifts <- data.frame(name = c("Na", "lipid"), mass = c(21.98, 760.08),
     max = c(3, 2))
 matchShifts(c(50000, 50760, 50782, 51000), shifts, tolerance = 5)
+
+## Select shifts from UniDec's table.
+file <- system.file("extdata", "mass_table.csv", package = "unidecr")
+tab <- read.csv(file, header = FALSE,
+    col.names = c("name", "mass", "type"))
+table(tab$type)
+matchShifts(c(50000, 50760, 50782), tab[tab$type == "Lipid", ],
+    tolerance = 5)
 
 }
 \seealso{

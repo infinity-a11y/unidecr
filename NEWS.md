@@ -7,7 +7,9 @@
   counts how many combinations fit. `massPeaks()` then returns the
   labels, errors and counts.
 - `matchShifts()` explains the mass differences between peaks with a
-  table of known shifts, such as adducts or lipids.
+  table of known shifts, such as adducts or lipids. UniDec's table of
+  common masses and shifts is in `inst/extdata` (`mass_table.csv`) as an
+  example to select from.
 - `make_references.py --match` writes reference matches of Python UniDec
   to `tests/testthat/ref/match/`; unidecr gives the same matches.
 

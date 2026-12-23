@@ -199,10 +199,16 @@ above 1, the mass alone does not decide between them.
 `matchShifts()` works without knowing the molecule: it looks up the
 distances between peaks in a table of known mass shifts. These masses
 are the first peaks of UniDec's example of a lipid nanodisc, which holds
-a varying number of POPC lipids.
+a varying number of POPC lipids. The mass of POPC comes from UniDec's
+table of common masses and shifts, which the package includes as an
+example file. Select only the entries that make sense for the sample: a
+long list explains almost every distance by chance.
 
 ```{r shifts}
-shifts <- data.frame(name = "POPC", mass = 760.08, max = 3)
+file <- system.file("extdata", "mass_table.csv", package = "unidecr")
+masses <- read.csv(file, header = FALSE,
+    col.names = c("name", "mass", "type"))
+shifts <- masses[masses$name == "POPC", ]
 matchShifts(c(100550, 101310, 102070, 102830, 103590), shifts,
     tolerance = 15)[, c("massFrom", "massTo", "shift", "shiftError")]
 ```

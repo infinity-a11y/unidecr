@@ -136,3 +136,18 @@ test_that("matchShifts() works on a UniDecResult", {
     expect_identical(colnames(matchShifts(UniDecResult(), sh, 5)),
         colnames(m))
 })
+
+test_that("shifts can be selected from UniDec's mass table", {
+    f <- system.file("extdata", "mass_table.csv", package = "unidecr")
+    tab <- utils::read.csv(f, header = FALSE,
+        col.names = c("name", "mass", "type"))
+    expect_identical(nrow(tab), 273L)
+    x <- c(100550, 101310, 101332)
+    m <- matchShifts(x, tab[tab$type %in% c("Lipid", "Ion"), ],
+        tolerance = 5)
+    expect_identical(m$shift, c("POPC", "Na+"))
+    ## All entries together are too many to combine, but fit one by one.
+    expect_error(matchShifts(x, tab, tolerance = 5), "combine = FALSE")
+    m <- matchShifts(x, tab, tolerance = 5, combine = FALSE)
+    expect_identical(m$shift[1L], "POPC")
+})

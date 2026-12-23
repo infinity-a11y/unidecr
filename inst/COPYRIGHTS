@@ -19,10 +19,11 @@ doi:10.1021/acs.analchem.5b00140
 
 Ports of UniDec's Python code
 -----------------------------
-The preprocessing, the peak picking and the peak scores are ports to R
-of functions of Python UniDec v.9.0.2 (unidec/tools.py and
-unidec/engine.py):
-  - R/preprocess.R, R/preprocess-steps.R, R/peaks.R
+The preprocessing, the peak picking, the peak scores and the species
+matching are ports to R of functions of Python UniDec v.9.0.2
+(unidec/tools.py, unidec/engine.py and
+unidec/modules/unidecstructure.py):
+  - R/preprocess.R, R/preprocess-steps.R, R/peaks.R, R/matching.R
   - the expected values in tests/testthat/test-preprocess-unidec.R and
     tests/testthat/test-peaks-unidec.R (UniDec's tests/)
 src/unidec_core.cpp follows the call path of UniDec's rcpp_unidec.cpp
@@ -36,6 +37,12 @@ Data" (GroEL, GroEL HCD, BSA, ADH, POPC nanodiscs) and results of
 UniDec on them, written by tools/parity/make_references.py.
 inst/extdata/groel.txt and groel_conf.dat are the GroEL example
 spectrum and its settings, copied unchanged (see inst/scripts/README.md).
+Same copyright holders and license as the UniDec sources above.
+
+UniDec mass table
+-----------------
+inst/extdata/mass_table.csv is UniDec's table of common masses and mass
+shifts (unidec/bin/mass_table.csv, v.9.0.2), copied unchanged.
 Same copyright holders and license as the UniDec sources above.
 
 FFTW
