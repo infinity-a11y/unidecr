@@ -473,10 +473,10 @@ setMethod("pickPeaks", "UniDecResult", function(object,
 #' [UniDecParam] object. The result is a [UniDecResult].
 #'
 #' Each spectrum is deconvolved on its own. To deconvolve the sum of
-#' several scans, combine them first, for example with
-#' `Spectra::combineSpectra()`. Any processing steps queued on the
-#' `Spectra` (for example with `Spectra::addProcessing()`) are applied
-#' before UniDec's own preprocessing.
+#' several scans, combine them first with [combineScans()]. Any
+#' processing steps queued on the `Spectra` (for example with
+#' `Spectra::addProcessing()`) are applied before UniDec's own
+#' preprocessing.
 #'
 #' If the spectra variable `polarity` is set (0 negative, 1 positive),
 #' `deconvolute()` checks it against the sign of the parameter

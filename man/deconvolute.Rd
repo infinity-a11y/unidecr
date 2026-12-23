@@ -71,10 +71,10 @@ distribution, peak picking and scoring. All settings come from a
 \link{UniDecParam} object. The result is a \link{UniDecResult}.
 
 Each spectrum is deconvolved on its own. To deconvolve the sum of
-several scans, combine them first, for example with
-\code{Spectra::combineSpectra()}. Any processing steps queued on the
-\code{Spectra} (for example with \code{Spectra::addProcessing()}) are applied
-before UniDec's own preprocessing.
+several scans, combine them first with \code{\link[=combineScans]{combineScans()}}. Any
+processing steps queued on the \code{Spectra} (for example with
+\code{Spectra::addProcessing()}) are applied before UniDec's own
+preprocessing.
 
 If the spectra variable \code{polarity} is set (0 negative, 1 positive),
 \code{deconvolute()} checks it against the sign of the parameter
