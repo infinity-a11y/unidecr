@@ -29,6 +29,7 @@ Imports:
     S4Vectors,
     Spectra,
     stats,
+    SummarizedExperiment,
     utils
 LinkingTo: Rcpp
 Suggests: testthat (>= 3.0.0), knitr, rmarkdown, BiocStyle

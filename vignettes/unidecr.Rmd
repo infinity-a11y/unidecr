@@ -417,6 +417,44 @@ fails when the scans are shifted by as much as the distance between data
 points, and by default it averages only the scans that have a data point
 at an m/z value.
 
+## Comparing samples {#compare}
+
+`massPeaks()` picks the peaks of every spectrum on its own, so the masses
+can differ a little between samples and weak peaks can be missing. To
+compare samples, `quantify()` sums the mass distributions of all
+samples, picks the peaks once on the sum and reads each of them in every
+sample, as MetaUniDec does. Here a simulated 20 kDa protein binds a
+ligand of 500 Da:
+
+```{r quantify}
+mz <- seq(900, 2200, by = 0.5)
+chargeSeries <- function(mass) rowSums(sapply(10:20, function(z)
+    exp(-(mz - (mass + z * 1.007276467) / z)^2 / (2 * 1.5^2))))
+bound <- c(0, 0.2, 0.5, 0.8)
+titration <- S4Vectors::DataFrame(msLevel = rep(1L, 4),
+    ligand = c(0, 2, 8, 32))
+titration$mz <- rep(list(mz), 4)
+titration$intensity <- lapply(bound, function(b)
+    (1 - b) * chargeSeries(20000) + b * chargeSeries(20500))
+resT <- deconvolute(Spectra(titration), UniDecParam(
+    chargeRange = c(5, 30), massRange = c(15000, 25000),
+    peakWindow = 200), keepGrids = FALSE)
+se <- quantify(resT, normalize = "sampleSum")
+colnames(se) <- paste(se$ligand, "uM")
+round(SummarizedExperiment::assay(se, "height"), 2)
+```
+
+The result is a `r Biocpkg("SummarizedExperiment")` with a row per
+species and a column per sample. Its second assay, `"area"`, holds the
+peak areas; `rowData()` describes the peaks and
+`colData()` holds the spectra variables. With
+`normalize = "sampleSum"` the values are the share of each species in
+its sample. UniDec's default, `"sampleMax"`, sets the largest species of
+each sample to 1 and so hides its changes. A species that occurs in only
+a few samples can be too small in the sum to be picked; `masses` reads
+the samples at masses you expect instead, and `method = "localMax"` then
+takes the highest point near each mass.
+
 # Step by step
 
 The preprocessing can be looked at before deconvolution.

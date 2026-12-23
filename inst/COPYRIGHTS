@@ -27,6 +27,8 @@ unidec/modules/fitting.py and unidec/modules/unidecstructure.py):
     R/presets.R, R/matching.R
   - the expected values in tests/testthat/test-preprocess-unidec.R and
     tests/testthat/test-peaks-unidec.R (UniDec's tests/)
+Comparing samples (R/quantify.R) is a port to R of functions of UniDec
+v.9.0.2 (unidec/metaunidec/mudeng.py and unidec/src/UD_analysis.c).
 R/combineScans.R is a port of merge_spectra() and get_resolution() of
 Python UniDec v.7.0.3 (unidec/modules/mzMLimporter.py).
 src/unidec_core.cpp follows the call path of UniDec's rcpp_unidec.cpp

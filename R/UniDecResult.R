@@ -376,13 +376,13 @@ setMethod("pickPeaks", "UniDecResult", function(object,
 })
 
 ## Stop if `new` differs from `old` in anything but the peak settings.
-.checkPeakSettingsOnly <- function(old, new) {
+.checkPeakSettingsOnly <- function(old, new, fun = "pickPeaks()") {
     m <- .UNIDEC_PARAM_MAP
     fixed <- m$slot[m$group != "peaks"]
     same <- vapply(fixed, function(s) identical(slot(old, s), slot(new, s)),
         logical(1))
     if (!all(same))
-        stop("pickPeaks() can change only the peak settings; these ",
+        stop(fun, " can change only the peak settings; these ",
             "differ: ", paste(fixed[!same], collapse = ", "),
             ". Run deconvolute() again instead.")
     invisible(TRUE)

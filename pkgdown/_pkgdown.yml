@@ -23,6 +23,11 @@ reference:
       - combineScans
       - UniDecResult
       - preprocessUniDec
+  - title: Several samples
+    desc: >
+      Compare species across samples.
+    contents:
+      - quantify
   - title: Interpretation
     desc: >
       Name the peaks and explain the distances between them.

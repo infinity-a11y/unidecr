@@ -63,8 +63,9 @@ In R: `citation("unidecr")`.
 ## Provenance
 
 The deconvolution core is UniDec's own C code. The preprocessing, the
-combination of scans, peak picking and scores are ports of Python
-UniDec's functions to R; the files say which. unidecr's own code was written with AI assistance
+combination of scans, peak picking, scores and the comparison of samples
+are ports of UniDec's functions (Python, and C for the comparison) to R;
+the files say which. unidecr's own code was written with AI assistance
 (Assisted-by: Claude) and is reviewed and tested by the maintainer.
 Details are in `inst/COPYRIGHTS`.
 

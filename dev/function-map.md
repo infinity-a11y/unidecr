@@ -137,6 +137,16 @@ flowchart TB
         O7["pickPeaks(result, param)<br/>re-pick and re-score"]:::exists
     end
 
+    subgraph samples["Across samples (port of MetaUniDec)"]
+        direction TB
+        Q1["quantify(result, masses)<br/>SummarizedExperiment, species by samples"]:::exists
+        Q2[".sumMasses  .pooledPeaks<br/>pick once on the sum"]:::exists
+        Q3[".massHeights<br/>height or local maximum"]:::exists
+        Q4[".massAreas<br/>as in massPeaks()"]:::exists
+        Q2 --> Q3 --> Q1
+        Q2 --> Q4 --> Q1
+    end
+
     subgraph interpret["Interpretation (port of Python Mass and Oligomer Tools)"]
         direction TB
         I1["matchSpecies(object, species, tolerance)<br/>peaks to combinations of building blocks"]:::exists
@@ -185,6 +195,7 @@ flowchart TB
     end
 
     api --> prep --> engine --> peaks --> scores --> result --> plots
+    result --> samples
     params -.-> api
     result --> interpret --> plots
 
