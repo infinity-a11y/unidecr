@@ -17,7 +17,6 @@ on:
     paths-ignore:
       - "CLAUDE.md"
       - ".github/CONTRIBUTING.md"
-      - "DECISIONS.md"
       - "README.md"
       - "pkgdown/**"
       - "dev/**"
@@ -93,7 +92,7 @@ jobs:
       ## Offline check: compares src/unidec/ with the SHA-256 sums in
       ## src/unidec/UPSTREAM, so hand edits fail here. It fetches
       ## nothing; automated syncing from upstream is paused while the
-      ## core is pinned by hand to a development commit (D-018).
+      ## core is pinned by hand to a development commit.
       - name: Check vendored UniDec sources match src/unidec/UPSTREAM
         if: runner.os == 'Linux'
         run: Rscript tools/sync_unidec.R --check

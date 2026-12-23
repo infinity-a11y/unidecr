@@ -161,7 +161,6 @@
 - `readUniDecConfig()` reads a UniDec configuration file into a
   `UniDecParam`; it stops for ion mobility, charge detection, isotope
   mode and double deconvolution.
-- Decision D-023 records the design of the public API.
 
 # unidecr 0.99.5
 
