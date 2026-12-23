@@ -1,0 +1,4 @@
+Base: popc_nanodisc
+Isolated: TRUE
+Tolerance: 200
+Combinations: 254

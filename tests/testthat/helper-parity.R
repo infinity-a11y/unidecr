@@ -8,7 +8,7 @@
 
 .paritySpectra <- function() {
     d <- list.dirs(.parityDir(), full.names = FALSE, recursive = FALSE)
-    sort(setdiff(d, "prep"))
+    sort(setdiff(d, c("prep", "match")))
 }
 
 ## Preprocessing variants in ref/prep/ (make_references.py --prep): the
@@ -36,6 +36,25 @@
     list(raw = .readGz(.parityDir(base, "input_raw.txt.gz")),
         config = config,
         processed = .readGz(file.path(d, "input_processed.txt.gz")))
+}
+
+## Species matching cases in ref/match/ (make_references.py --match).
+.parityMatchCases <- function() {
+    sort(list.dirs(.parityDir("match"), full.names = FALSE,
+        recursive = FALSE))
+}
+
+.readMatchCase <- function(name) {
+    d <- .parityDir("match", name)
+    v <- read.dcf(file.path(d, "case.dcf"))
+    m <- utils::read.delim(file.path(d, "matches.tsv"))
+    list(species = utils::read.delim(file.path(d, "species.tsv")),
+        isolated = as.logical(v[, "Isolated"]),
+        tolerance = as.numeric(v[, "Tolerance"]),
+        combinations = as.integer(v[, "Combinations"]),
+        matches = m,
+        counts = as.matrix(m[, grep("^n[0-9]+$", colnames(m)),
+            drop = FALSE]))
 }
 
 .readGz <- function(file) {

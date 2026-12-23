@@ -57,7 +57,9 @@
 #'   not be measured on both sides), the DScore (`dScore`) and its
 #'   components: uniqueness and fit (`uScore`), mass peak shape
 #'   (`mScore`), charge state distribution (`csScore`) and FWHM
-#'   (`fScore`).
+#'   (`fScore`). After [matchSpecies()], further columns name the
+#'   species of each peak (`species`, `matchMass`, `matchError`,
+#'   `matchPpm`, `nMatches`, `counts`).
 #' - `uniScore(object)`, `rSquared(object)`: `numeric`, one value per
 #'   spectrum: UniDec's UniScore and the R-squared of the fit.
 #' - `param(object)`: the [UniDecParam] used.
@@ -73,7 +75,8 @@
 #' `param` must equal those of `param(object)`; to change them, run
 #' [deconvolute()] again. The result stores `param`. This needs the
 #' charge state grids, so it fails on results made with
-#' `keepGrids = FALSE`.
+#' `keepGrids = FALSE`. Matches from [matchSpecies()] are dropped; match
+#' the new peaks again.
 #'
 #' @param x,object a `UniDecResult`.
 #'
@@ -93,7 +96,7 @@
 #' @return See section *Accessors*. `UniDecResult()` returns an empty
 #'     `UniDecResult`.
 #'
-#' @seealso [deconvolute()], [UniDecParam()]
+#' @seealso [deconvolute()], [UniDecParam()], [matchSpecies()]
 #'
 #' @examples
 #' UniDecResult()
@@ -131,7 +134,9 @@ NULL
 #'     preprocessed spectrum (`processed`), the mass distribution
 #'     (`mass`), the fit (`fit`, `baseline`), the peaks (`peaks`), the fit
 #'     statistics (`rsquared`, `uniscore`, `error`, `iterations`), and the
-#'     charge states and grids (`charges`, `mzgrid`, `massgrid`).
+#'     charge states and grids (`charges`, `mzgrid`, `massgrid`). After
+#'     [matchSpecies()] also a `DataFrame` with one row per peak
+#'     (`matches`).
 #'
 #' @slot provenance `list` with the versions of unidecr, the vendored
 #'     UniDec code and FFTW, the date of the run, and the number of
@@ -306,6 +311,9 @@ setMethod("massPeaks", "UniDecResult", function(object,
     if (!length(pk))
         pk <- list(cbind(spectrumIndex = integer(), .peakTable(NULL)))
     out <- DataFrame(do.call(rbind, pk), check.names = FALSE)
+    m <- lapply(object@results, function(r) r$matches)
+    if (length(m) && !is.null(m[[1L]]))
+        out <- cbind(out, do.call(rbind, m))
     if (length(spectraVariables)) {
         sv <- spectraData(object@spectra, columns = spectraVariables)
         out <- cbind(out[, "spectrumIndex", drop = FALSE],
@@ -359,6 +367,7 @@ setMethod("pickPeaks", "UniDecResult", function(object,
         noise = param@noise, snr = param@snr, k = param@k)
     r$peaks <- pk$peaks
     r$uniscore <- pk$uniscore
+    r$matches <- NULL
     r
 }
 

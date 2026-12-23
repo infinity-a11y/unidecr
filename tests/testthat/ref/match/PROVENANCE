@@ -1,0 +1,7 @@
+Note: Written by tools/parity/make_references.py --match; do not edit by hand.
+PythonUniDec: 9.0.2
+Platform: Linux x86_64
+Python: 3.13.18
+NumPy: 2.5.5
+Created: 2026-12-23
+Cases: adh_subunits, hcd_mixed, popc_isolated, popc_mixed, popc_shifts, ties

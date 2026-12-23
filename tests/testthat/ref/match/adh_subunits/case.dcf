@@ -1,0 +1,4 @@
+Base: adh
+Isolated: FALSE
+Tolerance: 600
+Combinations: 5

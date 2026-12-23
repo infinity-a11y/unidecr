@@ -22,6 +22,12 @@ reference:
       - deconvolute
       - UniDecResult
       - preprocessUniDec
+  - title: Interpretation
+    desc: >
+      Name the peaks and explain the distances between them.
+    contents:
+      - matchSpecies
+      - matchShifts
   - title: Plots
     desc: >
       ggplot2 plots of UniDec results.

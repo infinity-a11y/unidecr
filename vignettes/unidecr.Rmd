@@ -173,6 +173,40 @@ Besides UniDec's own methods, the smoothing, background subtraction and
 peak picking can use methods from `r Biocpkg("MsCoreUtils")`, chosen with
 `smoothMethod`, `backgroundMethod` and `peakMethod`.
 
+# Naming the peaks
+
+A mass becomes useful once it is clear what it belongs to.
+`matchSpecies()` compares the peaks with the masses that are expected
+from the building blocks of the sample, given as a table with the mass
+of each block and the smallest and largest number of copies. It is a
+port of UniDec's *Mass and Oligomer Tools*. The GroEL subunit has a mass
+of about 57.2 kDa; here up to 16 copies are allowed.
+
+```{r species}
+species <- data.frame(name = "GroEL", mass = 57200, min = 1, max = 16)
+res <- matchSpecies(res, species, tolerance = 1000)
+massPeaks(res)[, c("mass", "species", "matchError", "nMatches")]
+```
+
+The peak is the complex of 14 subunits. `matchError` is the measured
+minus the expected mass in Da; native complexes are often somewhat
+heavier than expected, because water and salt stay attached. With
+several building blocks, such as subunits, ligands and lipids, all their
+combinations are tried and the closest one gives the label. `nMatches`
+counts how many combinations lie within the tolerance. With a value
+above 1, the mass alone does not decide between them.
+
+`matchShifts()` works without knowing the molecule: it looks up the
+distances between peaks in a table of known mass shifts. These masses
+are the first peaks of UniDec's example of a lipid nanodisc, which holds
+a varying number of POPC lipids.
+
+```{r shifts}
+shifts <- data.frame(name = "POPC", mass = 760.08, max = 3)
+matchShifts(c(100550, 101310, 102070, 102830, 103590), shifts,
+    tolerance = 15)[, c("massFrom", "massTo", "shift", "shiftError")]
+```
+
 # Working with Spectra
 
 Each spectrum of a `Spectra` object is deconvolved on its own. To

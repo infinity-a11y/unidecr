@@ -1,3 +1,16 @@
+# unidecr 0.99.23
+
+- `matchSpecies()` names the peaks of a result, or plain masses, by the
+  combination of expected building blocks (such as subunits and ligands,
+  given as a table of masses and copy numbers) with the closest mass
+  within a tolerance, as UniDec's Mass and Oligomer Tools do. It also
+  counts how many combinations fit. `massPeaks()` then returns the
+  labels, errors and counts.
+- `matchShifts()` explains the mass differences between peaks with a
+  table of known shifts, such as adducts or lipids.
+- `make_references.py --match` writes reference matches of Python UniDec
+  to `tests/testthat/ref/match/`; unidecr gives the same matches.
+
 # unidecr 0.99.22
 
 - `deconvolute(cores = )` without OpenMP (Apple's default compiler on

@@ -1,0 +1,4 @@
+Base: groel_hcd
+Isolated: FALSE
+Tolerance: 1000
+Combinations: 89

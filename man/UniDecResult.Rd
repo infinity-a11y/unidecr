@@ -109,7 +109,9 @@ input spectrum, in the same order, with the input's spectra variables
 preprocessed spectrum (\code{processed}), the mass distribution
 (\code{mass}), the fit (\code{fit}, \code{baseline}), the peaks (\code{peaks}), the fit
 statistics (\code{rsquared}, \code{uniscore}, \code{error}, \code{iterations}), and the
-charge states and grids (\code{charges}, \code{mzgrid}, \code{massgrid}).}
+charge states and grids (\code{charges}, \code{mzgrid}, \code{massgrid}). After
+\code{\link[=matchSpecies]{matchSpecies()}} also a \code{DataFrame} with one row per peak
+(\code{matches}).}
 
 \item{\code{provenance}}{\code{list} with the versions of unidecr, the vendored
 UniDec code and FFTW, the date of the run, and the number of
@@ -145,7 +147,9 @@ bounds (\code{fwhmLow}, \code{fwhmHigh}), \code{badFwhm} (\code{TRUE} if the wid
 not be measured on both sides), the DScore (\code{dScore}) and its
 components: uniqueness and fit (\code{uScore}), mass peak shape
 (\code{mScore}), charge state distribution (\code{csScore}) and FWHM
-(\code{fScore}).
+(\code{fScore}). After \code{\link[=matchSpecies]{matchSpecies()}}, further columns name the
+species of each peak (\code{species}, \code{matchMass}, \code{matchError},
+\code{matchPpm}, \code{nMatches}, \code{counts}).
 \item \code{uniScore(object)}, \code{rSquared(object)}: \code{numeric}, one value per
 spectrum: UniDec's UniScore and the R-squared of the fit.
 \item \code{param(object)}: the \link{UniDecParam} used.
@@ -164,7 +168,8 @@ grids, without running the deconvolution again. All other settings of
 \code{param} must equal those of \code{param(object)}; to change them, run
 \code{\link[=deconvolute]{deconvolute()}} again. The result stores \code{param}. This needs the
 charge state grids, so it fails on results made with
-\code{keepGrids = FALSE}.
+\code{keepGrids = FALSE}. Matches from \code{\link[=matchSpecies]{matchSpecies()}} are dropped; match
+the new peaks again.
 }
 
 \examples{
@@ -192,5 +197,5 @@ Spectra::peaksData(pk, columns = Spectra::peaksVariables(pk))[[1L]]
 
 }
 \seealso{
-\code{\link[=deconvolute]{deconvolute()}}, \code{\link[=UniDecParam]{UniDecParam()}}
+\code{\link[=deconvolute]{deconvolute()}}, \code{\link[=UniDecParam]{UniDecParam()}}, \code{\link[=matchSpecies]{matchSpecies()}}
 }
