@@ -385,7 +385,8 @@
 #'
 #' Internal. Reads a `_conf.dat` file as UniDec writes it, one
 #' `keyword value` pair per line. Values that parse as numbers become
-#' numbers; the rest stay strings.
+#' numbers; the rest stay strings. UniDec 9.0.2 writes an integration
+#' range that is not set as -1 for both bounds; these are dropped.
 #'
 #' @noRd
 .readUniDecConfig <- function(file) {
@@ -399,5 +400,9 @@
         if (is.na(num)) v else num
     })
     names(out) <- key
-    out[!duplicated(key, fromLast = TRUE)]
+    out <- out[!duplicated(key, fromLast = TRUE)]
+    bounds <- c("integratelb", "integrateub")
+    if (identical(unname(out[bounds]), list(-1, -1)))
+        out[bounds] <- NULL
+    out
 }

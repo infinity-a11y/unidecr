@@ -3,8 +3,9 @@
 ##
 ## Peak picking and peak scores on the deconvolved mass distribution: a
 ## port of Python UniDec's pick_peaks(), peakdetect(), setup_peaks(),
-## peaks_error_FWHM() and dscore() (UniDec v.9.0.2, unidec/engine.py and
-## unidec/tools.py) to R.
+## peaks_error_FWHM(), dscore(), autointegrate(), peaks_error_mean() and
+## the average charges of export_params() (UniDec v.9.0.2,
+## unidec/engine.py and unidec/tools.py) to R.
 ##
 ## Python UniDec picks and scores peaks in Python, after its C core has
 ## run. The core's own C scoring (UD_score.c) finds the same peaks but
@@ -19,10 +20,11 @@
 ## with columns "mass" and "height".
 
 ## UniDec's defaults for the keywords of peak picking and scoring
-## (unidec/modules/unidecstructure.py, v.9.0.2).
+## (unidec/modules/unidecstructure.py, v.9.0.2). An integration bound of
+## NA is not set; the peak window then takes its place.
 .UNIDEC_PEAK_DEFAULTS <- list(peakwindow = 500, peakthresh = 0.1,
     normthresh = 1, peaknorm = 1, massbins = 10, adductmass = 1.007276467,
-    orbimode = 0)
+    orbimode = 0, integratelb = NA_real_, integrateub = NA_real_)
 
 ## Fill in defaults and check the peak keywords of a UniDec configuration.
 .peakConfig <- function(config) {
@@ -33,7 +35,8 @@
     cfg[given] <- config[given]
     for (k in names(cfg)) {
         v <- .asNumber(cfg[[k]])
-        if (length(v) != 1L || is.na(v))
+        open <- k %in% c("integratelb", "integrateub")
+        if (length(v) != 1L || (is.na(v) && !open))
             stop("configuration keyword '", k, "' must be a single number")
         cfg[[k]] <- v
     }
@@ -208,6 +211,130 @@
     peaks$fwhmLow <- lo
     peaks$fwhmHigh <- hi
     peaks$badFWHM <- bad
+    peaks
+}
+
+## Area of the mass distribution `x` around each of `masses`, as
+## integrate(): the trapezoidal area over the points from mass +
+## range[1] (included) to mass + range[2] (excluded). As in UniDec, a
+## range that holds a single point gives its intensity and an empty one
+## 0. Needs only a mass distribution, so it works for any masses.
+.massAreas <- function(x, masses, range) {
+    m <- x[, "mass"]
+    y <- x[, "intensity"]
+    first <- findInterval(masses + range[1L], m, left.open = TRUE) + 1L
+    last <- findInterval(masses + range[2L], m, left.open = TRUE)
+    vapply(seq_along(masses), function(p) {
+        n <- last[p] - first[p] + 1L
+        if (n < 1L)
+            return(0)
+        i <- seq.int(first[p], last[p])
+        if (n == 1L)
+            return(unname(y[i]))
+        sum(diff(m[i]) * (y[i[-1L]] + y[i[-n]]) / 2)
+    }, numeric(1))
+}
+
+## Scale areas as normalize_peaks(): peaknorm 1 scales the largest area
+## to 100, peaknorm 2 their sum to 100; any other value keeps them.
+.normalizeAreas <- function(areas, peaknorm = 1) {
+    norm <- switch(as.character(peaknorm), "1" = max(areas) / 100,
+        "2" = sum(areas) / 100, 1)
+    if (norm != 0) areas / norm else areas
+}
+
+## Mean and standard deviation of `values`, weighted; NA without weight.
+.weightedMeanSd <- function(values, weights) {
+    s <- sum(weights)
+    if (!length(values) || s == 0)
+        return(c(NA_real_, NA_real_))
+    avg <- sum(values * weights) / s
+    c(avg, sqrt(sum((values - avg)^2 * weights) / s))
+}
+
+## Centre of gravity of the mass distribution inside each peak's FWHM
+## interval, without its ends (center_of_mass()).
+.peakCentroids <- function(peaks, x) {
+    vapply(seq_len(nrow(peaks)), function(p) {
+        i <- .indexRange(x[, "mass"], c(peaks$fwhmLow[p],
+            peaks$fwhmHigh[p]), open = TRUE)
+        .weightedMeanSd(x[i, "mass"], x[i, "intensity"])[1L]
+    }, numeric(1))
+}
+
+## Intensity of each peak (rows) at each charge state (columns): the
+## m/z grid, interpolated at the m/z of the peak's mass
+## (make_peaks_mztab()); 0 outside the spectrum.
+.peakChargeIntensities <- function(masses, mzgrid, mz, charges,
+    adductmass) {
+    n <- length(mz)
+    out <- vapply(seq_along(charges), function(j) {
+        at <- (masses + adductmass * charges[j]) / charges[j]
+        ok <- at > mz[1L] & at < mz[n]
+        i <- findInterval(at[ok], mz, rightmost.closed = TRUE)
+        w <- (at[ok] - mz[i]) / (mz[i + 1L] - mz[i])
+        v <- numeric(length(masses))
+        v[ok] <- mzgrid[i, j] * (1 - w) + mzgrid[i + 1L, j] * w
+        v
+    }, numeric(length(masses)))
+    matrix(out, nrow = length(masses))
+}
+
+## Spread of a peak's mass between charge states (peaks_error_mean()):
+## each charge state's highest point within two FWHM of the peak, and
+## the standard deviation of their masses, weighted by their intensity.
+## Charge states below 1 % of the strongest one are left out. As in
+## UniDec, the upper end of the window is excluded.
+.peakMassSd <- function(peaks, mass, massgrid, window) {
+    vapply(seq_len(nrow(peaks)), function(p) {
+        w <- if (peaks$errorFWHM[p] > 0) 2 * peaks$errorFWHM[p] else window
+        centre <- mass[.nearest(mass, peaks$mass[p])]
+        from <- .nearest(mass, centre - w)
+        n <- .nearest(mass, centre + w) - from
+        if (n < 1L)
+            return(NA_real_)
+        g <- massgrid[from + seq_len(n) - 1L, , drop = FALSE]
+        top <- apply(g, 2L, which.max)
+        ints <- g[cbind(top, seq_along(top))]
+        keep <- ints > 0.01 * max(ints)
+        .weightedMeanSd(mass[from + top[keep] - 1L], ints[keep])[2L]
+    }, numeric(1))
+}
+
+#' Measure peaks as UniDec's peak export does
+#'
+#' Internal. Port of the peak values that export_params() writes:
+#' - `area`: area of the mass distribution within the integration range
+#'   (`integratelb` to `integrateub`, relative to the peak's mass; the
+#'   peak window on either side where not set), normalised by `peaknorm`;
+#' - `centroid`: centre of gravity within the FWHM interval;
+#' - `avgCharge`, `sdCharge`: mean charge state and its standard
+#'   deviation, weighted by the peak's intensity at each charge state;
+#' - `sdMass`: standard deviation of the mass between charge states.
+#' Where a value has no signal to be computed from it is `NA` (UniDec
+#' gives 0 or -1).
+#'
+#' @param peaks `data.frame` from `.peaksFwhm()`.
+#' @param mass,massgrid,mzgrid,mz,charges,cfg as for `.scorePeaks()`.
+#'
+#' @return `peaks` with the columns above added.
+#'
+#' @noRd
+.measurePeaks <- function(peaks, mass, massgrid, mzgrid, mz, charges,
+    cfg) {
+    range <- c(cfg$integratelb, cfg$integrateub)
+    unset <- is.na(range)
+    range[unset] <- (c(-1, 1) * cfg$peakwindow)[unset]
+    peaks$area <- .normalizeAreas(.massAreas(mass, peaks$mass, range),
+        cfg$peaknorm)
+    peaks$centroid <- .peakCentroids(peaks, mass)
+    ints <- .peakChargeIntensities(peaks$mass, mzgrid, mz, charges,
+        cfg$adductmass)
+    z <- apply(ints, 1L, function(w) .weightedMeanSd(charges, w))
+    peaks$avgCharge <- z[1L, ]
+    peaks$sdCharge <- z[2L, ]
+    peaks$sdMass <- .peakMassSd(peaks, mass[, "mass"], massgrid,
+        cfg$peakwindow)
     peaks
 }
 

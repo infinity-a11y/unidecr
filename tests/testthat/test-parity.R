@@ -109,7 +109,38 @@ test_that("peak picking matches Python UniDec on its mass distribution", {
             label = paste(s, "peak heights"))
         expect_equal(p$errorFWHM, ref$peaks$errorFWHM, tolerance = 1e-9,
             label = paste(s, "FWHM"))
+        ## Areas for each integration range and normalisation, centroids.
+        area <- function(range, norm = 1) unidecr:::.normalizeAreas(
+            unidecr:::.massAreas(m, p$mass, range), norm)
+        auto <- c(-1, 1) * cfg$peakwindow
+        expect_equal(area(auto), ref$params$area, tolerance = 1e-7,
+            label = paste(s, "area"))
+        expect_equal(area(auto, 2), ref$params$areaSum, tolerance = 1e-7,
+            label = paste(s, "area, sum"))
+        ## PARAM_RANGE in make_references.py.
+        expect_equal(area(c(-20, 10) * cfg$massbins),
+            ref$params$areaRange, tolerance = 1e-7,
+            label = paste(s, "area, own range"))
+        expect_equal(unidecr:::.peakCentroids(p, m), ref$params$centroid,
+            tolerance = 1e-8, label = paste(s, "centroid"))
     }
+})
+
+test_that("peak values match Python UniDec on its own grids", {
+    ## Same input as in Python, so the result must be the same. Only the
+    ## GroEL grids are small enough to store.
+    ref <- .readParityRef("groel")
+    grid <- function(f) unname(as.matrix(.readGz(.parityDir("groel", f))))
+    conf <- unidecr:::.readUniDecConfig(ref$config)
+    cfg <- unidecr:::.peakConfig(conf)
+    cfg$integratelb <- cfg$integrateub <- NA_real_
+    p <- data.frame(mass = ref$peaks$mass, height = ref$peaks$height)
+    p <- unidecr:::.peaksFwhm(p, as.matrix(ref$mass))
+    p <- unidecr:::.measurePeaks(p, as.matrix(ref$mass),
+        grid("massgrid.txt.gz"), grid("mzgrid.txt.gz"),
+        ref$processed$mz, conf$startz:conf$endz, cfg)
+    for (k in c("area", "centroid", "avgCharge", "sdCharge", "sdMass"))
+        expect_equal(p[[k]], ref$params[[k]], tolerance = 1e-6, label = k)
 })
 
 ## Tolerances for peaks and scores from the whole pipeline. The core's
@@ -120,13 +151,15 @@ test_that("peak picking matches Python UniDec on its mass distribution", {
 ## closely. On an ill-conditioned one, a flat-topped peak can move by
 ## one mass bin, which shifts its scoring windows; scores then agree to
 ## the looser tolerances. The four partial scores move more than their
-## product, the DScore.
+## product, the DScore. Areas are in percent of the largest, centroids in
+## mass bins, average charges and their spread in charges.
 .WELL_CONDITIONED <- 1e-4
 .pipelineTolerance <- function(sensitivity) {
     if (sensitivity < .WELL_CONDITIONED)
-        list(massBins = 0, dscore = 5e-4, partial = 5e-4, uniscore = 5e-4)
+        list(massBins = 0, dscore = 5e-4, partial = 5e-4, uniscore = 5e-4,
+            area = 0.05, centroid = 0.01, charge = 1e-3)
     else list(massBins = 1, dscore = 0.02, partial = 0.05,
-        uniscore = 5e-3)
+        uniscore = 5e-3, area = 0.5, centroid = 1, charge = 0.2)
 }
 
 test_that("peaks and scores match Python UniDec", {
@@ -137,7 +170,9 @@ test_that("peaks and scores match Python UniDec", {
         tol <- .pipelineTolerance(ref$massSensitivity)
         massbins <- unidecr:::.peakConfig(unidecr:::.readUniDecConfig(
             ref$config))$massbins
-        obs <- run(ref$raw, ref$config)
+        cfg <- unidecr:::.readUniDecConfig(ref$config)
+        cfg$integratelb <- cfg$integrateub <- NULL
+        obs <- run(ref$raw, cfg)
         expect_lt(.maxRelDiff(obs$processed$intensity,
             ref$processed$intensity), 1e-4,
             label = paste(s, "processed intensity"))
@@ -156,5 +191,18 @@ test_that("peaks and scores match Python UniDec", {
             label = paste(s, "UniScore"))
         expect_equal(obs$rsquared, ref$rsquared, tolerance = 1e-3,
             label = paste(s, "R squared"))
+        ## Peak values, with the automatic integration range.
+        dif <- function(k) max(abs(obs$peaks[[k]] - ref$params[[k]]))
+        expect_lte(dif("area"), tol$area, label = paste(s, "area"))
+        expect_lte(dif("centroid"), tol$centroid * massbins,
+            label = paste(s, "centroid"))
+        expect_lte(dif("avgCharge"), tol$charge,
+            label = paste(s, "average charge"))
+        expect_lte(dif("sdCharge"), tol$charge,
+            label = paste(s, "charge spread"))
+        ## The spread is built from whole mass bins; where a charge state
+        ## has two nearly equal ones, rounding decides between them.
+        expect_lte(dif("sdMass"), massbins,
+            label = paste(s, "mass spread"))
     }
 })
