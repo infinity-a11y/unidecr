@@ -240,6 +240,48 @@ Besides UniDec's own methods, the smoothing, background subtraction and
 peak picking can use methods from `r Biocpkg("MsCoreUtils")`, chosen with
 `smoothMethod`, `backgroundMethod` and `peakMethod`.
 
+# Naming the peaks
+
+A mass becomes useful once it is clear what it belongs to.
+`matchSpecies()` compares the peaks with the masses that are expected
+from the building blocks of the sample, given as a table with the mass
+of each block and the smallest and largest number of copies. It is a
+port of UniDec's *Mass and Oligomer Tools*. The GroEL subunit has a mass
+of about 57.2 kDa; here up to 16 copies are allowed.
+
+```{r species}
+species <- data.frame(name = "GroEL", mass = 57200, min = 1, max = 16)
+res <- matchSpecies(res, species, tolerance = 1000)
+massPeaks(res)[, c("mass", "species", "matchError", "nMatches")]
+```
+
+The peak is the complex of 14 subunits. `matchError` is the measured
+minus the expected mass in Da; native complexes are often somewhat
+heavier than expected, because water and salt stay attached. With
+several building blocks, such as subunits, ligands and lipids, all their
+combinations are tried and the closest one gives the label. `nMatches`
+counts how many combinations lie within the tolerance. With a value
+above 1, the mass alone does not decide between them; the argument
+`prefer` then sets whether the closest mass, the fewest copies or the
+order of the table gives the label.
+
+`matchShifts()` works without knowing the molecule: it looks up the
+distances between peaks in a table of known mass shifts. These masses
+are the first peaks of UniDec's example of a lipid nanodisc, which holds
+a varying number of POPC lipids. The mass of POPC comes from UniDec's
+table of common masses and shifts, which the package includes as an
+example file. Select only the entries that make sense for the sample: a
+long list explains almost every distance by chance.
+
+```{r shifts}
+file <- system.file("extdata", "mass_table.csv", package = "unidecr")
+masses <- read.csv(file, header = FALSE,
+    col.names = c("name", "mass", "type"))
+shifts <- masses[masses$name == "POPC", ]
+matchShifts(c(100550, 101310, 102070, 102830, 103590), shifts,
+    tolerance = 15)[, c("massFrom", "massTo", "shift", "shiftError")]
+```
+
 # Working with Spectra
 
 Each spectrum of a `Spectra` object is deconvolved on its own. To

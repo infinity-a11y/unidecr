@@ -134,6 +134,21 @@ records the versions. This run needs only the installed Python UniDec,
 not the engine checksums, so it also works while `src/unidec/` is
 pinned to a development commit.
 
+### Species matching (`--match`)
+
+`make_references.py --match` runs UniDec's matching of peak masses to
+oligomers (`make_all_matches()`, `make_isolated_match()`, `match()` and
+the count of alternatives, `get_alts()`) on the peak masses in
+`peaks.tsv`, on the differences between neighbouring peaks, and on a
+short list with ties. Each case gets a folder in
+`tests/testthat/ref/match/` with `case.dcf` (settings), `species.tsv`
+(the oligomer table) and `matches.tsv` (17 significant digits). Run it
+after the peak references change. It needs only the installed Python
+UniDec, not the engine checksums.
+
+The oligomer tables leave out UniDec's base offset, which unidecr does
+not have (a building block with `min` and `max` of 1 replaces it).
+
 ### Exact core input and tolerances
 
 Python UniDec writes the processed spectrum to a text file with six

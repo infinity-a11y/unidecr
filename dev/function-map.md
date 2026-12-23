@@ -136,6 +136,15 @@ flowchart TB
         O7["pickPeaks(result, param)<br/>re-pick and re-score"]:::exists
     end
 
+    subgraph interpret["Interpretation (port of Python Mass and Oligomer Tools)"]
+        direction TB
+        I1["matchSpecies(object, species, tolerance)<br/>peaks to combinations of building blocks"]:::exists
+        I2["matchShifts(object, shifts, tolerance)<br/>differences between peaks to known shifts"]:::exists
+        I3[".massCombinations<br/>.rankMatches<br/>.bestMatches  .allMatches"]:::exists
+        I1 --> I3
+        I2 --> I3
+    end
+
     subgraph plots["Plots (ggplot2)"]
         direction TB
         G1["plotUniDec(result)<br/>overview, facets"]:::exists
@@ -176,6 +185,7 @@ flowchart TB
 
     api --> prep --> engine --> peaks --> scores --> result --> plots
     params -.-> api
+    result --> interpret --> plots
 
     classDef exists fill:#c8e6c9,stroke:#2e7d32,color:#1b1b1b
     classDef experimental fill:#fff3c4,stroke:#b28704,color:#1b1b1b

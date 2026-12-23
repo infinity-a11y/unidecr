@@ -22,6 +22,19 @@
   itself.
 - `presetUniDecParam()` returns UniDec's starting settings for
   low-resolution native, high-resolution native and nanodisc spectra.
+- `matchSpecies()` names the peaks of a result, or plain masses, by the
+  combination of expected building blocks (such as subunits and ligands,
+  given as a table of masses and copy numbers) with the closest mass
+  within a tolerance, as UniDec's Mass and Oligomer Tools do. It also
+  counts how many combinations fit; `prefer` sets which of them gives the
+  label: the closest mass, the fewest copies or the order of the table.
+  `massPeaks()` then returns the labels, errors and counts.
+- `matchShifts()` explains the mass differences between peaks with a
+  table of known shifts, such as adducts or lipids. UniDec's table of
+  common masses and shifts is in `inst/extdata` (`mass_table.csv`) as an
+  example to select from.
+- `make_references.py --match` writes reference matches of Python UniDec
+  to `tests/testthat/ref/match/`; unidecr gives the same matches.
 
 # unidecr 0.99.23
 

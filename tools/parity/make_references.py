@@ -74,6 +74,31 @@ PREP_VARIANTS = {
                            "reductionpercent": 20, "intthresh": 0.01}),
 }
 
+## Matching of peak masses to species (UniDec's Mass and Oligomer Tools).
+## Each case takes the masses of a reference peak list (or its own list)
+## and an oligomer table as UniDec holds it: base offset, mass, minimum
+## and maximum count, name. The masses of the building blocks are round
+## values near the real ones; the test compares arithmetic, not biology.
+## Written by --match to <out>/match/<name>/.
+MATCH_CASES = {
+    "adh_subunits": ("adh", False, 600.0, [
+        [0, 36850.0, 0, 5, "ADH"]]),
+    "hcd_mixed": ("groel_hcd", False, 1000.0, [
+        [0, 57200.0, 0, 14, "GroEL"], [0, 60.0, 0, 5, "adduct"]]),
+    "popc_mixed": ("popc_nanodisc", False, 30.0, [
+        [0, 22044.0, 2, 2, "MSP"], [0, 760.08, 60, 200, "POPC"],
+        [0, 21.98, 0, 10, "Na"]]),
+    "popc_isolated": ("popc_nanodisc", True, 200.0, [
+        [0, 760.08, 0, 250, "POPC"], [0, 44088.0, 0, 4, "MSP dimer"]]),
+    ## Ties (two B weigh as much as one A) and masses off every species.
+    "ties": ([1000.0, 1250.0, 1500.0, 2000.0, 700.0, 5000.0], False,
+             300.0, [[0, 1000.0, 0, 2, "A"], [0, 500.0, 0, 3, "B"],
+                     [0, 250.0, 0, 1, "C"]]),
+    ## Differences between consecutive peaks as masses: matchShifts().
+    "popc_shifts": ("diff:popc_nanodisc", False, 15.0, [
+        [0, 760.08, 0, 5, "POPC"], [0, 21.98, 0, 2, "Na"]]),
+}
+
 ## UniDec's presets, by the name unidecr gives them, and the keywords
 ## that at least one of them sets.
 PRESETS = {
@@ -370,6 +395,79 @@ def prep_main(args, root):
         f.write("Variants: %s\n" % ", ".join(sorted(PREP_VARIANTS)))
 
 
+def run_match_case(out, source, isolated, tolerance, table, outdir):
+    """Match one list of masses with UniDec; write input and result."""
+    from unidec import tools as ud
+    from unidec.modules import peakstructure, unidecstructure
+    if isinstance(source, str):
+        base = source.split(":")[-1]
+        with open(os.path.join(out, base, "peaks.tsv")) as f:
+            masses = [float(line.split("\t")[0])
+                      for line in f.readlines()[1:]]
+    else:
+        base, masses = "none", source
+
+    def as_peaks(x):
+        pks = peakstructure.Peaks()
+        pks.add_peaks(np.column_stack((x, np.ones(len(x)))))
+        return pks
+
+    if isinstance(source, str) and source.startswith("diff:"):
+        masses = list(as_peaks(masses).diffs_consecutive()[1:])
+    pks = as_peaks(masses)
+    oligos = np.array(table)
+    box = unidecstructure.OligomerContainer()
+    box.make_oligomers(isolated=isolated, oligomerlist=oligos)
+    masslist = np.array(box.oligomasslist)
+    names = np.array(box.oligonames)
+    _, numbers = ud.match(pks, masslist, names, oligos,
+                          tolerance=tolerance, return_numbers=True)
+    box.oligomasslist, box.oligonames = masslist, names
+    _, _, nmatches = box.get_alts(pks, tolerance=tolerance)
+
+    os.makedirs(outdir, exist_ok=True)
+    with open(os.path.join(outdir, "case.dcf"), "w") as f:
+        f.write("Base: %s\n" % base)
+        f.write("Isolated: %s\n" % str(isolated).upper())
+        f.write("Tolerance: %s\n" % (FMT_DOUBLE % tolerance))
+        f.write("Combinations: %d\n" % len(masslist))
+    with open(os.path.join(outdir, "species.tsv"), "w") as f:
+        f.write("name\tmass\tmin\tmax\n")
+        for row in table:
+            f.write("%s\t%s\t%d\t%d\n" % (row[4], FMT_DOUBLE % row[1],
+                                          row[2], row[3]))
+    with open(os.path.join(outdir, "matches.tsv"), "w") as f:
+        f.write("\t".join(["mass", "matchMass", "matchError", "nMatches",
+                           "label"] + ["n%d" % (i + 1)
+                                       for i in range(len(table))]) + "\n")
+        for p, n, alts in zip(pks.peaks, numbers, nmatches):
+            f.write("\t".join([FMT_DOUBLE % p.mass, FMT_DOUBLE % p.match,
+                               FMT_DOUBLE % p.matcherror, "%d" % alts,
+                               p.label.strip()]
+                              + ["%d" % v for v in n]) + "\n")
+
+
+def match_main(args):
+    """--match: write the matching cases to <out>/match/."""
+    from unidec._version import __version__ as pyver
+    check_provenance(args.out, pyver)
+    for name in sorted(MATCH_CASES):
+        source, isolated, tolerance, table = MATCH_CASES[name]
+        print("Matching case", name, flush=True)
+        run_match_case(args.out, source, isolated, tolerance, table,
+                       os.path.join(args.out, "match", name))
+    with open(os.path.join(args.out, "match", "PROVENANCE"), "w") as f:
+        f.write("Note: Written by tools/parity/make_references.py "
+                "--match; do not edit by hand.\n")
+        f.write("PythonUniDec: %s\n" % pyver)
+        f.write("Platform: %s %s\n" % (platform.system(),
+                                       platform.machine()))
+        f.write("Python: %s\n" % platform.python_version())
+        f.write("NumPy: %s\n" % np.__version__)
+        f.write("Created: %s\n" % datetime.date.today().isoformat())
+        f.write("Cases: %s\n" % ", ".join(sorted(MATCH_CASES)))
+
+
 def settings_main(args):
     """--settings: write peak_width.tsv and presets.tsv to <out>.
 
@@ -485,6 +583,8 @@ def main():
     ap.add_argument("--only", nargs="*", choices=sorted(SPECTRA))
     ap.add_argument("--prep", action="store_true",
                     help="write only the preprocessing variants")
+    ap.add_argument("--match", action="store_true",
+                    help="write only the species matching cases")
     ap.add_argument("--settings", action="store_true",
                     help="write only peak_width.tsv and presets.tsv")
     ap.add_argument("--params", action="store_true",
@@ -495,6 +595,9 @@ def main():
     sys.argv = sys.argv[:1]
     if args.prep:
         prep_main(args, root)
+        return
+    if args.match:
+        match_main(args)
         return
     if args.settings:
         settings_main(args)

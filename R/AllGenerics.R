@@ -50,6 +50,20 @@ setGeneric("param", function(object, ...)
 setGeneric("preprocessUniDec", function(object, param, ...)
     standardGeneric("preprocessUniDec"))
 
+#' @rdname matchSpecies
+#'
+#' @export
+setGeneric("matchSpecies", function(object, species, tolerance, ...)
+    standardGeneric("matchSpecies"),
+    signature = "object")
+
+#' @rdname matchShifts
+#'
+#' @export
+setGeneric("matchShifts", function(object, shifts, tolerance, ...)
+    standardGeneric("matchShifts"),
+    signature = "object")
+
 #' @rdname suggestPeakWidth
 #'
 #' @export
