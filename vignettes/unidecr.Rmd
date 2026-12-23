@@ -193,6 +193,43 @@ massPeaks(res2b)[, c("mass", "sdMass", "dScore")]
 uniScore(res2b)
 ```
 
+`suggestPeakWidth()` estimates the width and the peak shape from the
+tallest peak, as UniDec's automatic peak width does. It also checks the
+estimate: `rSquared` tells how well the peak could be fitted, and
+`medianWidth`, `minWidth` and `maxWidth` are the widths of all tall
+peaks, read at half height.
+
+```{r suggest}
+s <- suggestPeakWidth(sp, p2)
+s
+```
+
+If the `status` is not `"ok"`, there is no suggestion, only a warning
+and the measured widths. This happens, for example, when a spectrum
+holds both narrow and broad peaks: UniDec uses one width for the whole
+spectrum, so one of them has to be chosen. A suggestion is used only
+when it is passed on:
+
+```{r suggest-use}
+res2c <- deconvolute(sp, UniDecParam(mzRange = c(10600, 13100),
+    backgroundWidth = 100, chargeRange = c(50, 90),
+    massRange = c(1e5, 2e6), massBinSize = 100, peakWindow = 50000,
+    peakWidth = s$peakWidth, peakShape = s$peakShape))
+massPeaks(res2c)[, c("mass", "dScore")]
+```
+
+For a new kind of sample, `presetUniDecParam()` gives UniDec's starting
+settings for low-resolution native (`"lowResNative"`), high-resolution
+native (`"highResNative"`) and nanodisc (`"nanodisc"`) spectra. Further
+arguments replace settings of the preset. The mass and charge ranges
+must fit the sample; the 801 kDa of GroEL, for example, lie outside the
+range of `"highResNative"`.
+
+```{r preset}
+presetUniDecParam("highResNative", massRange = c(1e5, 2e6),
+    chargeRange = c(50, 90))
+```
+
 In negative mode, ions have lost protons instead of gaining them. Set
 `adductMass = -1.007276467` for such spectra; with the default, every
 mass comes out about 2 Da per charge too low. `deconvolute()` warns if

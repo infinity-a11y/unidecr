@@ -74,6 +74,17 @@ PREP_VARIANTS = {
                            "reductionpercent": 20, "intthresh": 0.01}),
 }
 
+## UniDec's presets, by the name unidecr gives them, and the keywords
+## that at least one of them sets.
+PRESETS = {
+    "lowResNative": "default_low_res",
+    "highResNative": "default_high_res",
+    "nanodisc": "default_nanodisc",
+}
+PRESET_KEYWORDS = ["mzbins", "linflag", "adductmass", "startz", "endz",
+                   "masslb", "massub", "massbins", "mzsig", "psfun",
+                   "molig", "msig", "numit", "zzsig", "psig", "poolflag"]
+
 ## Per-peak fields written to peaks.tsv.
 PEAK_FIELDS = ["mass", "height", "errorFWHM", "dscore", "mscore", "uscore",
                "fscore", "cs_score"]
@@ -359,6 +370,50 @@ def prep_main(args, root):
         f.write("Variants: %s\n" % ", ".join(sorted(PREP_VARIANTS)))
 
 
+def settings_main(args):
+    """--settings: write peak_width.tsv and presets.tsv to <out>.
+
+    peak_width.tsv: UniDec's automatic peak width on the stored
+    preprocessed spectra, and the width and squared error of each of the
+    three peak shapes in the window UniDec chose. presets.tsv: the
+    keywords that UniDec's presets set. Only Python code runs."""
+    from unidec import tools
+    from unidec._version import __version__ as pyver
+    from unidec.modules.unidecstructure import UniDecConfig
+    check_provenance(args.out, pyver)
+    fits = []
+    isolated_peak_fit = tools.isolated_peak_fit
+
+    def record(x, y, psfun, **kwargs):
+        fit, fitdat = isolated_peak_fit(x, y, psfun, **kwargs)
+        fits.append((len(x), fit[0, 0], np.sum((y - fitdat) ** 2)))
+        return fit, fitdat
+
+    tools.isolated_peak_fit = record
+    with open(os.path.join(args.out, "peak_width.tsv"), "w") as f:
+        f.write("spectrum\twidth\tpsfun\tmz\tpoints\t" + "\t".join(
+            "width%d\tsse%d" % (k, k) for k in range(3)) + "\n")
+        for key in sorted(SPECTRA):
+            data = np.loadtxt(os.path.join(args.out, key,
+                                           "input_processed.txt.gz"),
+                              skiprows=1)
+            fits.clear()
+            fwhm, psfun, mz = tools.auto_peak_width(data)
+            row = [fwhm, psfun, mz, fits[0][0]]
+            for _, width, sse in fits:
+                row += [width, sse]
+            f.write(key + "\t" + "\t".join(FMT % v for v in row) + "\n")
+    with open(os.path.join(args.out, "presets.tsv"), "w") as f:
+        f.write("preset\tkeyword\tvalue\n")
+        for name, method in PRESETS.items():
+            config = UniDecConfig()
+            config.default_decon_params()
+            getattr(config, method)()
+            for key in PRESET_KEYWORDS:
+                f.write("%s\t%s\t%s\n"
+                        % (name, key, FMT_DOUBLE % getattr(config, key)))
+
+
 def run_params(engine, example_dir, filename, outdir, grids=False):
     """Write the peak export values of one spectrum (peakparams.tsv)."""
     work = tempfile.mkdtemp(prefix="unidecr-parity-")
@@ -430,6 +485,8 @@ def main():
     ap.add_argument("--only", nargs="*", choices=sorted(SPECTRA))
     ap.add_argument("--prep", action="store_true",
                     help="write only the preprocessing variants")
+    ap.add_argument("--settings", action="store_true",
+                    help="write only peak_width.tsv and presets.tsv")
     ap.add_argument("--params", action="store_true",
                     help="write only the values of UniDec's peak export")
     args = ap.parse_args()
@@ -438,6 +495,9 @@ def main():
     sys.argv = sys.argv[:1]
     if args.prep:
         prep_main(args, root)
+        return
+    if args.settings:
+        settings_main(args)
         return
     if args.params:
         params_main(args)

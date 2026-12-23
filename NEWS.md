@@ -14,6 +14,14 @@
   peak window on either side.
 - `make_references.py --params` writes reference values of Python UniDec
   for the new columns; unidecr gives the same values.
+- `suggestPeakWidth(object, param)` estimates the peak width and shape
+  from the data, as UniDec's automatic peak width does, and checks the
+  estimate. If the tallest peak cannot be fitted well, or the tall peaks
+  have very different widths, it suggests nothing, warns, and reports
+  the widths it measured. `deconvolute()` never uses the estimate by
+  itself.
+- `presetUniDecParam()` returns UniDec's starting settings for
+  low-resolution native, high-resolution native and nanodisc spectra.
 
 # unidecr 0.99.23
 

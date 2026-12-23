@@ -71,6 +71,8 @@ flowchart TB
         P1["UniDecParam(...)<br/>S4 class (ProtGenerics Param),<br/>constructor, validity, show"]:::exists
         P2["readUniDecConfig(file)<br/>config.dat to UniDecParam"]:::exists
         P3["writeUniDecConfig(object, file)<br/>UniDecParam to config.dat"]:::exists
+        P5["suggestPeakWidth(object, param)<br/>UniDec's automatic peak width,<br/>with a check of the fit"]:::exists
+        P6["presetUniDecParam(preset, ...)<br/>UniDec's Presets menu"]:::exists
         P4[".paramToConfig / .configToParam<br/>UniDecParam to and from keywords"]:::exists
     end
 

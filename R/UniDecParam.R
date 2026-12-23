@@ -139,7 +139,7 @@
 #'   `c(5000, 500000)`.
 #' - `massBinSize`: `numeric(1)`, mass bin size (Da). Default 10.
 #' - `peakWidth`: `numeric(1)`, full width at half maximum of a peak in
-#'   m/z. Default 0.85.
+#'   m/z. Default 0.85. [suggestPeakWidth()] estimates it from the data.
 #' - `peakShape`: `character(1)`, `"gaussian"` (default), `"lorentzian"`
 #'   or `"splitGaussianLorentzian"`.
 #' - `iterations`: `integer(1)`, maximum number of iterations. Default
@@ -670,11 +670,15 @@ setMethod("show", "UniDecParam", function(object) {
 readUniDecConfig <- function(file, ...) {
     if (!is.character(file) || length(file) != 1L || !file.exists(file))
         stop("'file' must be the path to an existing file")
-    overrides <- list(...)
-    if (length(overrides) && (is.null(names(overrides)) ||
-        any(!nzchar(names(overrides)))))
-        stop("settings in '...' must be named")
-    .configToParam(.readUniDecConfig(file), overrides)
+    .configToParam(.readUniDecConfig(file), .namedSettings(...))
+}
+
+## Settings given in `...` as a list; every one needs a name.
+.namedSettings <- function(...) {
+    x <- list(...)
+    if (length(x) && (is.null(names(x)) || any(!nzchar(names(x)))))
+        stop("settings in '...' must be named", call. = FALSE)
+    x
 }
 
 #' @rdname UniDecParam

@@ -209,7 +209,7 @@ neighbouring charge states, so give a range of several charges.
 \code{c(5000, 500000)}.
 \item \code{massBinSize}: \code{numeric(1)}, mass bin size (Da). Default 10.
 \item \code{peakWidth}: \code{numeric(1)}, full width at half maximum of a peak in
-m/z. Default 0.85.
+m/z. Default 0.85. \code{\link[=suggestPeakWidth]{suggestPeakWidth()}} estimates it from the data.
 \item \code{peakShape}: \code{character(1)}, \code{"gaussian"} (default), \code{"lorentzian"}
 or \code{"splitGaussianLorentzian"}.
 \item \code{iterations}: \code{integer(1)}, maximum number of iterations. Default

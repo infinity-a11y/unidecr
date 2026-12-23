@@ -77,6 +77,23 @@ which moves its scoring windows; there the test allows one bin for peak
 masses, 0.02 for DScores, 0.05 for their components and 5e-3 for the
 UniScore.
 
+### Peak width and presets (`--settings`)
+
+`make_references.py --settings` writes two small tables. It needs only
+the installed Python UniDec.
+
+- `peak_width.tsv`: UniDec's automatic peak width (`auto_peak_width()`)
+  on the stored preprocessed spectra, with the width and the squared
+  error of each of the three peak shapes. On ADH the curve fit fails in
+  UniDec: all three shapes end as a flat line at zero, and the reported
+  width of 63 has no meaning. unidecr repeats a poor fit in a narrower
+  window and finds 21.1 there, as UniDec's own fit function does. For
+  some other fits, GroEL HCD among them, UniDec's search stops at the
+  limit of zero background, short of the best fit. unidecr finds a fit
+  with an equal or smaller error, so its width on GroEL HCD is 0.5 %
+  larger.
+- `presets.tsv`: the keywords set by UniDec's presets.
+
 ### Peak values (`--params`)
 
 `peakparams.tsv` holds the values of UniDec's peak export

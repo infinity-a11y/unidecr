@@ -49,3 +49,9 @@ setGeneric("param", function(object, ...)
 #' @export
 setGeneric("preprocessUniDec", function(object, param, ...)
     standardGeneric("preprocessUniDec"))
+
+#' @rdname suggestPeakWidth
+#'
+#' @export
+setGeneric("suggestPeakWidth", function(object, param, ...)
+    standardGeneric("suggestPeakWidth"))
