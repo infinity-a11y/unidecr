@@ -21,6 +21,10 @@ wrapping UniDec's C core (Marty et al., Anal. Chem. 2015) through Rcpp.
   CI dependency.
 - After changing `// [[Rcpp::export]]` functions run
   `Rcpp::compileAttributes()`, then `roxygen2::roxygenise()`.
+- Branches: until Bioconductor accepts the package, `main` takes only
+  review fixes. Features branch from `next` and are merged into `next`;
+  leave `Version` in `DESCRIPTION` unchanged there. Merge `main` into
+  `next` after every fix.
 - Function map with status per function: `dev/function-map.md`
   (Mermaid). Update a function's status there when it lands.
 - Must pass R CMD check, `BiocCheckGitClone()` and
