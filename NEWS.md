@@ -15,6 +15,14 @@
 - `make_references.py --params` writes reference values of Python UniDec
   for the new columns; unidecr gives the same values.
 
+# unidecr 0.99.23
+
+- New `plotChargeLadder()`: the charge-state ladder of each mass peak on
+  the m/z spectrum, labelled with charge and mass or with species names
+  given in `labels`.
+- New `plotStacked()`: the mass distributions or m/z spectra of a series
+  above each other on one axis.
+
 # unidecr 0.99.22
 
 - `deconvolute(cores = )` without OpenMP (Apple's default compiler on
@@ -178,7 +186,6 @@
 - `readUniDecConfig()` reads a UniDec configuration file into a
   `UniDecParam`; it stops for ion mobility, charge detection, isotope
   mode and double deconvolution.
-- Decision D-023 records the design of the public API.
 
 # unidecr 0.99.5
 

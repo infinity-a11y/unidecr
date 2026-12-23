@@ -1,5 +1,5 @@
 Note: Development pin, copied by hand from an unreleased development
-    commit of UniDec (DECISIONS.md, D-018); automated sync is paused, so
+    commit of UniDec; automated sync is paused, so
     tools/sync_unidec.R refuses to overwrite it. Do not edit by hand.
 Mode: manual
 Repository: UniDec development sources (unreleased)

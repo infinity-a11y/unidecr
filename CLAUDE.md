@@ -11,11 +11,11 @@ wrapping UniDec's C core (Marty et al., Anal. Chem. 2015) through Rcpp.
 - UniDec C sources vendored in `src/unidec/`, managed only by
   `tools/sync_unidec.R` (pinned tag, provenance recorded). Never edit
   them by hand.
-- `src/unidec/` may be pinned by hand to a development commit of UniDec
-  (D-018); re-pin to the first public release tag that contains its
-  changes (D-027).
+- `src/unidec/` may be pinned by hand to a development commit of
+  UniDec; re-pin to the first public release tag that contains its
+  changes.
 - No git submodules. No binaries in the repository.
-- Parity with Python UniDec (D-012): references in
+- Parity with Python UniDec: references in
   `tests/testthat/ref/` come only from `tools/parity/make_references.py`,
   run by hand; regenerate them with every tag change. Python is never a
   CI dependency.
@@ -33,13 +33,13 @@ wrapping UniDec's C core (Marty et al., Anal. Chem. 2015) through Rcpp.
 - `##` for comments, `#'` for roxygen
 - Commits: Conventional Commits with trailer `Assisted-by: Claude`;
   copied code also gets `Code copied from: UniDec <tag>`.
-- Commits use the repo-local GitHub noreply identity (D-008). The
+- Commits use the repo-local GitHub noreply identity. The
   author is always the developer: no `--author`, no `Co-Authored-By`
   trailers; AI help is disclosed only by the trailer.
 
 ## Public text
 
-The repository will be public (D-019). Everything in it, and every
+The repository is public. Everything in it, and every
 commit message, branch name, PR title and PR body, contains technical
 content only:
 
@@ -64,13 +64,16 @@ content only:
 
 ## Decisions
 
-DECISIONS.md is the canonical log of technical decisions. Read it
-before changing architecture, dependencies, license or repository
-layout. Never edit an existing entry; propose a new entry instead and
-ask the user.
+The log of technical decisions, DECISIONS.md, is not part of the
+repository. A local copy in the package root is ignored by git. If it is
+there, read it before changing architecture, dependencies, license or
+repository layout; if it is not, ask for it. Never commit it, and do not
+cite its D-numbers in code, documentation, commits or pull requests:
+give the technical reason instead. Never edit an existing entry; propose
+a new entry instead and ask the user.
 
 ## Open items
 
-- Public UniDec release tag to pin, replacing the development pin
-  (D-027); not a release blocker.
+- Public UniDec release tag to pin, replacing the development
+  pin; not a release blocker.
 - fftw3f availability on Bioconductor builders (ask bioc-devel).

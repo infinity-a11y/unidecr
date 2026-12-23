@@ -4,8 +4,8 @@ Developer tooling. Excluded from the built package via `.Rbuildignore`.
 
 ## sync_unidec.R
 
-The only supported way to change the contents of `src/unidec/`
-(DECISIONS.md, D-004 and D-011). Run it from the package root:
+The only supported way to change the contents of `src/unidec/`.
+Run it from the package root:
 
 ```sh
 Rscript tools/sync_unidec.R v.9.0.2   # vendor one UniDec release tag
@@ -44,9 +44,9 @@ scope), build scripts, the prebuilt `libunideclib.so`, and
 `rcpp_unidec.cpp` (UniDec's demo bindings; our wrappers live in
 `src/*.cpp`). `udinterface.cpp`/`.hpp` are excluded too because they do
 not compile as released (see below); our own bridge in `src/` will
-reproduce their call path (D-003).
+reproduce their call path.
 
-### Development pin (D-018)
+### Development pin
 
 The release tags up to v.9.0.2 cannot be built inside R (see below).
 The changes that fix this (`udcompat.h` with `-DUNIDEC_R`, and
@@ -56,7 +56,7 @@ recorded in `UPSTREAM` with `Mode: manual` and SHA-256 sums. Syncing a
 tag over it needs `--force`; `--check` works as before and still runs
 in CI. Releases and the Bioconductor submission may ship this pin.
 Once a public release tag contains these changes, `src/unidec/` is
-synced from it again and the parity references are regenerated (D-027).
+synced from it again and the parity references are regenerated.
 
 ### What blocked building the vendored core (v.9.0.2)
 

@@ -1,4 +1,4 @@
-## Parity with Python UniDec at the pinned tag (D-012, amended by D-013;
+## Parity with Python UniDec at the pinned tag (see
 ## tools/parity/README.md). Each step is compared on its own input, so a
 ## mismatch points to the step that caused it:
 ## 1. preprocessing: raw data -> processed spectrum;
@@ -144,7 +144,7 @@ test_that("peak values match Python UniDec on its own grids", {
 })
 
 ## Tolerances for peaks and scores from the whole pipeline. The core's
-## output moves with rounding (D-013), and its input in Python UniDec is
+## output moves with rounding, and its input in Python UniDec is
 ## the processed spectrum written with six decimals, while unidecr
 ## passes it at full precision. On a well-conditioned spectrum (mass
 ## sensitivity below .WELL_CONDITIONED) peaks and scores still match

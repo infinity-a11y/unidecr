@@ -8,7 +8,7 @@
 ## deconvolution itself runs in its C core. These functions reproduce the
 ## Python steps one by one, in the same order and with the same edge
 ## handling, so that unidecr hands the core the same spectrum as Python
-## UniDec does (parity, D-012). UniDec's C file UD_dataproc.c is not used:
+## UniDec does (parity). UniDec's C file UD_dataproc.c is not used:
 ## its steps run in a different order with different maths.
 ##
 ## Every function takes and returns a peaks matrix: a two-column numeric
