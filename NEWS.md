@@ -9,9 +9,9 @@
   for summing scans instead of `Spectra::combineSpectra()`, which does
   not suit profile scans with different m/z values.
 - `quantify()` compares samples: it picks peaks once on the summed mass
-  distribution of all spectra in a result and reads the height and the
-  area of each peak in every sample, as UniDec's MetaUniDec does. The
-  result is a `SummarizedExperiment` with a row per species and a column
+  distribution of all spectra in a result and reads the height of each
+  peak in every sample, as UniDec's MetaUniDec does, and its area, as
+  `massPeaks()` does. The result is a `SummarizedExperiment` with a row per species and a column
   per sample. Masses of your own can be read instead of picked peaks,
   the height can be the largest value in a mass window, and all
   normalisations of UniDec are available. It works on results made with

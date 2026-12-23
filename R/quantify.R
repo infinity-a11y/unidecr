@@ -16,7 +16,10 @@
 #' sample, as UniDec's batch mode (MetaUniDec) does:
 #' 1. the mass distributions of all samples are summed;
 #' 2. peaks are picked once, on the sum;
-#' 3. the height and the area of each peak are read in every sample.
+#' 3. the height of each peak is read in every sample.
+#'
+#' It also measures the area of each peak in every sample, as
+#' [massPeaks()] does.
 #'
 #' So every sample is read at the same masses, also where its own peak
 #' picking finds nothing. Give `masses` to read the samples at masses of
