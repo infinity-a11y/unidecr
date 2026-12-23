@@ -126,7 +126,9 @@
 #' @param spectraVariables for `massPeaks()`: `character`, spectra
 #'     variables of the input to add to the table, one value per peak.
 #'
-#' @param j,drop,... ignored.
+#' @param j,drop ignored.
+#'
+#' @param ... not used; `pickPeaks()` warns about a further argument.
 #'
 #' @return See section *Accessors*. `UniDecResult()` returns an empty
 #'     `UniDecResult`.
@@ -231,7 +233,7 @@ setMethod("spectra", "UniDecResult", function(object, ...) object@spectra)
 setMethod("[", "UniDecResult", function(x, i, j, ..., drop = FALSE) {
     if (missing(i))
         return(x)
-    idx <- seq_len(length(x))[i]
+    idx <- seq_along(x)[i]
     if (anyNA(idx))
         stop("index out of bounds")
     x@spectra <- x@spectra[idx]
@@ -365,6 +367,7 @@ setMethod("massPeaks", "UniDecResult", function(object,
 #' @exportMethod pickPeaks
 setMethod("pickPeaks", "UniDecResult", function(object,
     param = object@param, ...) {
+    chkDots(...)
     if (!is(param, "UniDecParam"))
         stop("'param' must be a UniDecParam object")
     .checkPeakSettingsOnly(object@param, param)
@@ -523,7 +526,7 @@ setMethod("pickPeaks", "UniDecResult", function(object,
 #'     `cores` divided by the number of workers as threads (at least
 #'     one; always one without OpenMP).
 #'
-#' @param ... ignored.
+#' @param ... not used; a further argument gives a warning.
 #'
 #' @return A [UniDecResult].
 #'
@@ -595,6 +598,7 @@ NULL
 setMethod("deconvolute", c("Spectra", "UniDecParam"), function(object,
     param, preprocess = TRUE, keepGrids = TRUE, cores = 1L,
     BPPARAM = NULL, ...) {
+    chkDots(...)
     .checkFlag(preprocess, "preprocess")
     .checkFlag(keepGrids, "keepGrids")
     cores <- .checkCount(cores, "cores")

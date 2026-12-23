@@ -30,7 +30,7 @@ test_that("deconvolute() finds the mass of a simulated protein", {
     expect_gt(res$rsquared, 0.9)
     expect_identical(colnames(res$mass), c("mass", "intensity"))
     expect_identical(length(res$fit), nrow(res$processed))
-    expect_identical(unidecr:::.gridDim(res$mzgrid)[2L],
+    expect_identical(dim(unidecr:::.unpackGrid(res$mzgrid))[2L],
         length(res$charges))
     expect_identical(r@param, .simParam())
     expect_identical(r@provenance$unidecr,

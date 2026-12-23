@@ -66,7 +66,7 @@
 #'     `TRUE`). Use `FALSE` for spectra that are already preprocessed.
 #'
 #' @param ... for the matrix and data frame methods: passed to the
-#'     `Spectra` method. Otherwise ignored.
+#'     `Spectra` method, where a further argument gives a warning.
 #'
 #' @return A [S4Vectors::DataFrame] with one row per spectrum:
 #'     - `spectrumIndex`: index of the spectrum in `object`;
@@ -109,6 +109,7 @@ NULL
 #' @exportMethod suggestPeakWidth
 setMethod("suggestPeakWidth", c("Spectra", "UniDecParam"), function(object,
     param, preprocess = TRUE, ...) {
+    chkDots(...)
     .checkFlag(preprocess, "preprocess")
     if (preprocess && .hasUniDecPreprocessing(object))
         warning("the spectra already have UniDec preprocessing queued ",
@@ -191,9 +192,9 @@ setMethod("suggestPeakWidth", c("data.frame", "UniDecParam"),
         if (!length(i))
             next
         shown <- paste(utils::head(i, 5L), collapse = ", ")
-        warning("no peak width suggested for spectrum ", shown,
-            if (length(i) > 5L) paste(" and", length(i) - 5L, "more"),
-            ": ", why[[s]],
+        if (length(i) > 5L)
+            shown <- paste(shown, "and", length(i) - 5L, "more")
+        warning("no peak width suggested for spectrum ", shown, ": ", why[[s]],
             if (s != "noPeak") "; see 'medianWidth' and ?suggestPeakWidth",
             call. = FALSE)
     }
@@ -233,7 +234,7 @@ setMethod("suggestPeakWidth", c("data.frame", "UniDecParam"),
 ## whole first and then the second distance.
 .isolatePeak <- function(x, lag = .autocorrPeaks(x)) {
     iso <- x[0L, , drop = FALSE]
-    for (w in c(lag[1L] / 2, lag[1:2])) {
+    for (w in c(lag[1L] / 2, lag[c(1L, 2L)])) {
         if (!is.na(w) && nrow(iso) < 6L)
             iso <- .pointsAround(x, w)
     }
@@ -333,16 +334,30 @@ setMethod("suggestPeakWidth", c("data.frame", "UniDecParam"),
     pk <- .peakDetectUniDec(x, window = 10, threshold = tall, norm = 1)
     w <- vapply(match(pk$mass, x[, 1L]), function(i) {
         half <- y[i] / 2
-        below <- which(y <= half)
-        l <- below[below < i]
-        r <- below[below > i]
-        if (!length(l) || !length(r))
+        l <- .fallsTo(y, i, half, -1L)
+        r <- .fallsTo(y, i, half, 1L)
+        if (is.na(l) || is.na(r))
             return(NA_real_)
         cross <- function(out, inn) x[out, 1L] + (half - y[out]) /
             (y[inn] - y[out]) * (x[inn, 1L] - x[out, 1L])
-        l <- max(l)
-        r <- min(r)
         cross(r, r - 1L) - cross(l, l + 1L)
     }, numeric(1L))
     unname(w[!is.na(w)])
+}
+
+## Position of the first point of `y` at or below `level`, from `i`
+## upwards (`by` 1) or downwards (`by` -1); NA if there is none. Looks at
+## stretches of growing length, so that a narrow peak costs little.
+.fallsTo <- function(y, i, level, by) {
+    end <- if (by > 0L) length(y) else 1L
+    size <- 32L
+    while (i != end) {
+        size <- 2L * size
+        at <- seq.int(i, by = by, length.out = min(abs(end - i) + 1L, size))
+        hit <- match(TRUE, y[at] <= level)
+        if (!is.na(hit))
+            return(at[hit])
+        i <- at[length(at)]
+    }
+    NA_integer_
 }

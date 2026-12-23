@@ -126,16 +126,14 @@ plotChargeLadder <- function(object, i = 1L, peaks = NULL, labels = NULL,
     mz <- r$processed[, "mz"]
     z <- r$charges
     sign <- if (adductMass < 0) "-" else "+"
+    ints <- .peakChargeIntensities(pk$mass, g, mz, z, adductMass)
     out <- lapply(seq_len(nrow(pk)), function(k) {
-        x <- (pk$mass[k] + z * adductMass) / z
-        inside <- which(x > min(mz) & x < max(mz))
-        assigned <- vapply(inside, function(j)
-            stats::approx(mz, g[, j], xout = x[j])$y, numeric(1))
-        keep <- assigned > 0 & assigned >= threshold * max(assigned, 0)
-        x <- x[inside][keep]
-        data.frame(x = x, charge = z[inside][keep],
-            intensity = r$processed[.nearestIndex(mz, x), "intensity"],
-            chargeLabel = paste0(z[inside][keep], rep(sign, length(x))),
+        keep <- ints[k, ] > 0 & ints[k, ] >= threshold * max(ints[k, ])
+        charge <- z[keep]
+        x <- (pk$mass[k] + charge * adductMass) / charge
+        data.frame(x = x, charge = charge,
+            intensity = r$processed[.nearest(mz, x), "intensity"],
+            chargeLabel = paste0(charge, rep(sign, length(x))),
             species = rep(k, length(x)))
     })
     out <- do.call(rbind, c(out, list(data.frame(x = numeric(),
@@ -145,13 +143,6 @@ plotChargeLadder <- function(object, i = 1L, peaks = NULL, labels = NULL,
     levels(out$species) <- make.unique(pk$label, sep = " #")
     ## Stronger peaks first, so that they keep their labels.
     out[order(out$intensity, decreasing = TRUE), , drop = FALSE]
-}
-
-## Index of the value of the increasing vector `x` nearest to each `at`.
-.nearestIndex <- function(x, at) {
-    lo <- pmax(findInterval(at, x), 1L)
-    hi <- pmin(lo + 1L, length(x))
-    ifelse(at - x[lo] <= x[hi] - at, lo, hi)
 }
 
 ## Lower and upper end of the axis range to show: intensity above `level`
@@ -224,8 +215,8 @@ plotChargeLadder <- function(object, i = 1L, peaks = NULL, labels = NULL,
 #' for example a titration or a set of conditions, so that shifts and
 #' new peaks can be compared by eye. The first spectrum is at the top.
 #' The axis shows the range where any spectrum is above 10% of its
-#' maximum; use `ggplot2::coord_cartesian()` on the returned plot to
-#' zoom in.
+#' maximum; spectra without signal do not widen it. Use
+#' `ggplot2::coord_cartesian()` on the returned plot to zoom in.
 #'
 #' @param object a [UniDecResult].
 #'
@@ -309,9 +300,11 @@ plotStacked <- function(object, type = c("mass", "mz"), labels = NULL,
         m <- if (type == "mass") r$mass else r$processed
         data.frame(x = m[, 1L], intensity = m[, 2L])
     })
-    ## One range for all spectra, so that every line spans the axis.
-    lim <- range(vapply(d, .signalRange, numeric(2), level = 0.1))
     top <- vapply(d, function(s) max(s$intensity), numeric(1))
+    ## One range for all spectra, so that every line spans the axis; from
+    ## spectra with signal, as a blank would show its whole range.
+    on <- if (any(top > 0)) d[top > 0] else d
+    lim <- range(vapply(on, .signalRange, numeric(2), level = 0.1))
     if (!normalize)
         top[] <- max(top)
     top[top <= 0] <- 1

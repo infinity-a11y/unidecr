@@ -120,6 +120,20 @@ test_that("plotStacked() can keep the intensities between spectra", {
         tolerance = 1e-6)
 })
 
+test_that("a blank does not widen the axis of plotStacked()", {
+    sp <- .simSpectra(c(20000, 18000))
+    blank <- .simSpectra(20000)
+    blank$intensity <- list(numeric(length(blank$mz[[1L]])))
+    a <- deconvolute(sp, .simParam())
+    expect_warning(b <- deconvolute(c(sp, blank), .simParam()),
+        "no masses")
+    for (type in c("mass", "mz")) {
+        x <- function(r) range(plotStacked(r, type = type)$data$x)
+        expect_equal(x(b), x(a))
+    }
+    expect_silent(ggplot2::ggplot_build(plotStacked(b[3L])))
+})
+
 test_that("plotStacked() checks its input", {
     r <- deconvolute(.simSpectra(), .simParam())
     expect_error(plotStacked(list()), "UniDecResult")

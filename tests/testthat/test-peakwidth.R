@@ -137,3 +137,18 @@ test_that("one warning covers all spectra with the same problem", {
     expect_warning(unidecr:::.warnWidthStatus(res),
         "spectrum 1, 2, 3, 4, 5 and 2 more")
 })
+
+test_that(".fallsTo() finds the nearest point at or below a level", {
+    f <- unidecr:::.fallsTo
+    y <- c(0, 1, 5, 9, 5, 3, 1)
+    expect_identical(f(y, 4L, 4.5, 1L), 6L)
+    expect_identical(f(y, 4L, 4.5, -1L), 2L)
+    expect_identical(f(y, 4L, 5, 1L), 5L)
+    expect_identical(f(y, 4L, 0.5, 1L), NA_integer_)
+    expect_identical(f(y, 7L, 0.5, 1L), NA_integer_)
+    ## Further away than the first stretches.
+    set.seed(1)
+    y <- c(0, runif(999, 1, 2), 3, runif(499, 1, 2), 0.5)
+    expect_identical(f(y, 1001L, 0.5, 1L), 1501L)
+    expect_identical(f(y, 1001L, 0.5, -1L), 1L)
+})

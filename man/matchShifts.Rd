@@ -40,7 +40,7 @@ largest number of times the shift can occur between two peaks
 difference in Da. A match must be closer than this. Both peaks
 contribute to the error, by up to one mass bin together.}
 
-\item{...}{ignored.}
+\item{...}{not used; a further argument gives a warning.}
 
 \item{relativeTo}{\code{character(1)}, the pairs of peaks to compare:
 \code{"previous"} (default), each peak with the next lighter peak;

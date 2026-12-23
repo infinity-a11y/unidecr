@@ -173,7 +173,7 @@ plotMassPeaks <- function(object) {
     if (!is(object, "UniDecResult"))
         stop("'object' must be a UniDecResult")
     pk <- as.data.frame(massPeaks(object))
-    pk$spectrum <- factor(pk$spectrumIndex, levels = seq_len(length(object)))
+    pk$spectrum <- factor(pk$spectrumIndex, levels = seq_along(object))
     ggplot(pk, aes(x = .data$mass, y = .data$spectrum, size = .data$height,
             colour = .data$dScore)) +
         geom_point() +

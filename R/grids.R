@@ -30,8 +30,3 @@
         n = prod(d), size = attr(g, "gridSize"), endian = "little")
     matrix(v, nrow = d[1L], ncol = d[2L])
 }
-
-## Grid dimensions without unpacking.
-.gridDim <- function(g) {
-    if (is.raw(g)) attr(g, "gridDim") else dim(g)
-}

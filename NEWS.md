@@ -4,7 +4,8 @@
   the scans of each sample of a `Spectra` into one spectrum for
   `deconvolute()`, by default one per file. Scans whose m/z values differ
   (time-of-flight data) are interpolated onto a common m/z axis, as
-  UniDec does for mzML files.
+  UniDec does for mzML files. Scans of different polarity or MS level
+  in one sample are an error.
 - The vignette and the help of `deconvolute()` recommend `combineScans()`
   for summing scans instead of `Spectra::combineSpectra()`, which does
   not suit profile scans with different m/z values.
@@ -17,9 +18,6 @@
   window, and all normalisations of UniDec are available. It works on
   results made with `keepGrids = FALSE`.
 - New dependency: SummarizedExperiment.
-
-# unidecr 0.99.24
-
 - `deconvolute()` warns if the polarity stored in the spectra and the
   sign of `adductMass` disagree. Before, negative-mode spectra gave
   masses about 2 Da per charge too low with the default settings,
@@ -55,14 +53,14 @@
   example to select from.
 - `make_references.py --match` writes reference matches of Python UniDec
   to `tests/testthat/ref/match/`; unidecr gives the same matches.
-
-# unidecr 0.99.23
-
 - New `plotChargeLadder()`: the charge-state ladder of each mass peak on
   the m/z spectrum, labelled with charge and mass or with species names
   given in `labels`.
 - New `plotStacked()`: the mass distributions or m/z spectra of a series
   above each other on one axis.
+- `deconvolute()`, `pickPeaks()`, `preprocessUniDec()` and the new
+  functions warn about an argument they do not know, such as a misspelt
+  one, instead of ignoring it.
 
 # unidecr 0.99.22
 

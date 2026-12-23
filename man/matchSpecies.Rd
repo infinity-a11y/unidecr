@@ -39,7 +39,7 @@ a peak and a species in Da. A match must be closer than this. It
 has no default, because it depends on the instrument, the mass bin
 size and the adducts that stay on the molecule.}
 
-\item{...}{ignored.}
+\item{...}{not used; a further argument gives a warning.}
 
 \item{ppm}{\code{numeric(1)}, a tolerance relative to the mass of the peak,
 in parts per million, added to \code{tolerance}. Default 0.}

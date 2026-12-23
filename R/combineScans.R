@@ -27,8 +27,9 @@
 #' `mzBinSize` well below the width of a peak.
 #'
 #' To combine only a part of a run, select the scans first, for example
-#' with [Spectra::filterRt()], and remove scans of other functions or MS
-#' levels, such as lock mass scans.
+#' with [Spectra::filterRt()], and remove scans of other functions, such
+#' as lock mass scans. Scans of different MS levels or polarities in one
+#' sample are an error.
 #'
 #' `Spectra::combineSpectra()` instead groups data points with similar
 #' m/z values. That suits centroided data. With profile data whose m/z
@@ -140,12 +141,18 @@ combineScans <- function(object, f = dataOrigin(object), mzBinSize = 0,
 
 ## Stop or warn about scans that should not be combined.
 .checkScans <- function(object, f) {
-    levels <- vapply(split(object$msLevel, f), function(l)
-        length(unique(l)), integer(1))
-    if (any(levels > 1L))
-        stop("sample '", names(levels)[levels > 1L][1L], "' has scans of ",
-            "more than one MS level; select one, for example with ",
+    several <- function(v) levels(f)[vapply(split(v, f), function(u)
+        length(unique(u[!is.na(u)])) > 1L, logical(1))]
+    mixed <- several(object$msLevel)
+    if (length(mixed))
+        stop("sample '", mixed[1L], "' has scans of more than one MS ",
+            "level; select one, for example with ",
             "Spectra::filterMsLevel()")
+    mixed <- several(object$polarity)
+    if (length(mixed))
+        stop("sample '", mixed[1L], "' has scans of more than one ",
+            "polarity; select one, for example with ",
+            "Spectra::filterPolarity()")
     if (any(object$centroided %in% TRUE))
         warning("combineScans() interpolates and needs profile data, but ",
             "some spectra are marked as centroided")

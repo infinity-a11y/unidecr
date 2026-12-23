@@ -91,7 +91,7 @@
 #'     per mass with the preferred species, or `"all"` for one row per
 #'     mass and species within the tolerance, the preferred one first.
 #'
-#' @param ... ignored.
+#' @param ... not used; a further argument gives a warning.
 #'
 #' @return For a `UniDecResult`, the same object with the matches. For
 #'     `numeric` masses, a `DataFrame` with the columns `mass` and those
@@ -152,6 +152,7 @@ NULL
 setMethod("matchSpecies", "numeric", function(object, species, tolerance,
     ppm = 0, combine = TRUE, prefer = c("closest", "fewest", "listed"),
     candidates = c("best", "all"), ...) {
+    chkDots(...)
     prefer <- match.arg(prefer)
     candidates <- match.arg(candidates)
     .checkMasses(object)
@@ -169,6 +170,7 @@ setMethod("matchSpecies", "numeric", function(object, species, tolerance,
 setMethod("matchSpecies", "UniDecResult", function(object, species,
     tolerance, ppm = 0, combine = TRUE,
     prefer = c("closest", "fewest", "listed"), ...) {
+    chkDots(...)
     prefer <- match.arg(prefer)
     cand <- .massCombinations(species, combine, "species")
     object@results <- lapply(object@results, function(r) {
@@ -222,7 +224,7 @@ setMethod("matchSpecies", "UniDecResult", function(object, species,
 #'     lie within the tolerance: `"closest"` (default), `"fewest"` or
 #'     `"listed"`, as in [matchSpecies()].
 #'
-#' @param ... ignored.
+#' @param ... not used; a further argument gives a warning.
 #'
 #' @return A `DataFrame` with one row per pair of peaks: for a
 #'     `UniDecResult` the `spectrumIndex`; the mass of the lighter
@@ -258,6 +260,7 @@ NULL
 setMethod("matchShifts", "numeric", function(object, shifts, tolerance,
     relativeTo = c("previous", "all"), combine = TRUE,
     prefer = c("closest", "fewest", "listed"), ...) {
+    chkDots(...)
     relativeTo <- match.arg(relativeTo)
     prefer <- match.arg(prefer)
     .checkMasses(object)
@@ -272,6 +275,7 @@ setMethod("matchShifts", "numeric", function(object, shifts, tolerance,
 setMethod("matchShifts", "UniDecResult", function(object, shifts,
     tolerance, relativeTo = c("previous", "highest", "all"),
     combine = TRUE, prefer = c("closest", "fewest", "listed"), ...) {
+    chkDots(...)
     relativeTo <- match.arg(relativeTo)
     prefer <- match.arg(prefer)
     cand <- .massCombinations(shifts, combine, "shifts")
@@ -303,8 +307,8 @@ setMethod("matchShifts", "UniDecResult", function(object, shifts,
     if (!n)
         stop("'", what, "' has no rows", call. = FALSE)
     out <- data.frame(name = as.character(x$name), mass = x$mass,
-        min = if (is.null(x$min)) 0 else x$min,
-        max = if (is.null(x$max)) 1 else x$max)
+        min = if (is.null(x[["min"]])) 0 else x[["min"]],
+        max = if (is.null(x[["max"]])) 1 else x[["max"]])
     if (anyNA(out$name) || !all(nzchar(out$name)) ||
         anyDuplicated(out$name))
         stop("the names in '", what, "' must be unique and not empty",

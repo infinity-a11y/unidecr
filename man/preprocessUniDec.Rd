@@ -15,7 +15,7 @@ preprocessUniDec(object, param, ...)
 \item{param}{a \link{UniDecParam}; only its preprocessing settings are
 used.}
 
-\item{...}{ignored.}
+\item{...}{not used; a further argument gives a warning.}
 }
 \value{
 The \code{Spectra} object with the preprocessing added to its

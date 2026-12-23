@@ -32,7 +32,7 @@ Remove spectra without data points first, for example with
 
 \item{param}{a \link{UniDecParam} object with the settings.}
 
-\item{...}{ignored.}
+\item{...}{not used; a further argument gives a warning.}
 
 \item{preprocess}{\code{logical(1)}, run UniDec's preprocessing (default
 \code{TRUE}). Set it to \code{FALSE} for spectra that were already

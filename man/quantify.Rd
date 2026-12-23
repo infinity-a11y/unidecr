@@ -36,7 +36,7 @@ to search on either side of a peak. Default 10, as in UniDec.}
 and to set the range of the areas; defaults to \code{param(object)}. All
 other settings must equal those of \code{param(object)}.}
 
-\item{...}{ignored.}
+\item{...}{not used; a further argument gives a warning.}
 }
 \value{
 A \link[SummarizedExperiment:SummarizedExperiment]{SummarizedExperiment::SummarizedExperiment} with one row

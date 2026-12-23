@@ -26,7 +26,7 @@
 #' @param param a [UniDecParam]; only its preprocessing settings are
 #'     used.
 #'
-#' @param ... ignored.
+#' @param ... not used; a further argument gives a warning.
 #'
 #' @return The `Spectra` object with the preprocessing added to its
 #'     processing queue.
@@ -62,6 +62,7 @@ NULL
 #' @exportMethod preprocessUniDec
 setMethod("preprocessUniDec", c("Spectra", "UniDecParam"), function(object,
     param, ...) {
+    chkDots(...)
     addProcessing(object, .preprocessPeaks, config = .paramToConfig(param),
         smoothMethod = param@smoothMethod,
         backgroundMethod = param@backgroundMethod)

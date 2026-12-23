@@ -63,11 +63,13 @@ UniDecResult()
 \S4method{pickPeaks}{UniDecResult}(object, param = object@param, ...)
 }
 \arguments{
+\item{...}{not used; \code{pickPeaks()} warns about a further argument.}
+
 \item{x, object}{a \code{UniDecResult}.}
 
 \item{i}{\code{integer} or \code{logical}, the spectra to keep.}
 
-\item{j, drop, ...}{ignored.}
+\item{j, drop}{ignored.}
 
 \item{type}{for \code{massSpectra()}: \code{"profile"} (default) for the mass
 distributions, \code{"peaks"} for the picked peaks.}
