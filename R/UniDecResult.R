@@ -89,7 +89,9 @@
 #'   charge state has its maximum. A large value points to a wrong peak
 #'   width, wrong charges or overlapping species. It is made of whole
 #'   mass bins, so it is 0 if all charge states agree on the bin, and
-#'   values below `massBinSize` are not resolved. It does not include
+#'   values below `massBinSize` are not resolved. For weak peaks it is
+#'   only a rough guide: rounding differences between computers can move
+#'   it by a few mass bins. It does not include
 #'   errors that all charge states share, such as the m/z calibration,
 #'   and is not the width of the peak.
 #'
