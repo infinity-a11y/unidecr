@@ -32,9 +32,9 @@ an error.}
 \item{window}{\code{numeric(1)}, for \code{method = "localMax"}: the masses (Da)
 to search on either side of a peak. Default 10, as in UniDec.}
 
-\item{param}{a \link{UniDecParam} whose peak settings are used to pick the
-peaks; defaults to \code{param(object)}. All other settings must equal
-those of \code{param(object)}.}
+\item{param}{a \link{UniDecParam} whose peak settings are used to pick the peaks
+and to set the range of the areas; defaults to \code{param(object)}. All
+other settings must equal those of \code{param(object)}.}
 
 \item{...}{ignored.}
 }
@@ -43,15 +43,14 @@ A \link[SummarizedExperiment:SummarizedExperiment]{SummarizedExperiment::Summari
 per species, by increasing mass, or in the order of \code{masses}, and one
 column per spectrum:
 \itemize{
-\item assay \code{height}: the heights.
-\item \code{rowData}: the \code{mass}. For picked peaks also, measured on the sum,
-the \code{height} (scaled by \code{peakNorm}), the full width at half maximum
+\item assays \code{height} and \code{area}: the heights and areas.
+\item \code{rowData}: the \code{mass}. For picked peaks also, measured on the sum, the
+\code{height} and \code{area} (scaled by \code{peakNorm}), the full width at half maximum
 (\code{fwhm}, \code{fwhmLow}, \code{fwhmHigh}, \code{badFwhm}, see \link{UniDecResult}), and
-\code{sdMassSamples}: how far the samples disagree about the mass (Da).
-It is the standard deviation of the mass at which each sample is
-largest within \code{peakWindow} of the peak, weighted by its intensity
-there (UniDec's replicate error). A larger neighbour within
-\code{peakWindow} inflates it.
+\code{sdMassSamples}: how far the samples disagree about the mass (Da). It is
+the standard deviation of the mass at which each sample is largest within
+\code{peakWindow} of the peak, weighted by its intensity there (UniDec's
+replicate error). A larger neighbour within \code{peakWindow} inflates it.
 \item \code{colData}: the spectra variables of the input.
 \item \code{metadata}: \code{method}, \code{normalize}, \code{window} and \code{massSum}, the summed
 mass distribution, scaled to a maximum of 1 (or, with
@@ -65,7 +64,7 @@ sample, as UniDec's batch mode (MetaUniDec) does:
 \enumerate{
 \item the mass distributions of all samples are summed;
 \item peaks are picked once, on the sum;
-\item the height of each peak is read in every sample.
+\item the height and the area of each peak are read in every sample.
 }
 
 So every sample is read at the same masses, also where its own peak
@@ -75,8 +74,10 @@ your own instead.
 \code{quantify()} needs only the mass distributions, so it also works on
 results made with \code{keepGrids = FALSE}.
 }
-\section{Reading the heights}{
+\section{Heights and areas}{
 
+
+\code{method} sets how the height is read:
 \itemize{
 \item \code{method = "height"} (UniDec's default): the intensity at the mass
 bin nearest to the peak.
@@ -88,13 +89,23 @@ sequence, which rarely fall on the top of a peak. A window that
 reaches a neighbouring peak can return the height of that peak.
 }
 
+The area is the one of \code{\link[=massPeaks]{massPeaks()}}: it covers \code{integrationRange} of
+\link{UniDecParam}, by default \code{peakWindow} on either side of the peak, and
+does not depend on \code{method}. It is not UniDec's "Area" extraction,
+which has a window and a threshold of its own. Areas compare species
+of different peak width better than heights do, but include
+every neighbour within the range: for species closer than that, set
+\code{integrationRange} in \code{param}.
+
 A species that is missing in a sample gets the intensity found there,
 which is usually 0 or close to it, not \code{NA}. UniDec cuts each mass
-distribution to the masses it found; beyond its ends the value is 0.
+distribution to the masses it found; beyond its ends the height is 0.
 }
 
 \section{Normalisation}{
 
+
+Heights and areas are normalised separately.
 \itemize{
 \item \code{normalize = "sampleMax"} (UniDec's default): the largest value of
 each sample is 1. The main species then reads 1 in every sample
@@ -104,7 +115,8 @@ the share of each species, for example in a titration or a time
 course. It depends on which species are in the table.
 \item \code{normalize = "peakMax"}: the largest value of each species is 1.
 \item \code{normalize = "peakSum"}: the values of each species add up to 1.
-\item \code{normalize = "none"}: the intensities of the mass distributions.
+\item \code{normalize = "none"}: the heights and areas of the mass
+distributions.
 With the default \code{normalizeData = TRUE} each spectrum was scaled to
 a maximum of 1 before the deconvolution, so these are not absolute
 amounts either.
@@ -137,6 +149,7 @@ res <- deconvolute(Spectra::Spectra(sps), UniDecParam(
 
 se <- quantify(res, normalize = "sampleSum")
 SummarizedExperiment::assay(se, "height")
+SummarizedExperiment::assay(se, "area")
 SummarizedExperiment::rowData(se)
 se$ligand
 

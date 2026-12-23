@@ -235,6 +235,15 @@
     }, numeric(1))
 }
 
+## The masses that .massAreas() covers, relative to a peak, from the list
+## of .peakConfig(): the peak window on a side that is not set.
+.integrationRange <- function(cfg) {
+    range <- c(cfg$integratelb, cfg$integrateub)
+    unset <- is.na(range)
+    range[unset] <- (c(-1, 1) * cfg$peakwindow)[unset]
+    range
+}
+
 ## Scale areas as normalize_peaks(): peaknorm 1 scales the largest area
 ## to 100, peaknorm 2 their sum to 100; any other value keeps them.
 .normalizeAreas <- function(areas, peaknorm = 1) {
@@ -322,11 +331,8 @@
 #' @noRd
 .measurePeaks <- function(peaks, mass, massgrid, mzgrid, mz, charges,
     cfg) {
-    range <- c(cfg$integratelb, cfg$integrateub)
-    unset <- is.na(range)
-    range[unset] <- (c(-1, 1) * cfg$peakwindow)[unset]
-    peaks$area <- .normalizeAreas(.massAreas(mass, peaks$mass, range),
-        cfg$peaknorm)
+    peaks$area <- .normalizeAreas(.massAreas(mass, peaks$mass,
+        .integrationRange(cfg)), cfg$peaknorm)
     peaks$centroid <- .peakCentroids(peaks, mass)
     ints <- .peakChargeIntensities(peaks$mass, mzgrid, mz, charges,
         cfg$adductmass)

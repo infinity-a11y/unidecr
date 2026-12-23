@@ -16,7 +16,7 @@
 #' sample, as UniDec's batch mode (MetaUniDec) does:
 #' 1. the mass distributions of all samples are summed;
 #' 2. peaks are picked once, on the sum;
-#' 3. the height of each peak is read in every sample.
+#' 3. the height and the area of each peak are read in every sample.
 #'
 #' So every sample is read at the same masses, also where its own peak
 #' picking finds nothing. Give `masses` to read the samples at masses of
@@ -25,7 +25,9 @@
 #' `quantify()` needs only the mass distributions, so it also works on
 #' results made with `keepGrids = FALSE`.
 #'
-#' @section Reading the heights:
+#' @section Heights and areas:
+#'
+#' `method` sets how the height is read:
 #'
 #' - `method = "height"` (UniDec's default): the intensity at the mass
 #'   bin nearest to the peak.
@@ -36,11 +38,21 @@
 #'   sequence, which rarely fall on the top of a peak. A window that
 #'   reaches a neighbouring peak can return the height of that peak.
 #'
+#' The area is the one of [massPeaks()]: it covers `integrationRange` of
+#' [UniDecParam], by default `peakWindow` on either side of the peak, and
+#' does not depend on `method`. It is not UniDec's "Area" extraction,
+#' which has a window and a threshold of its own. Areas compare species
+#' of different peak width better than heights do, but include
+#' every neighbour within the range: for species closer than that, set
+#' `integrationRange` in `param`.
+#'
 #' A species that is missing in a sample gets the intensity found there,
 #' which is usually 0 or close to it, not `NA`. UniDec cuts each mass
-#' distribution to the masses it found; beyond its ends the value is 0.
+#' distribution to the masses it found; beyond its ends the height is 0.
 #'
 #' @section Normalisation:
+#'
+#' Heights and areas are normalised separately.
 #'
 #' - `normalize = "sampleMax"` (UniDec's default): the largest value of
 #'   each sample is 1. The main species then reads 1 in every sample
@@ -50,7 +62,8 @@
 #'   course. It depends on which species are in the table.
 #' - `normalize = "peakMax"`: the largest value of each species is 1.
 #' - `normalize = "peakSum"`: the values of each species add up to 1.
-#' - `normalize = "none"`: the intensities of the mass distributions.
+#' - `normalize = "none"`: the heights and areas of the mass
+#'   distributions.
 #'   With the default `normalizeData = TRUE` each spectrum was scaled to
 #'   a maximum of 1 before the deconvolution, so these are not absolute
 #'   amounts either.
@@ -79,9 +92,9 @@
 #' @param window `numeric(1)`, for `method = "localMax"`: the masses (Da)
 #'     to search on either side of a peak. Default 10, as in UniDec.
 #'
-#' @param param a [UniDecParam] whose peak settings are used to pick the
-#'     peaks; defaults to `param(object)`. All other settings must equal
-#'     those of `param(object)`.
+#' @param param a [UniDecParam] whose peak settings are used to pick the peaks
+#'     and to set the range of the areas; defaults to `param(object)`. All
+#'     other settings must equal those of `param(object)`.
 #'
 #' @param ... ignored.
 #'
@@ -89,15 +102,14 @@
 #' per species, by increasing mass, or in the order of `masses`, and one
 #' column per spectrum:
 #'
-#' - assay `height`: the heights.
-#' - `rowData`: the `mass`. For picked peaks also, measured on the sum,
-#'   the `height` (scaled by `peakNorm`), the full width at half maximum
+#' - assays `height` and `area`: the heights and areas.
+#' - `rowData`: the `mass`. For picked peaks also, measured on the sum, the
+#'   `height` and `area` (scaled by `peakNorm`), the full width at half maximum
 #'   (`fwhm`, `fwhmLow`, `fwhmHigh`, `badFwhm`, see [UniDecResult]), and
-#'   `sdMassSamples`: how far the samples disagree about the mass (Da).
-#'   It is the standard deviation of the mass at which each sample is
-#'   largest within `peakWindow` of the peak, weighted by its intensity
-#'   there (UniDec's replicate error). A larger neighbour within
-#'   `peakWindow` inflates it.
+#'   `sdMassSamples`: how far the samples disagree about the mass (Da). It is
+#'   the standard deviation of the mass at which each sample is largest within
+#'   `peakWindow` of the peak, weighted by its intensity there (UniDec's
+#'   replicate error). A larger neighbour within `peakWindow` inflates it.
 #' - `colData`: the spectra variables of the input.
 #' - `metadata`: `method`, `normalize`, `window` and `massSum`, the summed
 #'   mass distribution, scaled to a maximum of 1 (or, with
@@ -122,6 +134,7 @@
 #'
 #' se <- quantify(res, normalize = "sampleSum")
 #' SummarizedExperiment::assay(se, "height")
+#' SummarizedExperiment::assay(se, "area")
 #' SummarizedExperiment::rowData(se)
 #' se$ligand
 #'
@@ -156,13 +169,14 @@ setMethod("quantify", "UniDecResult", function(object, masses = NULL,
     x <- .alignMasses(lapply(object@results, function(r) r$mass),
         param@massBinSize)
     total <- .sumMasses(x, param@massBinSize, param@normalizeData)
-    rows <- if (is.null(masses)) .pooledPeaks(total, x, param)
+    cfg <- .peakConfig(.paramToConfig(param))
+    rows <- if (is.null(masses)) .pooledPeaks(total, x, param, cfg)
         else .ownMasses(masses, range(param@massRange, total[, "mass"]))
-    ## One matrix (species by samples) per assay. The areas of
-    ## massPeaks() go here as a second assay, `area`: a function of one
-    ## mass distribution and the masses, like .massHeights().
+    ## One matrix (species by samples) per assay.
     assays <- list(height = .readSamples(x, rows$mass, .massHeights,
-        method = method, window = window))
+            method = method, window = window),
+        area = .readSamples(x, rows$mass, .massAreas,
+            range = .integrationRange(cfg)))
     assays <- lapply(assays, .normalizeSamples, method = normalize)
     SummarizedExperiment(assays = assays, rowData = rows,
         colData = .sampleData(object@spectra),
@@ -216,9 +230,9 @@ setMethod("quantify", "UniDecResult", function(object, masses = NULL,
 }
 
 ## Peaks of the summed mass distribution `total` of the samples `x`: a
-## DataFrame for rowData(), columns as in massPeaks().
-.pooledPeaks <- function(total, x, param) {
-    cfg <- .peakConfig(.paramToConfig(param))
+## DataFrame for rowData(), columns as in massPeaks(). `cfg` is the list
+## of .peakConfig() for `param`.
+.pooledPeaks <- function(total, x, param, cfg) {
     peaks <- if (nrow(total)) .pickPeaks(total, method = param@peakMethod,
         window = cfg$peakwindow, threshold = cfg$peakthresh,
         normthresh = cfg$normthresh, binsize = cfg$massbins,
@@ -228,9 +242,11 @@ setMethod("quantify", "UniDecResult", function(object, masses = NULL,
     if (nrow(peaks)) {
         norm <- .normalizePeaks(peaks, total, cfg$peaknorm)
         peaks <- .peaksFwhm(norm$peaks, norm$mass)
+        peaks$area <- .normalizeAreas(.massAreas(norm$mass, peaks$mass,
+            .integrationRange(cfg)), cfg$peaknorm)
     }
-    out <- .peakTable(peaks)[, c("mass", "height", "fwhm", "fwhmLow",
-        "fwhmHigh", "badFwhm")]
+    out <- .peakTable(peaks)[, c("mass", "height", "area", "fwhm",
+        "fwhmLow", "fwhmHigh", "badFwhm")]
     out$sdMassSamples <- .sampleMassSd(x, out$mass, cfg$peakwindow,
         param@normalizeData)
     DataFrame(out, row.names = .massNames(out$mass), check.names = FALSE)
@@ -253,10 +269,7 @@ setMethod("quantify", "UniDecResult", function(object, masses = NULL,
             c(m[i[p], "mass"],
                 y[p] / if (datanorm) max(m[, "intensity"]) else 1)
         }, numeric(2))
-        if (sum(top[2L, ]) == 0)
-            return(NA_real_)
-        avg <- .weightedAvg(top[1L, ], top[2L, ])
-        sqrt(.weightedAvg((top[1L, ] - avg)^2, top[2L, ]))
+        .weightedMeanSd(top[1L, ], top[2L, ])[2L]
     }, numeric(1))
 }
 

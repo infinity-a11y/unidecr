@@ -142,9 +142,9 @@ flowchart TB
         Q1["quantify(result, masses)<br/>SummarizedExperiment, species by samples"]:::exists
         Q2[".sumMasses  .pooledPeaks<br/>pick once on the sum"]:::exists
         Q3[".massHeights<br/>height or local maximum"]:::exists
-        Q4["assay area<br/>with the areas of massPeaks()"]:::planned
+        Q4[".massAreas<br/>as in massPeaks()"]:::exists
         Q2 --> Q3 --> Q1
-        Q4 -.-> Q1
+        Q2 --> Q4 --> Q1
     end
 
     subgraph interpret["Interpretation (port of Python Mass and Oligomer Tools)"]

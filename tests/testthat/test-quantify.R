@@ -195,6 +195,34 @@ test_that("quantify() reads masses given by the user", {
     expect_identical(dim(quantify(res, masses = numeric())), c(0L, 2L))
 })
 
+test_that("quantify() measures areas over the integration range", {
+    res <- .fakeResult(list(.massDist(c(10500, 11000), c(4, 1)),
+        .massDist(c(10500, 11000), c(2, 3)),
+        .massDist(11000, 5)))
+    area <- function(se) unname(SummarizedExperiment::assay(se, "area"))
+    ## A triangle of half width 50 Da has 50 times its height.
+    h <- rbind(c(4, 2, 0), c(1, 3, 5))
+    se <- quantify(res, normalize = "none")
+    expect_identical(SummarizedExperiment::assayNames(se),
+        c("height", "area"))
+    expect_equal(area(se), 50 * h)
+    expect_equal(.rows(se)$area, c(600 / 9, 100))
+    expect_equal(area(quantify(res, normalize = "sampleSum")),
+        sweep(h, 2, colSums(h), "/"))
+    expect_equal(area(quantify(res, masses = c(11000, 10500),
+        method = "localMax", normalize = "none")), 50 * h[2:1, ])
+    ## The upper half only, from the settings in param.
+    p <- UniDecParam(massRange = c(10000, 12000), peakWindow = 200,
+        integrationRange = c(0, NA))
+    expect_equal(area(quantify(res, param = p, normalize = "none")),
+        25 * h)
+    ## An axis that ends within the range gives the part it covers.
+    cut <- .fakeResult(list(.massDist(10500, 4),
+        .massDist(10500, 4, 10000, 10500)))
+    expect_equal(area(quantify(cut, normalize = "none")),
+        rbind(c(200, 100)))
+})
+
 test_that("a mass between two bins reads the upper one, as the C core", {
     m <- c(10, 20, 30)
     expect_identical(.nearestUpper(m, c(5, 14, 15, 20, 26, 40)),
@@ -291,6 +319,8 @@ test_that("quantify() follows a simulated titration", {
     se <- quantify(res, normalize = "sampleSum")
     expect_equal(.rows(se)$mass, c(20000, 20500), tolerance = 1e-3)
     expect_lt(max(abs(.assay(se)[2L, ] - bound)), 0.05)
+    expect_lt(max(abs(SummarizedExperiment::assay(se, "area")[2L, ] -
+        bound)), 0.05)
     own <- quantify(res, masses = c(free = 20000, bound = 20500),
         method = "localMax", normalize = "sampleSum")
     expect_lt(max(abs(.assay(own)["bound", ] - bound)), 0.05)
@@ -303,6 +333,7 @@ test_that("quantify() of one spectrum agrees with massPeaks()", {
     expect_equal(.rows(se)$mass, pk$mass)
     expect_equal(.rows(se)$height, pk$height)
     expect_equal(.rows(se)$fwhm, pk$fwhm)
+    expect_equal(.rows(se)$area, pk$area, tolerance = 1e-6)
     expect_equal(100 * as.vector(.assay(se)) / max(.assay(se)),
         pk$height)
 })

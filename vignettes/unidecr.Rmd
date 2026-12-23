@@ -417,6 +417,8 @@ fails when the scans are shifted by as much as the distance between data
 points, and by default it averages only the scans that have a data point
 at an m/z value.
 
+## Comparing samples {#compare}
+
 `massPeaks()` picks the peaks of every spectrum on its own, so the masses
 can differ a little between samples and weak peaks can be missing. To
 compare samples, `quantify()` sums the mass distributions of all
@@ -443,7 +445,8 @@ round(SummarizedExperiment::assay(se, "height"), 2)
 ```
 
 The result is a `r Biocpkg("SummarizedExperiment")` with a row per
-species and a column per sample; `rowData()` describes the peaks and
+species and a column per sample. Its second assay, `"area"`, holds the
+peak areas; `rowData()` describes the peaks and
 `colData()` holds the spectra variables. With
 `normalize = "sampleSum"` the values are the share of each species in
 its sample. UniDec's default, `"sampleMax"`, sets the largest species of
