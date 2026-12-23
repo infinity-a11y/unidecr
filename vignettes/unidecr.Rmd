@@ -136,6 +136,16 @@ mass distribution and the charge states that make up each mass.
 plotUniDec(res)
 ```
 
+`plotChargeLadder()` shows which peaks of the m/z spectrum belong to a
+mass: each mass has a ladder with one tick per charge state. A strong
+peak without a tick, or a ladder that skips every second peak, is a
+sign that the settings need another look. Names for the species can be
+given with `labels`.
+
+```{r ladder, fig.height = 3.5, fig.width = 7}
+plotChargeLadder(res, labels = "GroEL 14-mer")
+```
+
 # Choosing the settings
 
 `UniDecParam()` creates the settings directly. Everyday settings have
@@ -263,6 +273,9 @@ res <- deconvolute(sps, p)
 massPeaks(res, spectraVariables = c("sample", "ligand"))[,
     c("sample", "ligand", "mass", "dScore")]
 ```
+
+`plotStacked(res, labels = "sample")` draws the mass distributions of
+the series above each other, and `type = "mz"` the spectra.
 
 The spectra variables also appear in `massSpectra()`. Data held in an
 `MsExperiment` can be deconvolved the same way, with

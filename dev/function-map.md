@@ -141,6 +141,8 @@ flowchart TB
         G3["plotFit()<br/>data vs fit in m/z"]:::exists
         G4["plotChargeStates()<br/>mass by charge"]:::exists
         G5["plotMassPeaks()"]:::exists
+        G6["plotChargeLadder()<br/>charge states on the m/z spectrum"]:::exists
+        G7["plotStacked()<br/>a series on one axis"]:::exists
     end
 
     subgraph utils["Utilities and attribution"]
