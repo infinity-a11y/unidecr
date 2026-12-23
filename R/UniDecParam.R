@@ -1,4 +1,4 @@
-## UniDecParam: the parameter object of the UniDec workflow (D-023).
+## UniDecParam: the parameter object of the UniDec workflow.
 ##
 ## One flat class holds every setting of the conventional 1D workflow:
 ## preprocessing, deconvolution and peak picking. Everyday settings have

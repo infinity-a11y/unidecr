@@ -63,13 +63,13 @@ jobs:
           pkgdown::build_site(new_process = FALSE, install = FALSE)
         shell: Rscript {0}
 
-      ## pkgdown renders every top-level .md file. CLAUDE.md and
-      ## DECISIONS.md are developer notes, not user documentation.
+      ## pkgdown renders every top-level .md file. CLAUDE.md is a
+      ## developer note, not user documentation.
       - name: Drop developer notes from the site
         run: |
-          rm -f docs/CLAUDE.* docs/DECISIONS.*
-          sed -i '/CLAUDE\.html\|DECISIONS\.html/d' docs/sitemap.xml
-          jq '[.[] | select(.path | tostring | test("CLAUDE|DECISIONS") | not)]' \
+          rm -f docs/CLAUDE.*
+          sed -i '/CLAUDE\.html/d' docs/sitemap.xml
+          jq '[.[] | select(.path | tostring | test("CLAUDE") | not)]' \
               docs/search.json > docs/search.tmp
           mv docs/search.tmp docs/search.json
 

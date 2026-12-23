@@ -1,4 +1,4 @@
-## ggplot2 plots of a UniDecResult (D-023, point 12).
+## ggplot2 plots of a UniDecResult.
 
 #' Plot UniDec results
 #'

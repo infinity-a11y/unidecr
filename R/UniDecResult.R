@@ -1,5 +1,5 @@
 ## The result of deconvolute(): the input spectra, the parameters and one
-## UniDec result per spectrum (D-023).
+## UniDec result per spectrum.
 
 ## Source of the vendored UniDec code (src/unidec/UPSTREAM). Update it
 ## whenever src/unidec is copied again.

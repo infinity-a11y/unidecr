@@ -1,5 +1,5 @@
 ## Test hooks for the parity tests against Python UniDec
-## (tests/testthat/test-parity.R, D-012). Internal, not exported.
+## (tests/testthat/test-parity.R). Internal, not exported.
 
 ## Preprocessing of a raw spectrum with a UniDec configuration. `raw` is
 ## a data frame (mz, intensity); `config` the path to UniDec's

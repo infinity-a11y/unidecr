@@ -9,7 +9,7 @@
 ## Python UniDec picks and scores peaks in Python, after its C core has
 ## run. The core's own C scoring (UD_score.c) finds the same peaks but
 ## computes the scores in a slightly different way, so unidecr uses this
-## port, which matches Python UniDec, the parity reference (D-012).
+## port, which matches Python UniDec, the parity reference.
 ## Picking and scoring are separate steps: peaks from any picking method
 ## can be scored, and peaks can be picked again with other settings
 ## without running the deconvolution again.
