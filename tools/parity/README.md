@@ -108,7 +108,10 @@ values on the GroEL grids; there they must match exactly. It then
 compares all values on the whole pipeline. The spread between charge
 states is computed from the mass bin in which each charge state is
 highest, so rounding can move it when two bins are nearly equal (GroEL
-at charge 72: 0.1 % apart); the pipeline test allows one mass bin.
+at charge 72: 0.1 % apart). The pipeline test allows one mass bin on
+well-conditioned spectra and three on ill-conditioned ones, where the
+nearly equal bins can lie further apart (the weakest ADH peak moves
+from 52 to 74 Da when the core's input changes by one rounding step).
 
 UniDec 9.0.2 writes an integration range that is not set as -1 for both
 bounds and then reads it back as a range of zero width, which gives

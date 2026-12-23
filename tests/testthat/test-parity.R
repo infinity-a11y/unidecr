@@ -152,14 +152,21 @@ test_that("peak values match Python UniDec on its own grids", {
 ## one mass bin, which shifts its scoring windows; scores then agree to
 ## the looser tolerances. The four partial scores move more than their
 ## product, the DScore. Areas are in percent of the largest, centroids in
-## mass bins, average charges and their spread in charges.
+## mass bins, average charges and their spread in charges, the spread of
+## the mass between charge states in mass bins. That spread is built from
+## the bin in which each charge state is highest. Where two bins are
+## nearly equal, rounding decides between them, and on ill-conditioned
+## spectra they can be several bins apart: on ADH, changing the core's
+## input by one single-precision step moves the spread of the weakest
+## peak from 52 to 74 Da in about half of the runs.
 .WELL_CONDITIONED <- 1e-4
 .pipelineTolerance <- function(sensitivity) {
     if (sensitivity < .WELL_CONDITIONED)
         list(massBins = 0, dscore = 5e-4, partial = 5e-4, uniscore = 5e-4,
-            area = 0.05, centroid = 0.01, charge = 1e-3)
+            area = 0.05, centroid = 0.01, charge = 1e-3, massSd = 1)
     else list(massBins = 1, dscore = 0.02, partial = 0.05,
-        uniscore = 5e-3, area = 0.5, centroid = 1, charge = 0.2)
+        uniscore = 5e-3, area = 0.5, centroid = 1, charge = 0.2,
+        massSd = 3)
 }
 
 test_that("peaks and scores match Python UniDec", {
@@ -200,9 +207,7 @@ test_that("peaks and scores match Python UniDec", {
             label = paste(s, "average charge"))
         expect_lte(dif("sdCharge"), tol$charge,
             label = paste(s, "charge spread"))
-        ## The spread is built from whole mass bins; where a charge state
-        ## has two nearly equal ones, rounding decides between them.
-        expect_lte(dif("sdMass"), massbins,
+        expect_lte(dif("sdMass"), tol$massSd * massbins,
             label = paste(s, "mass spread"))
     }
 })
