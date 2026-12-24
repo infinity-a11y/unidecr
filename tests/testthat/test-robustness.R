@@ -50,6 +50,40 @@ test_that("spectra without data points stop the run at the start", {
         .simParam())), 2L)
 })
 
+test_that("a spectrum too dense for the core is an error, not a crash", {
+    ## 60,000 points that all lie within one very wide peak: more than
+    ## 2^31 values, which wrap around in the core.
+    x <- cbind(mz = seq(900, 2200, length.out = 60000), intensity = 1)
+    expect_error(deconvolute(x, .simParam(peakWidth = 1000)),
+        "^spectrum 1: the data points are too dense .*'mzBinSize'")
+    ## Fewer than 2^31 values, but more memory than allowed.
+    expect_error(deconvolute(x[seq_len(40000), ],
+        .simParam(peakWidth = 1000)), "limit 4.3 GB")
+    ## Merging points, as the message says, makes it work.
+    expect_s4_class(deconvolute(x, .simParam(peakWidth = 1000,
+        mzBinSize = 100, iterations = 2)), "UniDecResult")
+    core <- function(x, cfg)
+        unidecr:::.runUniDecCore(x[, "mz"], x[, "intensity"], cfg)
+    ## On a linear axis (linflag 0) the core keeps one peak shape only.
+    cfg <- list(startz = 5, endz = 6, masslb = 5000, massub = 10000,
+        mzsig = 1000, numit = 1, linflag = 0)
+    x <- x[seq_len(40000), ]
+    expect_type(core(x, cfg), "list")
+    cfg$linflag <- 2
+    expect_error(core(x, cfg), "too dense")
+    ## A negative beta needs a second table: half the values are enough.
+    x <- x[seq_len(25000), ]
+    cfg$beta <- -1
+    expect_error(core(x, cfg), "too dense")
+})
+
+test_that("a charge grid too large for the core is an error", {
+    x <- cbind(mz = 900 + 1:60000 / 100, intensity = 1)
+    expect_error(unidecr:::.runUniDecCore(x[, "mz"], x[, "intensity"],
+        list(startz = 1, endz = 40000)),
+        "too many data points and charge states")
+})
+
 test_that("a blank spectrum gives no peaks, a warning and no output", {
     x <- .simSpectrum()
     x[, "intensity"] <- 0

@@ -65,6 +65,21 @@
   the new functions; the vignette also shows `writeUniDecConfig()` and
   `plotStacked()`.
 
+# unidecr 0.99.24
+
+- The compiled functions can be called only through their registered
+  symbols (`R_forceSymbols()`), as `R CMD check` asks on R-devel. Nothing
+  changes for users.
+
+# unidecr 0.99.23
+
+- Fix: a spectrum with several hundred thousand closely spaced data
+  points could crash R. `deconvolute()` now stops with a message if the
+  deconvolution would need more than 4.3 GB for the peak shapes.
+- The help of `deconvolute()` and the vignette no longer recommend
+  `Spectra::combineSpectra()` alone for scans whose m/z values differ.
+  The vignette shows how to interpolate them onto a common axis first.
+
 # unidecr 0.99.22
 
 - `deconvolute(cores = )` without OpenMP (Apple's default compiler on

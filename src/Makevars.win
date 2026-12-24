@@ -3,7 +3,7 @@
 ## Otherwise the same as Makevars.in, which explains the flags.
 UD_SRC = UD_analysis.c UD_dataproc.c UD_score.c h5io.c udcore.c \
     udio.c udmain.c udstruct.c udtools.c
-OBJECTS = RcppExports.o fftw_probe.o unidec_core.o \
+OBJECTS = RcppExports.o fftw_probe.o init.o unidec_core.o \
     omp_threads.o $(UD_SRC:%.c=unidec/%.o)
 PKG_CPPFLAGS = -DUNIDEC_R -DUNIDEC_NO_HDF5 -Iunidec
 PKG_CFLAGS = $(SHLIB_OPENMP_CFLAGS)

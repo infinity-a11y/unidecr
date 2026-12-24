@@ -488,6 +488,11 @@ setMethod("pickPeaks", "UniDecResult", function(object,
 #' itself sets the sign from the polarity in the file. A matrix or data
 #' frame has no polarity, so nothing is checked.
 #'
+#' The memory for the deconvolution grows with the square of the density
+#' of the data points. `deconvolute()` stops if a spectrum would need
+#' more than 4.3 GB for the peak shapes; merge data points with
+#' `mzBinSize` (see [UniDecParam]) in that case.
+#'
 #' A numeric matrix or data frame with columns `mz` and `intensity` (or
 #' any two columns, in that order) is treated as one spectrum.
 #'
