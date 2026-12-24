@@ -2,7 +2,7 @@
 title: "Deconvolving native and intact mass spectra with unidecr"
 author:
 - name: Marian Freisleben
-date: "22 December 2026"
+date: "24 December 2026"
 package: unidecr
 output:
     BiocStyle::html_document
@@ -150,6 +150,9 @@ mass distribution and the charge states that make up each mass.
 plotUniDec(res)
 ```
 
+Each panel is also available on its own, to restyle or combine:
+`plotFit()`, `plotMassSpectrum()` and `plotChargeStates()`.
+
 `plotChargeLadder()` shows which peaks of the m/z spectrum belong to a
 mass: each mass has a ladder with one tick per charge state. A strong
 peak without a tick, or a ladder that skips every second peak, is a
@@ -235,6 +238,15 @@ In negative mode, ions have lost protons instead of gaining them. Set
 mass comes out about 2 Da per charge too low. `deconvolute()` warns if
 the spectra variable `polarity` does not fit the sign of `adductMass`.
 Text files carry no polarity, so nothing can be checked for them.
+
+`writeUniDecConfig()` writes the settings to a UniDec configuration
+file, to open them in UniDec or to keep them next to the data:
+
+```{r write-config}
+f <- tempfile(fileext = "_conf.dat")
+writeUniDecConfig(p2, f)
+readUniDecConfig(f)
+```
 
 Besides UniDec's own methods, the smoothing, background subtraction and
 peak picking can use methods from `r Biocpkg("MsCoreUtils")`, chosen with
@@ -373,9 +385,6 @@ massPeaks(res, spectraVariables = c("sample", "ligand"))[,
     c("sample", "ligand", "mass", "dScore")]
 ```
 
-`plotStacked(res, labels = "sample")` draws the mass distributions of
-the series above each other, and `type = "mz"` the spectra.
-
 The spectra variables also appear in `massSpectra()`. Data held in an
 `MsExperiment` can be deconvolved the same way, with
 `deconvolute(spectra(x), p)`.
@@ -454,6 +463,17 @@ each sample to 1 and so hides its changes. A species that occurs in only
 a few samples can be too small in the sum to be picked; `masses` reads
 the samples at masses you expect instead, and `method = "localMax"` then
 takes the highest point near each mass.
+
+`plotStacked()` draws the mass distributions of the series above each
+other, or the m/z spectra with `type = "mz"`. The peak of the bound
+protein grows with the ligand concentration:
+
+```{r stacked, fig.height = 4, fig.width = 7}
+plotStacked(resT, labels = paste(titration$ligand, "uM"))
+```
+
+`plotMassPeaks(resT)` shows only the picked peaks of every sample, with
+their heights and DScores.
 
 # Step by step
 

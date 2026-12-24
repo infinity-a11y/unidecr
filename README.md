@@ -39,8 +39,18 @@ massPeaks(res)
 plotUniDec(res)
 ```
 
-The vignette (`vignette("unidecr")`) walks through settings, `Spectra`
-input, several samples and parallel processing.
+Around this core workflow, unidecr also:
+
+- sums the scans of a sample (`combineScans()`);
+- helps to choose settings (`presetUniDecParam()`, `suggestPeakWidth()`);
+- names peaks and explains the distances between them
+  (`matchSpecies()`, `matchShifts()`);
+- compares species across samples (`quantify()`);
+- plots charge-state ladders and series of samples
+  (`plotChargeLadder()`, `plotStacked()`).
+
+The vignette (`vignette("unidecr")`) walks through all of this, and
+through parallel processing.
 
 ## UniDec attribution
 
