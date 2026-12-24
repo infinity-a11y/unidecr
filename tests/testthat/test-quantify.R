@@ -225,9 +225,9 @@ test_that("quantify() measures areas over the integration range", {
 
 test_that("a mass between two bins reads the upper one, as the C core", {
     m <- c(10, 20, 30)
-    expect_identical(.nearestUpper(m, c(5, 14, 15, 20, 26, 40)),
+    expect_identical(.nearest(m, c(5, 14, 15, 20, 26, 40)),
         c(1L, 1L, 2L, 2L, 3L, 3L))
-    expect_identical(.nearestUpper(10, c(5, 15)), c(1L, 1L))
+    expect_identical(.nearest(10, c(5, 15)), c(1L, 1L))
     expect_equal(.massHeights(cbind(mass = m, intensity = 1:3), 15), 2)
 })
 

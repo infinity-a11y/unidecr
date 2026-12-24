@@ -171,6 +171,11 @@ test_that("combineScans() checks its input", {
     ms2$msLevel <- c(1L, 1L, 2L)
     expect_error(combineScans(ms2, f = ms2$sample), "MS level")
     expect_length(combineScans(ms2, f = ms2$msLevel), 2L)
+    pol <- sp
+    pol$polarity <- c(1L, NA, 0L)
+    expect_error(combineScans(pol, f = pol$sample), "polarity")
+    pol$polarity <- c(1L, NA, 1L)
+    expect_length(combineScans(pol, f = pol$sample), 1L)
     cent <- sp
     cent$centroided <- TRUE
     expect_warning(combineScans(cent, f = cent$sample), "centroided")

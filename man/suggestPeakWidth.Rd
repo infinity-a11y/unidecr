@@ -24,7 +24,7 @@ spectrum as a matrix or data frame with columns \code{mz} and
 used.}
 
 \item{...}{for the matrix and data frame methods: passed to the
-\code{Spectra} method. Otherwise ignored.}
+\code{Spectra} method, where a further argument gives a warning.}
 
 \item{preprocess}{\code{logical(1)}, run UniDec's preprocessing (default
 \code{TRUE}). Use \code{FALSE} for spectra that are already preprocessed.}

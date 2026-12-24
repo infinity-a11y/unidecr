@@ -299,7 +299,6 @@
     if (hi < 0)
         stop("'backgroundWidth' (subbuff) must be at least 1 for ",
             "background type 2")
-    n <- length(y)
     width <- hi - lo + 1
     ## res[k] is the minimum of the `len` values from position k on.
     res <- c(rep(Inf, -lo), y, rep(Inf, hi))

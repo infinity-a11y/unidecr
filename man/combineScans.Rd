@@ -53,8 +53,9 @@ interpolation only reads the scans at the points of the axis, so keep
 \code{mzBinSize} well below the width of a peak.
 
 To combine only a part of a run, select the scans first, for example
-with \code{\link[Spectra:filterRt]{Spectra::filterRt()}}, and remove scans of other functions or MS
-levels, such as lock mass scans.
+with \code{\link[Spectra:filterRt]{Spectra::filterRt()}}, and remove scans of other functions, such
+as lock mass scans. Scans of different MS levels or polarities in one
+sample are an error.
 
 \code{Spectra::combineSpectra()} instead groups data points with similar
 m/z values. That suits centroided data. With profile data whose m/z

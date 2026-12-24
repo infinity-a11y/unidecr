@@ -141,16 +141,14 @@
     data.frame(mass = unname(x[keep, 1L]), height = unname(y[keep]))
 }
 
-## Position of the element of sorted `a` nearest to `target`, as
-## UniDec's nearest() (bisect_left, ties to the lower index); 1-based.
-.nearest <- function(a, target) {
-    i <- sum(a < target)
+## Position in sorted `a` nearest to each of `x`, as UniDec's nearest()
+## and the C core's nearfast(): ties go to the upper point.
+.nearest <- function(a, x) {
     n <- length(a)
-    if (i <= 0L)
-        return(1L)
-    if (i >= n)
-        return(n)
-    if (abs(a[i + 1L] - target) > abs(a[i] - target)) i else i + 1L
+    if (n == 1L)
+        return(rep(1L, length(x)))
+    i <- pmin(pmax(findInterval(x, a), 1L), n - 1L)
+    i + (abs(x - a[i]) >= abs(x - a[i + 1L]))
 }
 
 ## Normalise peak heights and the mass distribution as setup_peaks():

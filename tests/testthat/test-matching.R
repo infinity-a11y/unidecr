@@ -192,3 +192,10 @@ test_that("shifts can be selected from UniDec's mass table", {
     m <- matchShifts(x, tab, tolerance = 5, combine = FALSE)
     expect_identical(m$shift[1L], "POPC")
 })
+
+test_that("only columns named exactly 'min' and 'max' set the copies", {
+    x <- data.frame(name = "A", mass = 100, maxObserved = 3)
+    expect_identical(matchSpecies(200, x, 1)$nMatches, 0L)
+    x$max <- 2
+    expect_identical(matchSpecies(200, x, 1)$species, "2 x A")
+})

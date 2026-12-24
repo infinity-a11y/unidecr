@@ -99,7 +99,7 @@
 #'     and to set the range of the areas; defaults to `param(object)`. All
 #'     other settings must equal those of `param(object)`.
 #'
-#' @param ... ignored.
+#' @param ... not used; a further argument gives a warning.
 #'
 #' @return A [SummarizedExperiment::SummarizedExperiment] with one row
 #' per species, by increasing mass, or in the order of `masses`, and one
@@ -161,6 +161,7 @@ setMethod("quantify", "UniDecResult", function(object, masses = NULL,
     method = c("height", "localMax"), normalize = c("sampleMax",
     "sampleSum", "peakMax", "peakSum", "none"), window = 10,
     param = object@param, ...) {
+    chkDots(...)
     method <- match.arg(method)
     normalize <- match.arg(normalize)
     if (!is.numeric(window) || length(window) != 1L ||
@@ -323,24 +324,14 @@ setMethod("quantify", "UniDecResult", function(object, masses = NULL,
     inside <- masses >= m[1L] - tol & masses <= m[length(m)] + tol
     at <- masses[inside]
     if (method == "height") {
-        out[inside] <- y[.nearestUpper(m, at)]
+        out[inside] <- y[.nearest(m, at)]
         return(out)
     }
-    first <- .nearestUpper(m, at - window)
-    last <- .nearestUpper(m, at + window)
+    first <- .nearest(m, at - window)
+    last <- .nearest(m, at + window)
     out[inside] <- vapply(seq_along(at), function(p)
         max(0, y[seq.int(first[p], last[p])]), numeric(1))
     out
-}
-
-## Position in sorted `a` nearest to each of `x`, as the C core's
-## nearfast(): ties go to the upper point (.nearest(): to the lower).
-.nearestUpper <- function(a, x) {
-    n <- length(a)
-    if (n == 1L)
-        return(rep(1L, length(x)))
-    i <- pmin(pmax(findInterval(x, a), 1L), n - 1L)
-    i + (abs(x - a[i]) >= abs(x - a[i + 1L]))
 }
 
 ## Normalise a matrix (species by samples) as UniDec's exnorm (1 to 4:

@@ -136,3 +136,20 @@ test_that("score helpers select the same points as comparisons", {
     expect_identical(unidecr:::.runningDip(y, 5L, integer(), 1L, 9),
         numeric())
 })
+
+test_that("a misspelt or unknown argument gives a warning", {
+    p <- .simParam()
+    sp <- .simSpectra()
+    expect_warning(res <- deconvolute(sp, p, keepgrid = TRUE), "keepgrid")
+    expect_warning(deconvolute(.simSpectrum(), p, threads = 2), "threads")
+    expect_warning(preprocessUniDec(sp, p, window = 1), "window")
+    expect_warning(pickPeaks(res, peakThreshold = 0.5), "peakThreshold")
+    expect_warning(suggestPeakWidth(sp, p, shape = 1), "shape")
+    expect_warning(quantify(res, normalise = "none"), "normalise")
+    x <- data.frame(name = "A", mass = 20000)
+    expect_warning(matchSpecies(res, x, 10, candidates = "all"),
+        "candidates")
+    expect_warning(matchSpecies(20000, x, 10, PPM = 5), "PPM")
+    expect_warning(matchShifts(res, x, 10, ppm = 5), "ppm")
+    expect_warning(matchShifts(c(1, 2), x, 10, ppm = 5), "ppm")
+})

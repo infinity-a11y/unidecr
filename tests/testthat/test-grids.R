@@ -7,7 +7,7 @@ test_that("grids are packed and unpacked without loss", {
     expect_type(p, "raw")
     expect_identical(attr(p, "gridSize"), 4L)
     expect_identical(unidecr:::.unpackGrid(p), m32)
-    expect_identical(unidecr:::.gridDim(p), c(200L, 3L))
+    expect_identical(dim(unidecr:::.unpackGrid(p)), c(200L, 3L))
     ## Values that are not single precision are kept as doubles.
     p <- unidecr:::.packGrid(m)
     expect_identical(attr(p, "gridSize"), 8L)
