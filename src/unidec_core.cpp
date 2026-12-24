@@ -11,7 +11,10 @@
 #include <Rcpp.h>
 #include <climits>
 #include <cstdlib>
+#include <iomanip>
+#include <sstream>
 #include <string>
+#include <vector>
 
 // The UniDec core is C. Some of its headers (udmain.h, udstruct.h)
 // declare C linkage for C++ themselves, others (UD_score.h, which
@@ -20,6 +23,7 @@ extern "C" {
 #include "udstruct.h"
 #include "udmain.h"
 #include "udio.h"
+#include "udcore.h"
 #include "UD_score.h"
 }
 
@@ -71,6 +75,42 @@ float *rToFloats(const Rcpp::NumericVector &x) {
     return out;
 }
 
+// Largest peak shape table that the core may allocate, in values of
+// 4 bytes (4.3 GB). The core counts them in an int, which wraps around
+// at twice this size and then crashes R. UniDec itself warns above 4 GB
+// that the data may exhaust the memory.
+const double MAX_PEAK_SHAPE = 1073741824.0;
+
+// Stop if the spectrum is too large for the core. For each data point
+// SetUpPeakShape() in udcore.c stores the peak shape at every point
+// within reach of the peak, so the table grows with the square of the
+// point density. The same function as in the core, SetStartsEnds(),
+// gives the number of points within reach.
+void checkSize(const Config &config, const Input &inp) {
+    const double n = config.lengthmz;
+    if (n * config.numz > INT_MAX)
+        Rcpp::stop("too many data points and charge states for the UniDec "
+            "core; reduce the data points with 'mzBinSize' or 'mzRange'");
+    if (config.mzsig == 0 || config.speedyflag != 0)
+        return;
+    std::vector<int> starts(config.lengthmz), ends(config.lengthmz);
+    const double width = SetStartsEnds(config, &inp, starts.data(),
+        ends.data());
+    // Some settings need a second, reversed table of the same size.
+    const int tables = (config.mzsig < 0 || config.beta < 0) ? 2 : 1;
+    const double size = n * width * tables;
+    if (size <= MAX_PEAK_SHAPE)
+        return;
+    std::ostringstream msg;
+    msg << std::fixed << std::setprecision(0) << "the data points are too "
+        "dense for the UniDec core: " << n << " points, up to " << width <<
+        " of them within one peak, would need " << std::setprecision(1) <<
+        size * sizeof(float) / 1e9 << " GB of memory (limit " <<
+        MAX_PEAK_SHAPE * sizeof(float) / 1e9 << " GB); merge data points "
+        "with 'mzBinSize', and check that 'peakWidth' is not too large";
+    Rcpp::stop(msg.str());
+}
+
 } // namespace
 
 // Run the UniDec deconvolution core on one spectrum.
@@ -113,6 +153,7 @@ Rcpp::List udRunCore(std::string configFile, Rcpp::NumericVector mz,
     in.inp.dataInt = rToFloats(intensity);
     // No mass list: the core still expects a valid testmasses pointer.
     in.inp.testmasses = static_cast<float *>(std::calloc(1, sizeof(float)));
+    checkSize(config, in.inp);
     DeconGuard out;
 
     // An error inside the core (UD_EXIT) longjmps out of C code.

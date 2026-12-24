@@ -176,8 +176,8 @@ peak picking can use methods from `r Biocpkg("MsCoreUtils")`, chosen with
 # Working with Spectra
 
 Each spectrum of a `Spectra` object is deconvolved on its own. To
-deconvolve the sum of several scans, combine them first, for example
-with `Spectra::combineSpectra()`.
+deconvolve the sum of several scans, combine them first (see
+[Several samples](#samples)).
 
 The results come back as `Spectra` too. `processedSpectra()` gives the
 preprocessed spectra and `fitted()` UniDec's fit; both are m/z spectra.
@@ -246,7 +246,7 @@ On Windows, deconvolution is about three times slower than on Linux on
 the same computer, because the FFTW library that comes with Rtools is
 built without SIMD instructions (SSE/AVX). The results are the same.
 
-# Several samples
+# Several samples {#samples}
 
 A series of samples, such as a titration, is deconvolved in one call:
 put one spectrum per sample into a `Spectra` and add what describes
@@ -264,10 +264,30 @@ massPeaks(res, spectraVariables = c("sample", "ligand"))[,
     c("sample", "ligand", "mass", "dScore")]
 ```
 
-The spectra variables also appear in `massSpectra()`. Scans of the same
-sample are best summed first, for example with
-`combineSpectra(sps, f = sps$sample)`. Data held in an `MsExperiment`
-can be deconvolved the same way, with `deconvolute(spectra(x), p)`.
+The spectra variables also appear in `massSpectra()`. Data held in an
+`MsExperiment` can be deconvolved the same way, with
+`deconvolute(spectra(x), p)`.
+
+Scans of the same sample are best summed first. If all scans have the
+same m/z values, `combineSpectra()` is enough. Often they differ
+slightly from scan to scan, for example in time-of-flight data.
+`combineSpectra()` then keeps nearly all data points of all scans, which
+makes the deconvolution slow and can make the fit poor; `deconvolute()`
+stops if the spectrum becomes too dense. Interpolate such scans onto a
+common m/z axis first, here that of the first scan:
+
+```{r scans}
+scans <- c(sp, sp, sp)
+scans$mz <- lapply(1:3, function(i) raw$Mass * (1 + (i - 2) * 1e-5))
+scans$sample <- "A"
+
+onAxis <- function(x, axis, ...)
+    cbind(mz = axis, intensity = approx(x[, "mz"], x[, "intensity"],
+        xout = axis, yleft = 0, yright = 0)$y)
+scans <- addProcessing(scans, onAxis, axis = mz(scans)[[1L]])
+summed <- combineSpectra(scans, f = scans$sample, intensityFun = sum)
+massPeaks(deconvolute(summed, p))[, c("mass", "dScore")]
+```
 
 # Step by step
 
