@@ -1,0 +1,986 @@
+[
+  {
+    "path": []
+  },
+  {
+    "path": []
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/CONTRIBUTING.html",
+    "id": "commits",
+    "dir": "",
+    "previous_headings": "",
+    "what": "Commits",
+    "title": "Contributing to unidecr",
+    "text": "Use Conventional Commits: type(scope): summary, e.g. feat: add spectrum import, fix(src): handle empty input, docs: update vignette. Common types: feat, fix, docs, test, build, refactor, chore.",
+    "code": ""
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/CONTRIBUTING.html",
+    "id": "pull-requests",
+    "dir": "",
+    "previous_headings": "",
+    "what": "Pull requests",
+    "title": "Contributing to unidecr",
+    "text": "changes go pull request need review merge. R CMD check, BiocCheck::BiocCheckGitClone() BiocCheck::BiocCheck(`new-package` = TRUE) must pass without errors warnings; justify remaining notes PR. Bump patch version DESCRIPTION add NEWS.md entry.",
+    "code": ""
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/CONTRIBUTING.html",
+    "id": "provenance-disclosure",
+    "dir": "",
+    "previous_headings": "",
+    "what": "Provenance disclosure",
+    "title": "Contributing to unidecr",
+    "text": "Following Bioconductor AI policy third-party code guidelines, disclose non-trivial content write , PR description commit trailers: Cite provenance code , make sure contributed code can redistributed GPL-3. Files src/unidec/ changed tools/sync_unidec.R, never hand.",
+    "code": "Assisted-by: Claude Code copied from: UniDec <tag>"
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/CONTRIBUTING.html",
+    "id": "style",
+    "dir": "",
+    "previous_headings": "",
+    "what": "Style",
+    "title": "Contributing to unidecr",
+    "text": "Follow RforMassSpectrometry coding style, builds Bioconductor style guide: camelCase function names, dots names 4-space indentation, tabs lines shorter 80 characters ## comments, #' roxygen",
+    "code": ""
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/LICENSE.html",
+    "id": null,
+    "dir": "",
+    "previous_headings": "",
+    "what": "GNU GENERAL PUBLIC LICENSE",
+    "title": "GNU GENERAL PUBLIC LICENSE",
+    "text": "Version 3, 29 June 2007 Copyright (C) 2007 Free Software Foundation, Inc. https://fsf.org/ Everyone permitted copy distribute verbatim copies license document, changing allowed.",
+    "code": ""
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/LICENSE.html",
+    "id": "preamble",
+    "dir": "",
+    "previous_headings": "",
+    "what": "Preamble",
+    "title": "GNU GENERAL PUBLIC LICENSE",
+    "text": "GNU General Public License free, copyleft license software kinds works. licenses software practical works designed take away freedom share change works. contrast, GNU General Public License intended guarantee freedom share change versions program–make sure remains free software users. , Free Software Foundation, use GNU General Public License software; applies also work released way authors. can apply programs, . speak free software, referring freedom, price. General Public Licenses designed make sure freedom distribute copies free software (charge wish), receive source code can get want , can change software use pieces new free programs, know can things. protect rights, need prevent others denying rights asking surrender rights. Therefore, certain responsibilities distribute copies software, modify : responsibilities respect freedom others. example, distribute copies program, whether gratis fee, must pass recipients freedoms received. must make sure , , receive can get source code. must show terms know rights. Developers use GNU GPL protect rights two steps: (1) assert copyright software, (2) offer License giving legal permission copy, distribute /modify . developers’ authors’ protection, GPL clearly explains warranty free software. users’ authors’ sake, GPL requires modified versions marked changed, problems attributed erroneously authors previous versions. devices designed deny users access install run modified versions software inside , although manufacturer can . fundamentally incompatible aim protecting users’ freedom change software. systematic pattern abuse occurs area products individuals use, precisely unacceptable. Therefore, designed version GPL prohibit practice products. problems arise substantially domains, stand ready extend provision domains future versions GPL, needed protect freedom users. Finally, every program threatened constantly software patents. States allow patents restrict development use software general-purpose computers, , wish avoid special danger patents applied free program make effectively proprietary. prevent , GPL assures patents used render program non-free. precise terms conditions copying, distribution modification follow.",
+    "code": ""
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/LICENSE.html",
+    "id": "terms-and-conditions",
+    "dir": "",
+    "previous_headings": "",
+    "what": "TERMS AND CONDITIONS",
+    "title": "GNU GENERAL PUBLIC LICENSE",
+    "text": "Definitions. “License” refers version 3 GNU General Public License. “Copyright” also means copyright-like laws apply kinds works, semiconductor masks. “Program” refers copyrightable work licensed License. licensee addressed “”. “Licensees” “recipients” may individuals organizations. “modify” work means copy adapt part work fashion requiring copyright permission, making exact copy. resulting work called “modified version” earlier work work “based ” earlier work. “covered work” means either unmodified Program work based Program. “propagate” work means anything , without permission, make directly secondarily liable infringement applicable copyright law, except executing computer modifying private copy. Propagation includes copying, distribution (without modification), making available public, countries activities well. “convey” work means kind propagation enables parties make receive copies. Mere interaction user computer network, transfer copy, conveying. interactive user interface displays “Appropriate Legal Notices” extent includes convenient prominently visible feature (1) displays appropriate copyright notice, (2) tells user warranty work (except extent warranties provided), licensees may convey work License, view copy License. interface presents list user commands options, menu, prominent item list meets criterion. Source Code. “source code” work means preferred form work making modifications . “Object code” means non-source form work. “Standard Interface” means interface either official standard defined recognized standards body, , case interfaces specified particular programming language, one widely used among developers working language. “System Libraries” executable work include anything, work whole, () included normal form packaging Major Component, part Major Component, (b) serves enable use work Major Component, implement Standard Interface implementation available public source code form. “Major Component”, context, means major essential component (kernel, window system, ) specific operating system () executable work runs, compiler used produce work, object code interpreter used run . “Corresponding Source” work object code form means source code needed generate, install, (executable work) run object code modify work, including scripts control activities. However, include work’s System Libraries, general-purpose tools generally available free programs used unmodified performing activities part work. example, Corresponding Source includes interface definition files associated source files work, source code shared libraries dynamically linked subprograms work specifically designed require, intimate data communication control flow subprograms parts work. Corresponding Source need include anything users can regenerate automatically parts Corresponding Source. Corresponding Source work source code form work. Basic Permissions. rights granted License granted term copyright Program, irrevocable provided stated conditions met. License explicitly affirms unlimited permission run unmodified Program. output running covered work covered License output, given content, constitutes covered work. License acknowledges rights fair use equivalent, provided copyright law. may make, run propagate covered works convey, without conditions long license otherwise remains force. may convey covered works others sole purpose make modifications exclusively , provide facilities running works, provided comply terms License conveying material control copyright. thus making running covered works must exclusively behalf, direction control, terms prohibit making copies copyrighted material outside relationship . Conveying circumstances permitted solely conditions stated . Sublicensing allowed; section 10 makes unnecessary. Protecting Users’ Legal Rights Anti-Circumvention Law. covered work shall deemed part effective technological measure applicable law fulfilling obligations article 11 WIPO copyright treaty adopted 20 December 1996, similar laws prohibiting restricting circumvention measures. convey covered work, waive legal power forbid circumvention technological measures extent circumvention effected exercising rights License respect covered work, disclaim intention limit operation modification work means enforcing, work’s users, third parties’ legal rights forbid circumvention technological measures. Conveying Verbatim Copies. may convey verbatim copies Program’s source code receive , medium, provided conspicuously appropriately publish copy appropriate copyright notice; keep intact notices stating License non-permissive terms added accord section 7 apply code; keep intact notices absence warranty; give recipients copy License along Program. may charge price price copy convey, may offer support warranty protection fee. Conveying Modified Source Versions. may convey work based Program, modifications produce Program, form source code terms section 4, provided also meet conditions: work must carry prominent notices stating modified , giving relevant date. work must carry prominent notices stating released License conditions added section requirement modifies requirement section 4 “keep intact notices”. must license entire work, whole, License anyone comes possession copy. License therefore apply, along applicable section 7 additional terms, whole work, parts, regardless packaged. License gives permission license work way, invalidate permission separately received . work interactive user interfaces, must display Appropriate Legal Notices; however, Program interactive interfaces display Appropriate Legal Notices, work need make . compilation covered work separate independent works, nature extensions covered work, combined form larger program, volume storage distribution medium, called “aggregate” compilation resulting copyright used limit access legal rights compilation’s users beyond individual works permit. Inclusion covered work aggregate cause License apply parts aggregate. Conveying Non-Source Forms. may convey covered work object code form terms sections 4 5, provided also convey machine-readable Corresponding Source terms License, one ways: Convey object code , embodied , physical product (including physical distribution medium), accompanied Corresponding Source fixed durable physical medium customarily used software interchange. Convey object code , embodied , physical product (including physical distribution medium), accompanied written offer, valid least three years valid long offer spare parts customer support product model, give anyone possesses object code either (1) copy Corresponding Source software product covered License, durable physical medium customarily used software interchange, price reasonable cost physically performing conveying source, (2) access copy Corresponding Source network server charge. Convey individual copies object code copy written offer provide Corresponding Source. alternative allowed occasionally noncommercially, received object code offer, accord subsection 6b. Convey object code offering access designated place (gratis charge), offer equivalent access Corresponding Source way place charge. need require recipients copy Corresponding Source along object code. place copy object code network server, Corresponding Source may different server (operated third party) supports equivalent copying facilities, provided maintain clear directions next object code saying find Corresponding Source. Regardless server hosts Corresponding Source, remain obligated ensure available long needed satisfy requirements. Convey object code using peer--peer transmission, provided inform peers object code Corresponding Source work offered general public charge subsection 6d. separable portion object code, whose source code excluded Corresponding Source System Library, need included conveying object code work. “User Product” either (1) “consumer product”, means tangible personal property normally used personal, family, household purposes, (2) anything designed sold incorporation dwelling. determining whether product consumer product, doubtful cases shall resolved favor coverage. particular product received particular user, “normally used” refers typical common use class product, regardless status particular user way particular user actually uses, expects expected use, product. product consumer product regardless whether product substantial commercial, industrial non-consumer uses, unless uses represent significant mode use product. “Installation Information” User Product means methods, procedures, authorization keys, information required install execute modified versions covered work User Product modified version Corresponding Source. information must suffice ensure continued functioning modified object code case prevented interfered solely modification made. convey object code work section , , specifically use , User Product, conveying occurs part transaction right possession use User Product transferred recipient perpetuity fixed term (regardless transaction characterized), Corresponding Source conveyed section must accompanied Installation Information. requirement apply neither third party retains ability install modified object code User Product (example, work installed ROM). requirement provide Installation Information include requirement continue provide support service, warranty, updates work modified installed recipient, User Product modified installed. Access network may denied modification materially adversely affects operation network violates rules protocols communication across network. Corresponding Source conveyed, Installation Information provided, accord section must format publicly documented (implementation available public source code form), must require special password key unpacking, reading copying. Additional Terms. “Additional permissions” terms supplement terms License making exceptions one conditions. Additional permissions applicable entire Program shall treated though included License, extent valid applicable law. additional permissions apply part Program, part may used separately permissions, entire Program remains governed License without regard additional permissions. convey copy covered work, may option remove additional permissions copy, part . (Additional permissions may written require removal certain cases modify work.) may place additional permissions material, added covered work, can give appropriate copyright permission. Notwithstanding provision License, material add covered work, may (authorized copyright holders material) supplement terms License terms: Disclaiming warranty limiting liability differently terms sections 15 16 License; Requiring preservation specified reasonable legal notices author attributions material Appropriate Legal Notices displayed works containing ; Prohibiting misrepresentation origin material, requiring modified versions material marked reasonable ways different original version; Limiting use publicity purposes names licensors authors material; Declining grant rights trademark law use trade names, trademarks, service marks; Requiring indemnification licensors authors material anyone conveys material (modified versions ) contractual assumptions liability recipient, liability contractual assumptions directly impose licensors authors. non-permissive additional terms considered “restrictions” within meaning section 10. Program received , part , contains notice stating governed License along term restriction, may remove term. license document contains restriction permits relicensing conveying License, may add covered work material governed terms license document, provided restriction survive relicensing conveying. add terms covered work accord section, must place, relevant source files, statement additional terms apply files, notice indicating find applicable terms. Additional terms, permissive non-permissive, may stated form separately written license, stated exceptions; requirements apply either way. Termination. may propagate modify covered work except expressly provided License. attempt otherwise propagate modify void, automatically terminate rights License (including patent licenses granted third paragraph section 11). However, cease violation License, license particular copyright holder reinstated () provisionally, unless copyright holder explicitly finally terminates license, (b) permanently, copyright holder fails notify violation reasonable means prior 60 days cessation. Moreover, license particular copyright holder reinstated permanently copyright holder notifies violation reasonable means, first time received notice violation License (work) copyright holder, cure violation prior 30 days receipt notice. Termination rights section terminate licenses parties received copies rights License. rights terminated permanently reinstated, qualify receive new licenses material section 10. Acceptance Required Copies. required accept License order receive run copy Program. Ancillary propagation covered work occurring solely consequence using peer--peer transmission receive copy likewise require acceptance. However, nothing License grants permission propagate modify covered work. actions infringe copyright accept License. Therefore, modifying propagating covered work, indicate acceptance License . Automatic Licensing Downstream Recipients. time convey covered work, recipient automatically receives license original licensors, run, modify propagate work, subject License. responsible enforcing compliance third parties License. “entity transaction” transaction transferring control organization, substantially assets one, subdividing organization, merging organizations. propagation covered work results entity transaction, party transaction receives copy work also receives whatever licenses work party’s predecessor interest give previous paragraph, plus right possession Corresponding Source work predecessor interest, predecessor can get reasonable efforts. may impose restrictions exercise rights granted affirmed License. example, may impose license fee, royalty, charge exercise rights granted License, may initiate litigation (including cross-claim counterclaim lawsuit) alleging patent claim infringed making, using, selling, offering sale, importing Program portion . Patents. “contributor” copyright holder authorizes use License Program work Program based. work thus licensed called contributor’s “contributor version”. contributor’s “essential patent claims” patent claims owned controlled contributor, whether already acquired hereafter acquired, infringed manner, permitted License, making, using, selling contributor version, include claims infringed consequence modification contributor version. purposes definition, “control” includes right grant patent sublicenses manner consistent requirements License. contributor grants non-exclusive, worldwide, royalty-free patent license contributor’s essential patent claims, make, use, sell, offer sale, import otherwise run, modify propagate contents contributor version. following three paragraphs, “patent license” express agreement commitment, however denominated, enforce patent (express permission practice patent covenant sue patent infringement). “grant” patent license party means make agreement commitment enforce patent party. convey covered work, knowingly relying patent license, Corresponding Source work available anyone copy, free charge terms License, publicly available network server readily accessible means, must either (1) cause Corresponding Source available, (2) arrange deprive benefit patent license particular work, (3) arrange, manner consistent requirements License, extend patent license downstream recipients. “Knowingly relying” means actual knowledge , patent license, conveying covered work country, recipient’s use covered work country, infringe one identifiable patents country reason believe valid. , pursuant connection single transaction arrangement, convey, propagate procuring conveyance , covered work, grant patent license parties receiving covered work authorizing use, propagate, modify convey specific copy covered work, patent license grant automatically extended recipients covered work works based . patent license “discriminatory” include within scope coverage, prohibits exercise , conditioned non-exercise one rights specifically granted License. may convey covered work party arrangement third party business distributing software, make payment third party based extent activity conveying work, third party grants, parties receive covered work , discriminatory patent license () connection copies covered work conveyed (copies made copies), (b) primarily connection specific products compilations contain covered work, unless entered arrangement, patent license granted, prior 28 March 2007. Nothing License shall construed excluding limiting implied license defenses infringement may otherwise available applicable patent law. Surrender Others’ Freedom. conditions imposed (whether court order, agreement otherwise) contradict conditions License, excuse conditions License. convey covered work satisfy simultaneously obligations License pertinent obligations, consequence may convey . example, agree terms obligate collect royalty conveying convey Program, way satisfy terms License refrain entirely conveying Program. Use GNU Affero General Public License. Notwithstanding provision License, permission link combine covered work work licensed version 3 GNU Affero General Public License single combined work, convey resulting work. terms License continue apply part covered work, special requirements GNU Affero General Public License, section 13, concerning interaction network apply combination . Revised Versions License. Free Software Foundation may publish revised /new versions GNU General Public License time time. new versions similar spirit present version, may differ detail address new problems concerns. version given distinguishing version number. Program specifies certain numbered version GNU General Public License “later version” applies , option following terms conditions either numbered version later version published Free Software Foundation. Program specify version number GNU General Public License, may choose version ever published Free Software Foundation. Program specifies proxy can decide future versions GNU General Public License can used, proxy’s public statement acceptance version permanently authorizes choose version Program. Later license versions may give additional different permissions. However, additional obligations imposed author copyright holder result choosing follow later version. Disclaimer Warranty. WARRANTY PROGRAM, EXTENT PERMITTED APPLICABLE LAW. EXCEPT OTHERWISE STATED WRITING COPYRIGHT HOLDERS /PARTIES PROVIDE PROGRAM “” WITHOUT WARRANTY KIND, EITHER EXPRESSED IMPLIED, INCLUDING, LIMITED , IMPLIED WARRANTIES MERCHANTABILITY FITNESS PARTICULAR PURPOSE. ENTIRE RISK QUALITY PERFORMANCE PROGRAM . PROGRAM PROVE DEFECTIVE, ASSUME COST NECESSARY SERVICING, REPAIR CORRECTION. Limitation Liability. EVENT UNLESS REQUIRED APPLICABLE LAW AGREED WRITING COPYRIGHT HOLDER, PARTY MODIFIES /CONVEYS PROGRAM PERMITTED , LIABLE DAMAGES, INCLUDING GENERAL, SPECIAL, INCIDENTAL CONSEQUENTIAL DAMAGES ARISING USE INABILITY USE PROGRAM (INCLUDING LIMITED LOSS DATA DATA RENDERED INACCURATE LOSSES SUSTAINED THIRD PARTIES FAILURE PROGRAM OPERATE PROGRAMS), EVEN HOLDER PARTY ADVISED POSSIBILITY DAMAGES. Interpretation Sections 15 16. disclaimer warranty limitation liability provided given local legal effect according terms, reviewing courts shall apply local law closely approximates absolute waiver civil liability connection Program, unless warranty assumption liability accompanies copy Program return fee.",
+    "code": ""
+  },
+  {
+    "path": []
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/LICENSE.html",
+    "id": "how-to-apply-these-terms-to-your-new-programs",
+    "dir": "",
+    "previous_headings": "",
+    "what": "How to Apply These Terms to Your New Programs",
+    "title": "GNU GENERAL PUBLIC LICENSE",
+    "text": "develop new program, want greatest possible use public, best way achieve make free software everyone can redistribute change terms. , attach following notices program. safest attach start source file effectively state exclusion warranty; file least “copyright” line pointer full notice found. Also add information contact electronic paper mail. program terminal interaction, make output short notice like starts interactive mode: hypothetical commands show w' andshow c’ show appropriate parts General Public License. course, program’s commands might different; GUI interface, use “box”. also get employer (work programmer) school, , sign “copyright disclaimer” program, necessary. information , apply follow GNU GPL, see https://www.gnu.org/licenses/. GNU General Public License permit incorporating program proprietary programs. program subroutine library, may consider useful permit linking proprietary applications library. want , use GNU Lesser General Public License instead License. first, please read https://www.gnu.org/licenses/--lgpl.html.",
+    "code": "<one line to give the program's name and a brief idea of what it does.> Copyright (C) <year>  <name of author>  This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.  This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more details.  You should have received a copy of the GNU General Public License along with this program.  If not, see <https://www.gnu.org/licenses/>. <program>  Copyright (C) <year>  <name of author> This program comes with ABSOLUTELY NO WARRANTY; for details type `show w'. This is free software, and you are welcome to redistribute it under certain conditions; type `show c' for details."
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/articles/unidecr.html",
+    "id": "introduction",
+    "dir": "Articles",
+    "previous_headings": "",
+    "what": "Introduction",
+    "title": "Deconvolving native and intact mass spectra with unidecr",
+    "text": "electrospray ionisation, large molecules intact proteins protein complexes pick many charges. One molecule mass M appears mass spectrum series peaks, one charge state z, m/z = (M + z × 1.007 Da) / z. read mass spectrum, charge state series must turned back single peak mass axis. charge state deconvolution. UniDec (Marty et al. 2015) Bayesian algorithm assigns intensity charge states iteratively robust heterogeneous samples. unidecr runs UniDec’s C engine R fits Bioconductor mass spectrometry infrastructure: spectra come Spectra objects (plain m/z intensity tables), settings live one parameter object, results come back Spectra objects tables. Spectra native proteins, complexes large molecules often resolve isotopes, charge states inferred spacing peaks. Bioconductor’s mass spectrometry packages cover reading processing spectra (Spectra, MsCoreUtils), LC-MS feature detection (xcms) design top-fragmentation experiments (topdownr), step: topdownr, example, expects spectra software already deconvolved. unidecr adds , analysis can stay R raw spectrum table masses. Outside R, algorithm available UniDec , Python program graphical interface, whose configuration files unidecr reads writes. workflow three parts, UniDec: Preprocessing: crop m/z range, subtract background, normalise, optional steps. Deconvolution: UniDec’s core turns m/z spectrum mass distribution fitted spectrum. Peak picking scoring: peaks mass distribution, DScore rates well supported, UniScore whole spectrum.",
+    "code": ""
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/articles/unidecr.html",
+    "id": "installation",
+    "dir": "Articles",
+    "previous_headings": "",
+    "what": "Installation",
+    "title": "Deconvolving native and intact mass spectra with unidecr",
+    "text": "Building source requires single-precision FFTW library; see INSTALL file shipped package.",
+    "code": "if (!requireNamespace(\"BiocManager\", quietly = TRUE)) {     install.packages(\"BiocManager\") } BiocManager::install(\"unidecr\")"
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/articles/unidecr.html",
+    "id": "a-first-deconvolution",
+    "dir": "Articles",
+    "previous_headings": "",
+    "what": "A first deconvolution",
+    "title": "Deconvolving native and intact mass spectra with unidecr",
+    "text": "package ships UniDec’s example spectrum GroEL, chaperonin complex 14 subunits measured native MS Orbitrap, together UniDec settings . spectrum text file m/z intensity columns short header. deconvolute() works Spectra objects, Bioconductor’s class mass spectra. mzML files can read straight one; built table. UniDec stores settings configuration file. readUniDecConfig() reads UniDecParam object, single object holds every setting workflow. show() method lists settings commonly changed, plus differ UniDec’s defaults. m/z range cropped GroEL signal, background subtraction (backgroundWidth), charges 60 75 considered mass axis 100 Da bins. deconvolute() runs whole workflow. matrix data frame columns mz intensity (two columns, order) also works counts one spectrum: deconvolute(raw, p) gives result. result holds one deconvolution per input spectrum. massPeaks() returns picked peaks spectra one table. mass GroEL comes 801 kDa, DScore close 1. plotUniDec() shows preprocessed spectrum UniDec’s fit, mass distribution charge states make mass.",
+    "code": "library(unidecr) library(Spectra) file <- system.file(\"extdata\", \"groel.txt\", package = \"unidecr\") raw <- read.delim(file, skip = 7) head(raw) ##       Mass Intensity ## 1 1979.739         0 ## 2 1979.906         0 ## 3 1980.073         0 ## 4 1980.240         0 ## 5 2326.155         0 ## 6 2326.368         0 sd <- S4Vectors::DataFrame(msLevel = 1L, rtime = 30) sd$mz <- list(raw$Mass) sd$intensity <- list(raw$Intensity) sp <- Spectra(sd) sp ## MSn data (Spectra) with 1 spectra in a MsBackendMemory backend: ##     msLevel     rtime scanIndex ##   <integer> <numeric> <integer> ## 1         1        30        NA ##  ... 16 more variables/columns. conf <- system.file(\"extdata\", \"groel_conf.dat\", package = \"unidecr\") p <- readUniDecConfig(conf) p ## Object of class \"UniDecParam\" ##  Preprocessing: ##   mzRange: 10663.85521, 13054.44903 ##   smoothWidth: 0 ##   mzBinSize: 0 ##   backgroundWidth: 100 ##   normalizeData: TRUE ##  Deconvolution: ##   chargeRange: 60, 75 ##   massRange: 10000, 5000000 ##   massBinSize: 100 ##   peakWidth: 0 ##   peakShape: \"gaussian\" ##   iterations: 50 ##   pSig: 0 ##   beta: 50 ##   nativeZRange: -100, 100 ##   filterWidth: 0 ##  Peaks: ##   peakMethod: \"unidec\" ##   peakWindow: 50000 ##   peakThreshold: 0.1 ##  Other settings at UniDec's defaults are not shown. res <- deconvolute(sp, p) res ## UniDecResult with 1 spectrum ##  Charges 60 to 75, masses 10000 to 5000000 Da ##  Peaks: 1 ##  UniScore: 0.977 ##  unidecr 0.99.24, UniDec development commit b70e46a, fftw-3.3.10-sse2-avx massPeaks(res) ## DataFrame with 1 row and 12 columns ##   spectrumIndex      mass    height      fwhm   fwhmLow  fwhmHigh   badFwhm ##       <integer> <numeric> <numeric> <numeric> <numeric> <numeric> <logical> ## 1             1    801000       100       800    800600    801400     FALSE ##      dScore    uScore    mScore   csScore    fScore ##   <numeric> <numeric> <numeric> <numeric> <numeric> ## 1   0.97657  0.999503  0.977056         1         1 plotUniDec(res)"
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/articles/unidecr.html",
+    "id": "choosing-the-settings",
+    "dir": "Articles",
+    "previous_headings": "",
+    "what": "Choosing the settings",
+    "title": "Deconvolving native and intact mass spectra with unidecr",
+    "text": "UniDecParam() creates settings directly. Everyday settings descriptive names, mzRange, chargeRange, massRange, massBinSize peakWidth, ranges given c(lower, upper). Settings experts change keep UniDec’s keyword camelCase, zzSig suppressionTopN. help page ?UniDecParam describes every setting lists UniDec keyword , settings UniDec GUI translate one one. Settings given keep UniDec’s defaults. peak width (peakWidth, width single charge state peak m/z) matters. GroEL peaks several m/z wide; UniDec’s default 0.85 deconvolution assigns signal wrong mass, scores drop. Low DScores UniScores signal check settings. Besides UniDec’s methods, smoothing, background subtraction peak picking can use methods MsCoreUtils, chosen smoothMethod, backgroundMethod peakMethod.",
+    "code": "p2 <- UniDecParam(mzRange = c(10600, 13100), backgroundWidth = 100,     chargeRange = c(50, 90), massRange = c(1e5, 2e6), massBinSize = 100,     peakWidth = 5, peakWindow = 50000) res2 <- deconvolute(sp, p2) massPeaks(res2)[, c(\"mass\", \"height\", \"dScore\")] ## DataFrame with 1 row and 3 columns ##        mass    height    dScore ##   <numeric> <numeric> <numeric> ## 1    801000       100  0.972043 res2b <- deconvolute(sp, UniDecParam(mzRange = c(10600, 13100),     backgroundWidth = 100, chargeRange = c(50, 90),     massRange = c(1e5, 2e6), massBinSize = 100, peakWindow = 50000)) massPeaks(res2b)[, c(\"mass\", \"dScore\")] ## DataFrame with 1 row and 2 columns ##        mass    dScore ##   <numeric> <numeric> ## 1    789300  0.694146 uniScore(res2b) ## [1] 0.6941462"
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/articles/unidecr.html",
+    "id": "working-with-spectra",
+    "dir": "Articles",
+    "previous_headings": "",
+    "what": "Working with Spectra",
+    "title": "Deconvolving native and intact mass spectra with unidecr",
+    "text": "spectrum Spectra object deconvolved . deconvolve sum several scans, combine first (see Several samples). results come back Spectra . processedSpectra() gives preprocessed spectra fitted() UniDec’s fit; m/z spectra. massSpectra() gives deconvolved mass distributions: mz values masses Da, use functions assume m/z, plotting export. massSpectra(res, type = \"peaks\") gives picked peaks centroided spectra, peak scores peaks variables. spectra variables input, retention time, carried . input spectra stay : spectra(res) returns unchanged. uniScore() rSquared() give fit statistics, param() settings used. many spectra, keepGrids = FALSE saves memory dropping charge state grids; charge state plots pickPeaks() used.",
+    "code": "ms <- massSpectra(res) ms$rtime ## [1] 30 ms$uniScore ## [1] 0.9765701 pk <- massSpectra(res, type = \"peaks\") peaksData(pk, columns = peaksVariables(pk))[[1L]] ##       mz intensity fwhm    dScore    uScore    mScore csScore fScore ## 1 801000       100  800 0.9765701 0.9995028 0.9770559       1      1"
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/articles/unidecr.html",
+    "id": "parallel-processing",
+    "dir": "Articles",
+    "previous_headings": "Working with Spectra",
+    "what": "Parallel processing",
+    "title": "Deconvolving native and intact mass spectra with unidecr",
+    "text": "deconvolute() uses one CPU core default. use , set cores: unidecr splits cores two kinds parallel work: worker processes, deconvolve whole spectra (SnowParam() Windows, MulticoreParam() elsewhere, BiocParallel); threads (OpenMP), share deconvolution one spectrum. work unidecr built OpenMP, case Apple’s default compiler macOS. Workers scale better, one separate R process needs memory (0.5 GB) start-time. Threads need extra memory, deconvolution core runs parallel. split follows timings UniDec’s example spectra, N spectra cores = P: Without OpenMP, unidecr starts one worker per spectrum instead, P, single spectrum runs one core. results split. Keep cores number physical cores. choose workers , example cluster, pass BPPARAM; worker gets cores divided number workers threads. Windows, deconvolution three times slower Linux computer, FFTW library comes Rtools built without SIMD instructions (SSE/AVX). results .",
+    "code": "res <- deconvolute(sp, p, cores = 4)"
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/articles/unidecr.html",
+    "id": "samples",
+    "dir": "Articles",
+    "previous_headings": "",
+    "what": "Several samples",
+    "title": "Deconvolving native and intact mass spectra with unidecr",
+    "text": "series samples, titration, deconvolved one call: put one spectrum per sample Spectra add describes sample spectra variables. deconvolute() runs every spectrum settings, UniDec’s batch mode (MetaUniDec) , massPeaks() lists peaks sample information. GroEL spectrum stands two samples. spectra variables also appear massSpectra(). Data held MsExperiment can deconvolved way, deconvolute(spectra(x), p). Scans sample best summed first. scans m/z values, combineSpectra() enough. Often differ slightly scan scan, example time--flight data. combineSpectra() keeps nearly data points scans, makes deconvolution slow can make fit poor; deconvolute() stops spectrum becomes dense. Interpolate scans onto common m/z axis first, first scan:",
+    "code": "sps <- c(sp, sp) sps$sample <- c(\"A\", \"B\") sps$ligand <- c(0, 10) res <- deconvolute(sps, p) massPeaks(res, spectraVariables = c(\"sample\", \"ligand\"))[,     c(\"sample\", \"ligand\", \"mass\", \"dScore\")] ## DataFrame with 2 rows and 4 columns ##        sample    ligand      mass    dScore ##   <character> <numeric> <numeric> <numeric> ## 1           A         0    801000   0.97657 ## 2           B        10    801000   0.97657 scans <- c(sp, sp, sp) scans$mz <- lapply(1:3, function(i) raw$Mass * (1 + (i - 2) * 1e-5)) scans$sample <- \"A\"  onAxis <- function(x, axis, ...)     cbind(mz = axis, intensity = approx(x[, \"mz\"], x[, \"intensity\"],         xout = axis, yleft = 0, yright = 0)$y) scans <- addProcessing(scans, onAxis, axis = mz(scans)[[1L]]) summed <- combineSpectra(scans, f = scans$sample, intensityFun = sum) massPeaks(deconvolute(summed, p))[, c(\"mass\", \"dScore\")] ## DataFrame with 1 row and 2 columns ##        mass    dScore ##   <numeric> <numeric> ## 1    801000  0.976528"
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/articles/unidecr.html",
+    "id": "step-by-step",
+    "dir": "Articles",
+    "previous_headings": "",
+    "what": "Step by step",
+    "title": "Deconvolving native and intact mass spectra with unidecr",
+    "text": "preprocessing can looked deconvolution. preprocessUniDec() adds UniDec’s preprocessing processing queue Spectra; runs data accessed. preprocessed spectra deconvolved preprocess = FALSE, steps run twice. Peaks can picked peak settings without running deconvolution , fast. peak settings may change; readUniDecConfig() takes changed settings extra arguments. much lower threshold smaller window find peaks: GroEL sample holds one species.",
+    "code": "pp <- preprocessUniDec(sp, p) range(mz(pp)[[1L]]) ## [1] 10664.68 13012.29 res <- deconvolute(pp, p, preprocess = FALSE) p3 <- readUniDecConfig(conf, peakThreshold = 0.01, peakWindow = 5000) res3 <- pickPeaks(res, p3) massPeaks(res3)[, c(\"mass\", \"height\", \"dScore\")] ## DataFrame with 1 row and 3 columns ##        mass    height    dScore ##   <numeric> <numeric> <numeric> ## 1    801000       100   0.97657 plotMassSpectrum(res3)"
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/articles/unidecr.html",
+    "id": "validation",
+    "dir": "Articles",
+    "previous_headings": "",
+    "what": "Validation",
+    "title": "Deconvolving native and intact mass spectra with unidecr",
+    "text": "unidecr tested numerical agreement Python UniDec version five UniDec’s example spectra (GroEL, GroEL HCD, BSA, ADH POPC nanodiscs): every preprocessing step, mass distribution fit, peaks scores. reference results made running Python UniDec, package tests compare .",
+    "code": ""
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/articles/unidecr.html",
+    "id": "unidec-attribution-and-citation",
+    "dir": "Articles",
+    "previous_headings": "",
+    "what": "UniDec attribution and citation",
+    "title": "Deconvolving native and intact mass spectra with unidecr",
+    "text": "UniDec developed Michael T. Marty colleagues. C sources included original copyright license. use unidecr, please cite original UniDec publication: Marty MT, Baldwin AJ, Marklund EG, Hochberg GKA, Benesch JLP, Robinson CV (2015). Bayesian deconvolution mass ion mobility spectra: binary interactions polydisperse ensembles. Analytical Chemistry, 87(8), 4370-4376. https://doi.org/10.1021/acs.analchem.5b00140",
+    "code": "citation(\"unidecr\") ## To cite the UniDec algorithm, please use: ##  ##   Marty M, Baldwin A, Marklund E, Hochberg G, Benesch J, Robinson C ##   (2015). \"Bayesian Deconvolution of Mass and Ion Mobility Spectra: ##   From Binary Interactions to Polydisperse Ensembles.\" _Analytical ##   Chemistry_, *87*(8), 4370–4376. doi:10.1021/acs.analchem.5b00140 ##   <https://doi.org/10.1021/acs.analchem.5b00140>. ##  ## To cite the unidecr package, please use: ##  ##   Freisleben M (2026). _unidecr: R Interface to the UniDec ##   Deconvolution Engine_. R package version 0.99.24, ##   <https://github.com/infinity-a11y/unidecr>. ##  ## To see these entries in BibTeX format, use 'print(<citation>, ## bibtex=TRUE)', 'toBibtex(.)', or set ## 'options(citation.bibtex.max=999)'."
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/articles/unidecr.html",
+    "id": "session-information",
+    "dir": "Articles",
+    "previous_headings": "",
+    "what": "Session information",
+    "title": "Deconvolving native and intact mass spectra with unidecr",
+    "text": "",
+    "code": "sessionInfo() ## R Under development (unstable) (2026-12-22 r91143) ## Platform: x86_64-pc-linux-gnu ## Running under: Ubuntu 26.04.1 LTS ##  ## Matrix products: default ## BLAS:   /usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so.3  ## LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.32.so;  LAPACK version 3.12.0 ##  ## locale: ##  [1] LC_CTYPE=C.UTF-8       LC_NUMERIC=C           LC_TIME=C.UTF-8        ##  [4] LC_COLLATE=C.UTF-8     LC_MONETARY=C.UTF-8    LC_MESSAGES=C.UTF-8    ##  [7] LC_PAPER=C.UTF-8       LC_NAME=C              LC_ADDRESS=C           ## [10] LC_TELEPHONE=C         LC_MEASUREMENT=C.UTF-8 LC_IDENTIFICATION=C    ##  ## time zone: UTC ## tzcode source: system (glibc) ##  ## attached base packages: ## [1] stats4    stats     graphics  grDevices utils     datasets  methods   ## [8] base      ##  ## other attached packages: ## [1] Spectra_1.24.1      BiocParallel_1.48.1 S4Vectors_0.52.1    ## [4] BiocGenerics_0.60.1 generics_0.1.4      unidecr_0.99.24     ## [7] BiocStyle_2.42.0    ##  ## loaded via a namespace (and not attached): ##  [1] sass_0.5.0             MsCoreUtils_1.26.0     digest_0.6.39          ##  [4] evaluate_1.0.5         grid_4.7.0             RColorBrewer_1.1-3     ##  [7] bookdown_0.48          fastmap_1.2.0          jsonlite_2.1.0         ## [10] ProtGenerics_1.46.0    BiocManager_1.30.28    viridisLite_0.4.3      ## [13] scales_1.4.0           codetools_0.2-20       textshaping_1.1.0      ## [16] jquerylib_0.1.4        cli_3.6.6              rlang_1.3.0            ## [19] withr_3.0.3            cachem_1.1.0           yaml_2.3.12            ## [22] otel_0.3.0             tools_4.7.0            parallel_4.7.0         ## [25] ggplot2_4.0.5          vctrs_0.7.4            R6_2.6.1               ## [28] lifecycle_1.0.5        fs_2.1.0               IRanges_2.48.0         ## [31] clue_0.3-69            MASS_7.3-66            ragg_1.6.0             ## [34] cluster_2.1.8.3        desc_1.4.3             pkgdown_2.2.1          ## [37] bslib_0.12.0           gtable_0.3.6           glue_1.8.1             ## [40] data.table_1.18.6.1    Rcpp_1.1.2             systemfonts_1.3.6      ## [43] xfun_0.64              knitr_1.53             farver_2.1.2           ## [46] htmltools_0.5.9        labeling_0.4.3         rmarkdown_2.33         ## [49] compiler_4.7.0         S7_1.0.1               MetaboCoreUtils_1.22.0"
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/authors.html",
+    "id": null,
+    "dir": "",
+    "previous_headings": "",
+    "what": "Authors",
+    "title": "Authors and Citation",
+    "text": "Marian Freisleben. Author, maintainer. Michael T. Marty. Copyright holder.",
+    "code": ""
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/authors.html",
+    "id": "citation",
+    "dir": "",
+    "previous_headings": "",
+    "what": "Citation",
+    "title": "Authors and Citation",
+    "text": "Marty M, Baldwin , Marklund E, Hochberg G, Benesch J, Robinson C (2015). “Bayesian Deconvolution Mass Ion Mobility Spectra: Binary Interactions Polydisperse Ensembles.” Analytical Chemistry, 87(8), 4370–4376. doi:10.1021/acs.analchem.5b00140. Freisleben M (2026). unidecr: R Interface UniDec Deconvolution Engine. R package version 0.99.24, https://github.com/infinity-a11y/unidecr.",
+    "code": "@Article{,   title = {Bayesian Deconvolution of Mass and Ion Mobility Spectra: From Binary Interactions to Polydisperse Ensembles},   author = {Michael T. Marty and Andrew J. Baldwin and Erik G. Marklund and Georg K. A. Hochberg and Justin L. P. Benesch and Carol V. Robinson},   journal = {Analytical Chemistry},   year = {2015},   volume = {87},   number = {8},   pages = {4370--4376},   doi = {10.1021/acs.analchem.5b00140}, } @Manual{,   title = {unidecr: R Interface to the UniDec Deconvolution Engine},   author = {Marian Freisleben},   year = {2026},   note = {R package version 0.99.24},   url = {https://github.com/infinity-a11y/unidecr}, }"
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/index.html",
+    "id": "unidecr-",
+    "dir": "",
+    "previous_headings": "",
+    "what": "unidecr: R interface to the UniDec deconvolution engine",
+    "title": "unidecr: R interface to the UniDec deconvolution engine",
+    "text": "Development status: 1D UniDec workflow (preprocessing, deconvolution, peak picking, scores plots) complete tested Python UniDec. first Bioconductor release interface may still change. unidecr provides R interface, via Rcpp, C core UniDec, Bayesian deconvolution engine mass ion mobility spectra. works Spectra objects plain m/z intensity tables intended Bioconductor integration RforMassSpectrometry ecosystem.",
+    "code": ""
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/index.html",
+    "id": "installation",
+    "dir": "",
+    "previous_headings": "",
+    "what": "Installation",
+    "title": "unidecr: R interface to the UniDec deconvolution engine",
+    "text": "package available Bioconductor: Building source requires single-precision FFTW library; see INSTALL.",
+    "code": "if (!requireNamespace(\"BiocManager\", quietly = TRUE)) {     install.packages(\"BiocManager\") } BiocManager::install(\"unidecr\")"
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/index.html",
+    "id": "example",
+    "dir": "",
+    "previous_headings": "",
+    "what": "Example",
+    "title": "unidecr: R interface to the UniDec deconvolution engine",
+    "text": "vignette (vignette(\"unidecr\")) walks settings, Spectra input, several samples parallel processing.",
+    "code": "library(unidecr) file <- system.file(\"extdata\", \"groel.txt\", package = \"unidecr\") raw <- read.delim(file, skip = 7) p <- readUniDecConfig(     system.file(\"extdata\", \"groel_conf.dat\", package = \"unidecr\")) res <- deconvolute(raw, p) massPeaks(res) plotUniDec(res)"
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/index.html",
+    "id": "unidec-attribution",
+    "dir": "",
+    "previous_headings": "",
+    "what": "UniDec attribution",
+    "title": "unidecr: R interface to the UniDec deconvolution engine",
+    "text": "UniDec developed Michael T. Marty colleagues. C sources vendored unmodified src/unidec/ remain original copyright license.",
+    "code": ""
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/index.html",
+    "id": "citation",
+    "dir": "",
+    "previous_headings": "",
+    "what": "Citation",
+    "title": "unidecr: R interface to the UniDec deconvolution engine",
+    "text": "use unidecr, please cite original UniDec publication: Marty MT, Baldwin AJ, Marklund EG, Hochberg GKA, Benesch JLP, Robinson CV (2015). Bayesian deconvolution mass ion mobility spectra: binary interactions polydisperse ensembles. Analytical Chemistry, 87(8), 4370-4376. doi:10.1021/acs.analchem.5b00140 R: citation(\"unidecr\").",
+    "code": ""
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/index.html",
+    "id": "provenance",
+    "dir": "",
+    "previous_headings": "",
+    "what": "Provenance",
+    "title": "unidecr: R interface to the UniDec deconvolution engine",
+    "text": "deconvolution core UniDec’s C code. preprocessing, peak picking scores ports Python UniDec’s functions R; files say . unidecr’s code written AI assistance (Assisted-: Claude) reviewed tested maintainer. Details inst/COPYRIGHTS.",
+    "code": ""
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/index.html",
+    "id": "license",
+    "dir": "",
+    "previous_headings": "",
+    "what": "License",
+    "title": "unidecr: R interface to the UniDec deconvolution engine",
+    "text": "GPL-3. Vendored UniDec sources keep original (modified BSD) license; see inst/COPYRIGHTS.",
+    "code": ""
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/reference/UniDecParam.html",
+    "id": null,
+    "dir": "Reference",
+    "previous_headings": "",
+    "what": "Parameters of the UniDec workflow — UniDecParam",
+    "title": "Parameters of the UniDec workflow — UniDecParam",
+    "text": "UniDecParam holds every setting conventional (1D) UniDec run: preprocessing spectrum, deconvolution peak picking. defaults Python UniDec (version 9.0.2), UniDecParam() without arguments gives UniDec's default settings. readUniDecConfig() reads configuration file written UniDec (_conf.dat) UniDecParam, settings UniDec session can reused R. Settings given ... replace file. writeUniDecConfig() reverse: writes UniDecParam UniDec configuration file, settings chosen R can opened UniDec (GUI Python) kept next data. file holds every UniDec keyword unidecr sets. UniDec knows methods, method settings (smoothMethod, backgroundMethod, peakMethod settings \"localMaxima\" peak method) written; warning says method \"unidec\" set, UniDec give different result. smashList written either, UniDec keep configuration file. Everyday settings descriptive names. Settings rarely changed keep name UniDec keyword camelCase (example zzSig zzsig). table section UniDec keywords lists UniDec keyword every setting.",
+    "code": ""
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/reference/UniDecParam.html",
+    "id": "ref-usage",
+    "dir": "Reference",
+    "previous_headings": "",
+    "what": "Usage",
+    "title": "Parameters of the UniDec workflow — UniDecParam",
+    "text": "",
+    "code": "UniDecParam(   mzRange = c(NA_real_, NA_real_),   smashList = matrix(numeric(), 0L, 2L),   detectorEffVa = 0,   smoothWidth = 0,   smoothMethod = \"unidec\",   mzBinSize = 0,   linFlag = 2L,   backgroundType = 2L,   backgroundWidth = 0,   backgroundMethod = \"unidec\",   reductionPercent = 0,   normalizeData = TRUE,   intensityThreshold = 0,   chargeRange = c(1L, 50L),   massRange = c(5000, 5e+05),   massBinSize = 10,   peakWidth = 0.85,   peakShape = \"gaussian\",   iterations = 100L,   adductMass = 1.007276467,   zzSig = 1,   pSig = 1,   beta = 0,   mSig = 0,   mOlig = 0,   mtabSig = 0,   zpsFn = 0L,   suppressionTopN = 0,   suppressionTopX = 0,   suppressionPercent = 0,   suppressionStartIt = 3,   suppressionHarmonic = 0,   suppressionSatellite = 0,   aggressive = 0L,   rawFlag = 0L,   rescaleNewBlur = 1L,   nativeZRange = c(-1000, 1000),   poolFlag = 2L,   noiseFlag = 0L,   baselineFlag = 1L,   orbiMode = 0L,   filterWidth = 20,   zeroLog = -12,   variablePw = 0L,   minRatio = 0,   peakMethod = \"unidec\",   peakWindow = 500,   peakThreshold = 0.1,   normThresh = 1,   peakNorm = 1L,   halfWindowSize = 2L,   noise = \"MAD\",   snr = 0,   k = 0L )  # S4 method for class 'UniDecParam' show(object)  readUniDecConfig(file, ...)  writeUniDecConfig(object, file)"
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/reference/UniDecParam.html",
+    "id": "arguments",
+    "dir": "Reference",
+    "previous_headings": "",
+    "what": "Arguments",
+    "title": "Parameters of the UniDec workflow — UniDecParam",
+    "text": "mzRange, smashList, detectorEffVa, smoothWidth, smoothMethod See section Preprocessing. mzBinSize, linFlag, backgroundType, backgroundWidth See section Preprocessing. backgroundMethod, reductionPercent, normalizeData See section Preprocessing. intensityThreshold See section Preprocessing. chargeRange, massRange, massBinSize, peakWidth, peakShape See section Deconvolution. iterations, adductMass, zzSig, pSig, beta, mSig, mOlig, mtabSig See section Deconvolution. zpsFn, suppressionTopN, suppressionTopX, suppressionPercent See section Deconvolution. suppressionStartIt, suppressionHarmonic, suppressionSatellite See section Deconvolution. aggressive, rawFlag, rescaleNewBlur, nativeZRange, poolFlag See section Deconvolution. noiseFlag, baselineFlag, orbiMode, filterWidth, zeroLog See section Deconvolution. variablePw, minRatio See section Deconvolution. peakMethod, peakWindow, peakThreshold, normThresh, peakNorm See section Peaks. halfWindowSize, noise, snr, k See section Peaks. object UniDecParam. writeUniDecConfig(), settings write. file character(1), path UniDec configuration file (read, write writeUniDecConfig(); existing file replaced). ... readUniDecConfig(): settings UniDecParam() replace values file, example peakThreshold = 0.05.",
+    "code": ""
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/reference/UniDecParam.html",
+    "id": "value",
+    "dir": "Reference",
+    "previous_headings": "",
+    "what": "Value",
+    "title": "Parameters of the UniDec workflow — UniDecParam",
+    "text": "UniDecParam() readUniDecConfig() return UniDecParam object. writeUniDecConfig() returns file, invisibly.",
+    "code": ""
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/reference/UniDecParam.html",
+    "id": "preprocessing",
+    "dir": "Reference",
+    "previous_headings": "",
+    "what": "Preprocessing",
+    "title": "Parameters of the UniDec workflow — UniDecParam",
+    "text": "Applied spectrum order, UniDec: mzRange: numeric(2), m/z range keep. NA keeps data end. Default c(NA, NA). smashList: two-column numeric matrix m/z window centres half-widths whose intensities set 0. Default: none. detectorEffVa: numeric(1), acceleration voltage detector-efficiency correction TOF data; 0 (default) switches . smoothWidth: numeric(1), width smoothing; UniDec method standard deviation Gaussian data points, methods half window size points (rounded; least 2 \"SavitzkyGolay\"). 0 (default) switches smoothing . smoothMethod: character(1), \"unidec\" (default, Gaussian filter UniDec), \"MovingAverage\", \"WeightedMovingAverage\" \"SavitzkyGolay\" (MsCoreUtils::smooth()). mzBinSize: numeric(1), bin size putting spectrum regular m/z axis; 0 (default) switches . m/z units, except linFlag 2 (default), number data points merge. linFlag: integer(1), m/z axis made regular: 0 linear axis, 1 constant resolution, 2 (default) merge points without new axis, 3 linear interpolation, 4 constant-resolution interpolation. backgroundType: integer(1), UniDec's background subtraction type 0 5 (default 2, curved minimum filter). backgroundWidth: numeric(1), width background subtraction; 0 (default) switches . UniDec method meaning depends backgroundType; \"SNIP\" number iterations, \"TopHat\" \"median\" half window size points (rounded); \"ConvexHull\" needs non-zero. backgroundMethod: character(1), \"unidec\" (default) baseline method MsCoreUtils::estimateBaseline(): \"SNIP\", \"TopHat\", \"ConvexHull\", \"median\". reductionPercent: numeric(1), set lowest percentage data points 0; negative value keeps local maxima within many points instead. Default 0. normalizeData: logical(1), scale spectrum maximum 1. Default TRUE. intensityThreshold: numeric(1), intensities set 0. Default 0.",
+    "code": ""
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/reference/UniDecParam.html",
+    "id": "deconvolution",
+    "dir": "Reference",
+    "previous_headings": "",
+    "what": "Deconvolution",
+    "title": "Parameters of the UniDec workflow — UniDecParam",
+    "text": "chargeRange: integer(2), lowest highest charge state. Default c(1, 50). UniDec keeps signal supported neighbouring charge states, give range several charges. massRange: numeric(2), lowest highest mass (Da). Default c(5000, 500000). massBinSize: numeric(1), mass bin size (Da). Default 10. peakWidth: numeric(1), full width half maximum peak m/z. Default 0.85. peakShape: character(1), \"gaussian\" (default), \"lorentzian\" \"splitGaussianLorentzian\". iterations: integer(1), maximum number iterations. Default 100. adductMass: numeric(1), mass charge carrier (Da). Default 1.007276467 (proton); negative negative mode. Expert settings, UniDec's defaults: zzSig (1, charge smoothing width), pSig (1, point smoothing width), beta (0, softmax), mSig (0, mass smoothing width), mOlig (0, mass smoothing spacing, example subunit lipid mass), mtabSig (0), zpsFn (0), artefact suppression settings suppressionTopN (0), suppressionTopX (0), suppressionPercent (0), suppressionStartIt (3), suppressionHarmonic (0) suppressionSatellite (0), aggressive (0), rawFlag (0, 1), rescaleNewBlur (1), nativeZRange (c(-1000, 1000)), poolFlag (2), noiseFlag (0), baselineFlag (1), orbiMode (0), filterWidth (20), zeroLog (-12), variablePw (0, value supported) minRatio (0). See UniDec's documentation meaning.",
+    "code": ""
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/reference/UniDecParam.html",
+    "id": "peaks",
+    "dir": "Reference",
+    "previous_headings": "",
+    "what": "Peaks",
+    "title": "Parameters of the UniDec workflow — UniDecParam",
+    "text": "peakMethod: character(1), \"unidec\" (default, UniDec's peak detection) \"localMaxima\" (method Spectra::pickPeaks(), based MsCoreUtils). peakWindow: numeric(1), UniDec method window (Da) peak must highest point. Default 500. peakThreshold: numeric(1), UniDec method minimum peak height relative highest peak. Default 0.1. UniDec, value 1 (normThresh 1) multiple noise level instead, 90th percentile non-zero intensities. normThresh (1) peakNorm (1): UniDec's peak normalisation settings. halfWindowSize (2L), noise (\"MAD\" \"SuperSmoother\"), snr (0) k (0L): settings \"localMaxima\" method, Spectra::pickPeaks(); ignored UniDec method.",
+    "code": ""
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/reference/UniDecParam.html",
+    "id": "unidec-keywords",
+    "dir": "Reference",
+    "previous_headings": "",
+    "what": "UniDec keywords",
+    "title": "Parameters of the UniDec workflow — UniDecParam",
+    "text": "smoothMethod, backgroundMethod, peakMethod, halfWindowSize, noise, snr k UniDec keyword: choose additional methods unidecr offers. Ion mobility, charge detection MS isotope mode part conventional 1D workflow; readUniDecConfig() stops file switches .",
+    "code": ""
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/reference/UniDecParam.html",
+    "id": "references",
+    "dir": "Reference",
+    "previous_headings": "",
+    "what": "References",
+    "title": "Parameters of the UniDec workflow — UniDecParam",
+    "text": "Marty MT, Baldwin AJ, Marklund EG, Hochberg GKA, Benesch JLP, Robinson CV (2015). Bayesian deconvolution mass ion mobility spectra: binary interactions polydisperse ensembles. Analytical Chemistry, 87(8), 4370-4376. doi:10.1021/acs.analchem.5b00140",
+    "code": ""
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/reference/UniDecParam.html",
+    "id": "ref-examples",
+    "dir": "Reference",
+    "previous_headings": "",
+    "what": "Examples",
+    "title": "Parameters of the UniDec workflow — UniDecParam",
+    "text": "",
+    "code": "## UniDec's default settings p <- UniDecParam() p #> Object of class \"UniDecParam\" #>  Preprocessing: #>   mzRange: NA, NA #>   smoothWidth: 0 #>   mzBinSize: 0 #>   backgroundWidth: 0 #>   normalizeData: TRUE #>  Deconvolution: #>   chargeRange: 1, 50 #>   massRange: 5000, 500000 #>   massBinSize: 10 #>   peakWidth: 0.85 #>   peakShape: \"gaussian\" #>   iterations: 100 #>  Peaks: #>   peakMethod: \"unidec\" #>   peakWindow: 500 #>   peakThreshold: 0.1 #>  Other settings at UniDec's defaults are not shown.  ## A native MS run of a 800 kDa complex p <- UniDecParam(chargeRange = c(50, 80), massRange = c(1e5, 1e6),     massBinSize = 100, peakWidth = 5, backgroundWidth = 100)  ## Settings from a UniDec configuration file f <- tempfile(fileext = \".dat\") writeLines(c(\"startz 5\", \"endz 29\", \"massbins 10.0\", \"mzsig 6.0\"), f) readUniDecConfig(f) #> Object of class \"UniDecParam\" #>  Preprocessing: #>   mzRange: NA, NA #>   smoothWidth: 0 #>   mzBinSize: 0 #>   backgroundWidth: 0 #>   normalizeData: TRUE #>  Deconvolution: #>   chargeRange: 5, 29 #>   massRange: 5000, 500000 #>   massBinSize: 10 #>   peakWidth: 6 #>   peakShape: \"gaussian\" #>   iterations: 100 #>  Peaks: #>   peakMethod: \"unidec\" #>   peakWindow: 500 #>   peakThreshold: 0.1 #>  Other settings at UniDec's defaults are not shown.  ## The same, with a lower peak threshold readUniDecConfig(f, peakThreshold = 0.05) #> Object of class \"UniDecParam\" #>  Preprocessing: #>   mzRange: NA, NA #>   smoothWidth: 0 #>   mzBinSize: 0 #>   backgroundWidth: 0 #>   normalizeData: TRUE #>  Deconvolution: #>   chargeRange: 5, 29 #>   massRange: 5000, 500000 #>   massBinSize: 10 #>   peakWidth: 6 #>   peakShape: \"gaussian\" #>   iterations: 100 #>  Peaks: #>   peakMethod: \"unidec\" #>   peakWindow: 500 #>   peakThreshold: 0.05 #>  Other settings at UniDec's defaults are not shown.  ## Settings chosen in R, written for UniDec and read back p <- UniDecParam(chargeRange = c(50, 80), peakWidth = 5) f2 <- tempfile(fileext = \"_conf.dat\") writeUniDecConfig(p, f2) head(readLines(f2)) #> [1] \"imflag 0\"      \"cdmsflag 0\"    \"isotopemode 0\" \"isomode 0\"     #> [5] \"doubledec 0\"   \"minmz \"        readUniDecConfig(f2) #> Object of class \"UniDecParam\" #>  Preprocessing: #>   mzRange: NA, NA #>   smoothWidth: 0 #>   mzBinSize: 0 #>   backgroundWidth: 0 #>   normalizeData: TRUE #>  Deconvolution: #>   chargeRange: 50, 80 #>   massRange: 5000, 500000 #>   massBinSize: 10 #>   peakWidth: 5 #>   peakShape: \"gaussian\" #>   iterations: 100 #>  Peaks: #>   peakMethod: \"unidec\" #>   peakWindow: 500 #>   peakThreshold: 0.1 #>  Other settings at UniDec's defaults are not shown."
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/reference/UniDecResult.html",
+    "id": null,
+    "dir": "Reference",
+    "previous_headings": "",
+    "what": "UniDec results — processedSpectra",
+    "title": "UniDec results — processedSpectra",
+    "text": "UniDecResult holds result deconvolute(): input spectra (Spectra::Spectra object), UniDecParam used, UniDec's result spectrum. result one spectrum preprocessed spectrum, deconvolved mass distribution, fitted spectrum, charge state grids, picked peaks scores, fit statistics (R-squared, UniScore). input spectra stay : masses never written m/z values. accessors hand results new Spectra objects tables. new Spectra one spectrum per input spectrum, order, input's spectra variables (rtime dataOrigin) -memory backend. UniDecResult() returns empty object.",
+    "code": ""
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/reference/UniDecResult.html",
+    "id": "ref-usage",
+    "dir": "Reference",
+    "previous_headings": "",
+    "what": "Usage",
+    "title": "UniDec results — processedSpectra",
+    "text": "",
+    "code": "processedSpectra(object, ...)  massSpectra(object, ...)  massPeaks(object, ...)  uniScore(object, ...)  rSquared(object, ...)  param(object, ...)  UniDecResult()  # S4 method for class 'UniDecResult' length(x)  # S4 method for class 'UniDecResult' spectra(object, ...)  # S4 method for class 'UniDecResult' x[i, j, ..., drop = FALSE]  # S4 method for class 'UniDecResult' show(object)  # S4 method for class 'UniDecResult' param(object, ...)  # S4 method for class 'UniDecResult' uniScore(object, ...)  # S4 method for class 'UniDecResult' rSquared(object, ...)  # S4 method for class 'UniDecResult' processedSpectra(object, ...)  # S4 method for class 'UniDecResult' fitted(object, ...)  # S4 method for class 'UniDecResult' massSpectra(object, type = c(\"profile\", \"peaks\"), ...)  # S4 method for class 'UniDecResult' massPeaks(object, spectraVariables = character(), ...)  # S4 method for class 'UniDecResult' pickPeaks(object, param = object@param, ...)"
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/reference/UniDecResult.html",
+    "id": "arguments",
+    "dir": "Reference",
+    "previous_headings": "",
+    "what": "Arguments",
+    "title": "UniDec results — processedSpectra",
+    "text": "x, object UniDecResult. integer logical, spectra keep. j, drop, ... ignored. type massSpectra(): \"profile\" (default) mass distributions, \"peaks\" picked peaks. spectraVariables massPeaks(): character, spectra variables input add table, one value per peak. param pickPeaks(): UniDecParam whose peak settings used; defaults param(object).",
+    "code": ""
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/reference/UniDecResult.html",
+    "id": "value",
+    "dir": "Reference",
+    "previous_headings": "",
+    "what": "Value",
+    "title": "UniDec results — processedSpectra",
+    "text": "See section Accessors. UniDecResult() returns empty UniDecResult.",
+    "code": ""
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/reference/UniDecResult.html",
+    "id": "slots",
+    "dir": "Reference",
+    "previous_headings": "",
+    "what": "Slots",
+    "title": "UniDec results — processedSpectra",
+    "text": "spectra Spectra, input spectra. param UniDecParam used. results list, one element per spectrum, list preprocessed spectrum (processed), mass distribution (mass), fit (fit, baseline), peaks (peaks), fit statistics (rsquared, uniscore, error, iterations), charge states grids (charges, mzgrid, massgrid). provenance list versions unidecr, vendored UniDec code FFTW, date run, number worker processes threads per worker used.",
+    "code": ""
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/reference/UniDecResult.html",
+    "id": "accessors",
+    "dir": "Reference",
+    "previous_headings": "",
+    "what": "Accessors",
+    "title": "UniDec results — processedSpectra",
+    "text": "length(object): number spectra. spectra(object): input spectra. processedSpectra(object): preprocessed spectra (m/z intensity handed deconvolution, normalised normalizeData = TRUE). fitted(object): spectra fitted UniDec, m/z values preprocessed spectra intensity scale. massSpectra(object, type = \"profile\"): deconvolved mass distributions. mz values spectra neutral masses Da, m/z; use functions assume m/z (plotting, combineSpectra(), export, ...). Spectra variables uniScore rSquared hold fit statistics. type = \"peaks\" returns picked peaks instead, centroided spectra (mass, height), peak scores (dScore, uScore, mScore, csScore, fScore) peak width (fwhm) peaks variables. massPeaks(object, spectraVariables = character()): DataFrame one row per peak spectra: spectrumIndex (position spectrum object), spectra variables input named spectraVariables (example sample name stored spectra variable), mass, height, full width half maximum (fwhm) bounds (fwhmLow, fwhmHigh), badFwhm (TRUE width measured sides), DScore (dScore) components: uniqueness fit (uScore), mass peak shape (mScore), charge state distribution (csScore) FWHM (fScore). uniScore(object), rSquared(object): numeric, one value per spectrum: UniDec's UniScore R-squared fit. param(object): UniDecParam used. object[]: results spectra .",
+    "code": ""
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/reference/UniDecResult.html",
+    "id": "picking-peaks-again",
+    "dir": "Reference",
+    "previous_headings": "",
+    "what": "Picking peaks again",
+    "title": "UniDec results — processedSpectra",
+    "text": "pickPeaks(object, param) picks scores peaks every spectrum peak settings param (peakMethod, peakWindow, peakThreshold, normThresh, peakNorm \"localMaxima\" settings), stored mass distributions grids, without running deconvolution . settings param must equal param(object); change , run deconvolute() . result stores param. needs charge state grids, fails results made keepGrids = FALSE.",
+    "code": ""
+  },
+  {
+    "path": []
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/reference/UniDecResult.html",
+    "id": "ref-examples",
+    "dir": "Reference",
+    "previous_headings": "",
+    "what": "Examples",
+    "title": "UniDec results — processedSpectra",
+    "text": "",
+    "code": "UniDecResult() #> UniDecResult with 0 spectra #>  Charges 1 to 50, masses 5000 to 500000 Da  ## A simulated spectrum of a 20 kDa protein with charges 10 to 20. mz <- seq(900, 2200, by = 0.5) centres <- (20000 + 10:20 * 1.007276467) / 10:20 intensity <- rowSums(sapply(centres, function(m)     exp(-(mz - m)^2 / (2 * 1.5^2)))) res <- deconvolute(cbind(mz = mz, intensity = intensity),     UniDecParam(chargeRange = c(5, 30), massRange = c(10000, 30000)))  massPeaks(res) #> DataFrame with 1 row and 12 columns #>   spectrumIndex      mass    height      fwhm   fwhmLow  fwhmHigh   badFwhm #>       <integer> <numeric> <numeric> <numeric> <numeric> <numeric> <logical> #> 1             1     20000       100        60     19970     20030     FALSE #>      dScore    uScore    mScore   csScore    fScore #>   <numeric> <numeric> <numeric> <numeric> <numeric> #> 1  0.834778  0.971654  0.859131         1         1 uniScore(res) #> [1] 0.8347003 rSquared(res) #> [1] 0.9999071 massSpectra(res) #> MSn data (Spectra) with 1 spectra in a MsBackendMemory backend: #>     msLevel     rtime scanIndex #>   <integer> <numeric> <integer> #> 1         1        NA        NA #>  ... 18 more variables/columns. ## Pick peaks again with a lower threshold, without deconvolving again. p2 <- UniDecParam(chargeRange = c(5, 30), massRange = c(10000, 30000),     peakThreshold = 0.01) massPeaks(pickPeaks(res, p2))$mass #> [1] 10010 20000  pk <- massSpectra(res, type = \"peaks\") Spectra::peaksData(pk, columns = Spectra::peaksVariables(pk))[[1L]] #>      mz intensity fwhm    dScore    uScore    mScore csScore fScore #> 1 20000       100   60 0.8347778 0.9716536 0.8591311       1      1"
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/reference/deconvolute.html",
+    "id": null,
+    "dir": "Reference",
+    "previous_headings": "",
+    "what": "Deconvolve spectra with UniDec — deconvolute",
+    "title": "Deconvolve spectra with UniDec — deconvolute",
+    "text": "deconvolute() runs UniDec's 1D workflow spectrum: preprocessing, deconvolution charge states mass distribution, peak picking scoring. settings come UniDecParam object. result UniDecResult. spectrum deconvolved . deconvolve sum several scans, combine first. Spectra::combineSpectra() scans m/z values. values differ slightly scan scan, often time--flight data, keeps nearly data points scans, makes deconvolution slow can make fit poor. Interpolate scans onto common m/z axis first; vignette shows . processing steps queued Spectra (example Spectra::addProcessing()) applied UniDec's preprocessing. memory deconvolution grows square density data points. deconvolute() stops spectrum need 4.3 GB peak shapes; merge data points mzBinSize (see UniDecParam) case. numeric matrix data frame columns mz intensity (two columns, order) treated one spectrum.",
+    "code": ""
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/reference/deconvolute.html",
+    "id": "ref-usage",
+    "dir": "Reference",
+    "previous_headings": "",
+    "what": "Usage",
+    "title": "Deconvolve spectra with UniDec — deconvolute",
+    "text": "",
+    "code": "deconvolute(object, param, ...)  # S4 method for class 'Spectra,UniDecParam' deconvolute(   object,   param,   preprocess = TRUE,   keepGrids = TRUE,   cores = 1L,   BPPARAM = NULL,   ... )  # S4 method for class 'matrix,UniDecParam' deconvolute(object, param, ...)  # S4 method for class 'data.frame,UniDecParam' deconvolute(object, param, ...)"
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/reference/deconvolute.html",
+    "id": "arguments",
+    "dir": "Reference",
+    "previous_headings": "",
+    "what": "Arguments",
+    "title": "Deconvolve spectra with UniDec — deconvolute",
+    "text": "object Spectra::Spectra object, numeric matrix data.frame columns mz intensity. UniDec expects profile (centroided) data m/z increasing order. Remove spectra without data points first, example Spectra::filterEmptySpectra(). param UniDecParam object settings. ... ignored. preprocess logical(1), run UniDec's preprocessing (default TRUE). Set FALSE spectra already preprocessed, example preprocessUniDec(); m/z values must strictly increasing. keepGrids logical(1), keep charge state grids (intensity per data point mass charge state) result. needed plotChargeStates(), plotUniDec() pickPeaks() result. stored compressed without loss, typically 0.05 5 MB per spectrum (UniDec's example spectra; size grows number data points, masses charge states). FALSE drops peaks scored, saves memory hundreds spectra. Default TRUE. cores integer(1), number CPU cores use. Default 1L (parallel processing). one core, unidecr splits worker processes, deconvolve whole spectra, threads, share work one spectrum; see \"Parallel processing\" . BPPARAM NULL (default) BiocParallel::BiocParallelParam. NULL, unidecr chooses workers cores. Give BPPARAM choose workers , example cluster; worker gets cores divided number workers threads (least one; always one without OpenMP).",
+    "code": ""
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/reference/deconvolute.html",
+    "id": "value",
+    "dir": "Reference",
+    "previous_headings": "",
+    "what": "Value",
+    "title": "Deconvolve spectra with UniDec — deconvolute",
+    "text": "UniDecResult.",
+    "code": ""
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/reference/deconvolute.html",
+    "id": "parallel-processing",
+    "dir": "Reference",
+    "previous_headings": "",
+    "what": "Parallel processing",
+    "title": "Deconvolve spectra with UniDec — deconvolute",
+    "text": "unidecr can spread work several CPU cores two ways. Worker processes (BiocParallel) deconvolve whole spectra; scale well, separate R process needs memory (0.5 GB) start-time (1.5 s Windows). Threads (OpenMP) share deconvolution core one spectrum; add memory, preprocessing, peak picking scoring stay one thread. results every case. cores sets many cores use total, unidecr splits number spectra N, following timings UniDec's example spectra (Windows Linux, 1 8 cores, 1 122 spectra): cores = 1: one spectrum another, one thread; one spectrum, N < cores / 2: workers, cores threads; cores / 2 <= N < cores: cores / 2 workers two threads ; N >= cores: cores workers one thread . Threads need build unidecr OpenMP, Apple's default compiler macOS support. Without , every split one thread per worker, unidecr starts one worker per spectrum, cores; single spectrum runs one core. Workers BiocParallel::SnowParam() Windows BiocParallel::MulticoreParam() elsewhere. split used stored result (slot provenance). Keep cores number physical cores; parallel::detectCores() counts logical ones. hundreds spectra, keepGrids = FALSE also reduces data workers send back. Windows, FFTW library comes Rtools built without SIMD instructions (SSE/AVX), deconvolution core runs three times slower Linux computer (measured one laptop: 4.4 s 1.2 s BSA example spectrum). results .",
+    "code": ""
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/reference/deconvolute.html",
+    "id": "references",
+    "dir": "Reference",
+    "previous_headings": "",
+    "what": "References",
+    "title": "Deconvolve spectra with UniDec — deconvolute",
+    "text": "Marty MT, Baldwin AJ, Marklund EG, Hochberg GKA, Benesch JLP, Robinson CV (2015). Bayesian deconvolution mass ion mobility spectra: binary interactions polydisperse ensembles. Analytical Chemistry 87(8), 4370-4376. doi:10.1021/acs.analchem.5b00140",
+    "code": ""
+  },
+  {
+    "path": []
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/reference/deconvolute.html",
+    "id": "ref-examples",
+    "dir": "Reference",
+    "previous_headings": "",
+    "what": "Examples",
+    "title": "Deconvolve spectra with UniDec — deconvolute",
+    "text": "",
+    "code": "## A simulated spectrum of a 20 kDa protein with charges 10 to 20. mz <- seq(900, 2200, by = 0.5) centres <- (20000 + 10:20 * 1.007276467) / 10:20 intensity <- rowSums(sapply(centres, function(m)     exp(-(mz - m)^2 / (2 * 1.5^2)))) x <- cbind(mz = mz, intensity = intensity)  p <- UniDecParam(chargeRange = c(5, 30), massRange = c(10000, 30000)) res <- deconvolute(x, p) res #> UniDecResult with 1 spectrum #>  Charges 5 to 30, masses 10000 to 30000 Da #>  Peaks: 1 #>  UniScore: 0.835 #>  unidecr 0.99.24, UniDec development commit b70e46a, fftw-3.3.10-sse2-avx"
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/reference/fftwVersion.html",
+    "id": null,
+    "dir": "Reference",
+    "previous_headings": "",
+    "what": "Version string of the linked FFTW library — fftwVersion",
+    "title": "Version string of the linked FFTW library — fftwVersion",
+    "text": "Returns version string single-precision FFTW library (libfftw3f) unidecr built , reported FFTW's fftwf_version. exists verify FFTW found linked correctly.",
+    "code": ""
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/reference/fftwVersion.html",
+    "id": "ref-usage",
+    "dir": "Reference",
+    "previous_headings": "",
+    "what": "Usage",
+    "title": "Version string of the linked FFTW library — fftwVersion",
+    "text": "",
+    "code": "fftwVersion()"
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/reference/fftwVersion.html",
+    "id": "value",
+    "dir": "Reference",
+    "previous_headings": "",
+    "what": "Value",
+    "title": "Version string of the linked FFTW library — fftwVersion",
+    "text": "character vector length one, e.g. \"fftw-3.3.10-sse2-avx\".",
+    "code": ""
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/reference/fftwVersion.html",
+    "id": "ref-examples",
+    "dir": "Reference",
+    "previous_headings": "",
+    "what": "Examples",
+    "title": "Version string of the linked FFTW library — fftwVersion",
+    "text": "",
+    "code": "fftwVersion() #> [1] \"fftw-3.3.10-sse2-avx\""
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/reference/plotUniDec.html",
+    "id": null,
+    "dir": "Reference",
+    "previous_headings": "",
+    "what": "Plot UniDec results — plotUniDec",
+    "title": "Plot UniDec results — plotUniDec",
+    "text": "Plots UniDecResult, ggplot objects can restyled combined usual ggplot2 functions. plotUniDec(): overview one spectrum panels, one . panels chooses order: \"raw\", input spectrum UniDec's preprocessing; \"fit\", preprocessed spectrum UniDec's fit; \"mass\", mass distribution; \"charges\", charge states (intensity mass charge). default shows \"fit\", \"mass\" \"charges\", leaves \"charges\" message results made keepGrids = FALSE. plotFit(): preprocessed spectrum (m/z) fit. plotMassSpectrum(): mass distribution, picked peaks marked labelled masses. plotChargeStates(): intensity mass charge state, mass--charge grid. plotMassPeaks(): peaks spectra, one row per spectrum, point size height colour DScore. Mass axes show range mass distribution 0.5% maximum, margin; use ggplot2::coord_cartesian() returned plot show another range. charge state panels need grids, fail results made keepGrids = FALSE.",
+    "code": ""
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/reference/plotUniDec.html",
+    "id": "ref-usage",
+    "dir": "Reference",
+    "previous_headings": "",
+    "what": "Usage",
+    "title": "Plot UniDec results — plotUniDec",
+    "text": "",
+    "code": "plotUniDec(object, i = 1L, panels = c(\"fit\", \"mass\", \"charges\"))  plotFit(object, i = 1L)  plotMassSpectrum(object, i = 1L, peaks = TRUE)  plotChargeStates(object, i = 1L)  plotMassPeaks(object)"
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/reference/plotUniDec.html",
+    "id": "arguments",
+    "dir": "Reference",
+    "previous_headings": "",
+    "what": "Arguments",
+    "title": "Plot UniDec results — plotUniDec",
+    "text": "object UniDecResult. integer(1), spectrum plot. Default 1. panels plotUniDec(): character, panels show, order: \"raw\", \"fit\", \"mass\" \"charges\". Default c(\"fit\", \"mass\", \"charges\"). peaks logical(1), mark label picked peaks. Default TRUE.",
+    "code": ""
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/reference/plotUniDec.html",
+    "id": "value",
+    "dir": "Reference",
+    "previous_headings": "",
+    "what": "Value",
+    "title": "Plot UniDec results — plotUniDec",
+    "text": "ggplot object.",
+    "code": ""
+  },
+  {
+    "path": []
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/reference/plotUniDec.html",
+    "id": "ref-examples",
+    "dir": "Reference",
+    "previous_headings": "",
+    "what": "Examples",
+    "title": "Plot UniDec results — plotUniDec",
+    "text": "",
+    "code": "mz <- seq(900, 2200, by = 0.5) centres <- (20000 + 10:20 * 1.007276467) / 10:20 intensity <- rowSums(sapply(centres, function(m)     exp(-(mz - m)^2 / (2 * 1.5^2)))) res <- deconvolute(cbind(mz = mz, intensity = intensity),     UniDecParam(chargeRange = c(5, 30), massRange = c(10000, 30000)))  plotUniDec(res)  plotUniDec(res, panels = c(\"raw\", \"fit\", \"mass\"))  plotMassSpectrum(res)  plotFit(res)  plotChargeStates(res)  plotMassPeaks(res)"
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/reference/preprocessUniDec.html",
+    "id": null,
+    "dir": "Reference",
+    "previous_headings": "",
+    "what": "UniDec preprocessing as a Spectra processing step — preprocessUniDec",
+    "title": "UniDec preprocessing as a Spectra processing step — preprocessUniDec",
+    "text": "preprocessUniDec() adds UniDec's preprocessing processing queue Spectra::Spectra object, preprocessing settings UniDecParam: cropping, smashing, detector-efficiency correction, smoothing, putting m/z axis regular grid, background subtraction, data reduction, normalisation intensity threshold, UniDec's order. Like every queued step Spectra, runs peaks data accessed (example mz(), peaksData() plotSpectra()), cheap add easy compare raw data. deconvolute() runs preprocessing . deconvolve spectra already preprocessed preprocessUniDec(), use deconvolute(object, param, preprocess = FALSE), otherwise steps run twice. Empty spectra stay empty. spectrum without data points mzRange raises error peaks data accessed.",
+    "code": ""
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/reference/preprocessUniDec.html",
+    "id": "ref-usage",
+    "dir": "Reference",
+    "previous_headings": "",
+    "what": "Usage",
+    "title": "UniDec preprocessing as a Spectra processing step — preprocessUniDec",
+    "text": "",
+    "code": "preprocessUniDec(object, param, ...)  # S4 method for class 'Spectra,UniDecParam' preprocessUniDec(object, param, ...)"
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/reference/preprocessUniDec.html",
+    "id": "arguments",
+    "dir": "Reference",
+    "previous_headings": "",
+    "what": "Arguments",
+    "title": "UniDec preprocessing as a Spectra processing step — preprocessUniDec",
+    "text": "object Spectra::Spectra object profile data. param UniDecParam; preprocessing settings used. ... ignored.",
+    "code": ""
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/reference/preprocessUniDec.html",
+    "id": "value",
+    "dir": "Reference",
+    "previous_headings": "",
+    "what": "Value",
+    "title": "UniDec preprocessing as a Spectra processing step — preprocessUniDec",
+    "text": "Spectra object preprocessing added processing queue.",
+    "code": ""
+  },
+  {
+    "path": []
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/reference/preprocessUniDec.html",
+    "id": "ref-examples",
+    "dir": "Reference",
+    "previous_headings": "",
+    "what": "Examples",
+    "title": "UniDec preprocessing as a Spectra processing step — preprocessUniDec",
+    "text": "",
+    "code": "mz <- seq(900, 2200, by = 0.5) centres <- (20000 + 10:20 * 1.007276467) / 10:20 intensity <- 0.1 + rowSums(sapply(centres, function(m)     exp(-(mz - m)^2 / (2 * 1.5^2)))) sd <- S4Vectors::DataFrame(msLevel = 1L) sd$mz <- list(mz) sd$intensity <- list(intensity) sp <- Spectra::Spectra(sd)  p <- UniDecParam(mzRange = c(1000, 2100), backgroundWidth = 100,     chargeRange = c(5, 30), massRange = c(10000, 30000)) pp <- preprocessUniDec(sp, p) range(Spectra::mz(pp)[[1L]]) #> [1] 1000 2100 max(Spectra::intensity(pp)[[1L]]) #> [1] 1  res <- deconvolute(pp, p, preprocess = FALSE) massPeaks(res)$mass #> [1] 20000"
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/reference/unidecr-package.html",
+    "id": null,
+    "dir": "Reference",
+    "previous_headings": "",
+    "what": "unidecr: R interface to the UniDec deconvolution engine — unidecr-package",
+    "title": "unidecr: R interface to the UniDec deconvolution engine — unidecr-package",
+    "text": "unidecr provides R interface C core UniDec, Bayesian deconvolution engine mass ion mobility spectra. works Spectra::Spectra objects plain m/z intensity tables integrates RforMassSpectrometry ecosystem.",
+    "code": ""
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/reference/unidecr-package.html",
+    "id": "details",
+    "dir": "Reference",
+    "previous_headings": "",
+    "what": "Details",
+    "title": "unidecr: R interface to the UniDec deconvolution engine — unidecr-package",
+    "text": "main entry point deconvolute(), runs preprocessing, deconvolution, peak picking scoring settings UniDecParam object returns UniDecResult. plotUniDec() plots results. See vignette(\"unidecr\") worked example.",
+    "code": ""
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/reference/unidecr-package.html",
+    "id": "unidec-attribution",
+    "dir": "Reference",
+    "previous_headings": "",
+    "what": "UniDec attribution",
+    "title": "unidecr: R interface to the UniDec deconvolution engine — unidecr-package",
+    "text": "UniDec developed Michael T. Marty colleagues. C sources vendored unmodified src/unidec/ remain original copyright license. use package, please cite original UniDec publication (see citation(\"unidecr\")): Marty MT, Baldwin AJ, Marklund EG, Hochberg GKA, Benesch JLP, Robinson CV (2015). Bayesian deconvolution mass ion mobility spectra: binary interactions polydisperse ensembles. Analytical Chemistry, 87(8), 4370-4376. doi:10.1021/acs.analchem.5b00140",
+    "code": ""
+  },
+  {
+    "path": []
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/reference/unidecr-package.html",
+    "id": "author",
+    "dir": "Reference",
+    "previous_headings": "",
+    "what": "Author",
+    "title": "unidecr: R interface to the UniDec deconvolution engine — unidecr-package",
+    "text": "Maintainer: Marian Freisleben marian-freisleben@outlook.com (ORCID) Authors: Marian Freisleben marian-freisleben@outlook.com (ORCID) contributors: Michael T. Marty (ORCID) [copyright holder]",
+    "code": ""
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/news/index.html",
+    "id": "unidecr-09924",
+    "dir": "Changelog",
+    "previous_headings": "",
+    "what": "unidecr 0.99.24",
+    "title": "unidecr 0.99.24",
+    "text": "compiled functions can called registered symbols (R_forceSymbols()), R CMD check asks R-devel. Nothing changes users.",
+    "code": ""
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/news/index.html",
+    "id": "unidecr-09923",
+    "dir": "Changelog",
+    "previous_headings": "",
+    "what": "unidecr 0.99.23",
+    "title": "unidecr 0.99.23",
+    "text": "Fix: spectrum several hundred thousand closely spaced data points crash R. deconvolute() now stops message deconvolution need 4.3 GB peak shapes. help deconvolute() vignette longer recommend Spectra::combineSpectra() alone scans whose m/z values differ. vignette shows interpolate onto common axis first.",
+    "code": ""
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/news/index.html",
+    "id": "unidecr-09922",
+    "dir": "Changelog",
+    "previous_headings": "",
+    "what": "unidecr 0.99.22",
+    "title": "unidecr 0.99.22",
+    "text": "deconvolute(cores = ) without OpenMP (Apple’s default compiler macOS) starts one worker per spectrum, cores. , cores stayed idle fewer spectra cores. number threads result’s provenance always 1.",
+    "code": ""
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/news/index.html",
+    "id": "unidecr-09921",
+    "dir": "Changelog",
+    "previous_headings": "",
+    "what": "unidecr 0.99.21",
+    "title": "unidecr 0.99.21",
+    "text": "Fix: Linux, deconvolute(cores = ) longer hangs workers several threads start run threads R session. Fix: results longer change options(OutDec = \",\"); settings reached core without decimals. also stopped writeUniDecConfig(). deconvolute() stops first deconvolution spectrum data points, reports error spectrum instead BiocParallel’s summary. Messages name settings check. UniDec core longer prints console. spectrum UniDec finds masses gives warning number. UniDecParam() rejects settings fail later ignored: infinite values (except mzRange), rawFlag 2 3, variablePw 0, mzBinSize 1 linFlag 2. Scoring many peaks background types 2 5 faster, results. Removed unidecrVersion(), placeholder package set-.",
+    "code": ""
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/news/index.html",
+    "id": "unidecr-09920",
+    "dir": "Changelog",
+    "previous_headings": "",
+    "what": "unidecr 0.99.20",
+    "title": "unidecr 0.99.20",
+    "text": "deconvolute() longer checks removed threads argument; use cores.",
+    "code": ""
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/news/index.html",
+    "id": "unidecr-09919",
+    "dir": "Changelog",
+    "previous_headings": "",
+    "what": "unidecr 0.99.19",
+    "title": "unidecr 0.99.19",
+    "text": "help deconvolute() vignette note deconvolution three times slower Windows Linux computer, FFTW library Rtools built without SIMD.",
+    "code": ""
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/news/index.html",
+    "id": "unidecr-09918",
+    "dir": "Changelog",
+    "previous_headings": "",
+    "what": "unidecr 0.99.18",
+    "title": "unidecr 0.99.18",
+    "text": "deconvolute(cores = ) replaces threads: one number, cores use total (default 1). unidecr splits BiocParallel workers OpenMP threads number spectra, following rule ?deconvolute, records split result’s provenance. BPPARAM now defaults NULL (chosen cores); BPPARAM given user still used, cores divided among workers threads. Passing threads gives error points cores.",
+    "code": ""
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/news/index.html",
+    "id": "unidecr-09917",
+    "dir": "Changelog",
+    "previous_headings": "",
+    "what": "unidecr 0.99.17",
+    "title": "unidecr 0.99.17",
+    "text": "Documentation: README, package help page (?unidecr) DESCRIPTION title description now describe working 1D workflow instead skeleton; README short example.",
+    "code": ""
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/news/index.html",
+    "id": "unidecr-09916",
+    "dir": "Changelog",
+    "previous_headings": "",
+    "what": "unidecr 0.99.16",
+    "title": "unidecr 0.99.16",
+    "text": "UniDec core built OpenMP compiler supports (Apple’s default compiler macOS). deconvolute(threads = ) sets number threads deconvolution spectrum; default one, unidecr always sets count , OpenMP never takes every core . Results number threads. help deconvolute() vignette explain combine threads BPPARAM.",
+    "code": ""
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/news/index.html",
+    "id": "unidecr-09915",
+    "dir": "Changelog",
+    "previous_headings": "",
+    "what": "unidecr 0.99.15",
+    "title": "unidecr 0.99.15",
+    "text": "vendored UniDec core updated newer development commit (b70e46a). header helpers now static inline, unoptimised builds (example -O0) load, configuration reader names charge peak shape psfunz. unidecr now writes psfunz; readUniDecConfig() still reads older keyword zpsfn.",
+    "code": ""
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/news/index.html",
+    "id": "unidecr-09914",
+    "dir": "Changelog",
+    "previous_headings": "",
+    "what": "unidecr 0.99.14",
+    "title": "unidecr 0.99.14",
+    "text": "plotUniDec(object, , panels = ) chooses panels order \"raw\" (new: input spectrum), \"fit\", \"mass\" \"charges\". Without grids (keepGrids = FALSE) default leaves charge state panel message.",
+    "code": ""
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/news/index.html",
+    "id": "unidecr-09913",
+    "dir": "Changelog",
+    "previous_headings": "",
+    "what": "unidecr 0.99.13",
+    "title": "unidecr 0.99.13",
+    "text": "charge state grids UniDecResult stored compressed without loss (single precision, UniDec computes , gzip), 9 times smaller UniDec’s example spectra. help keepGrids gives typical sizes.",
+    "code": ""
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/news/index.html",
+    "id": "unidecr-09912",
+    "dir": "Changelog",
+    "previous_headings": "",
+    "what": "unidecr 0.99.12",
+    "title": "unidecr 0.99.12",
+    "text": "massPeaks(object, spectraVariables = ) adds spectra variables input, sample name, peak table, series samples can deconvolved one call compared (batch mode, UniDec’s MetaUniDec).",
+    "code": ""
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/news/index.html",
+    "id": "unidecr-09911",
+    "dir": "Changelog",
+    "previous_headings": "",
+    "what": "unidecr 0.99.11",
+    "title": "unidecr 0.99.11",
+    "text": "writeUniDecConfig(object, file) writes UniDecParam UniDec configuration file (_conf.dat), settings chosen R can opened UniDec. reads back UniDecParam readUniDecConfig().",
+    "code": ""
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/news/index.html",
+    "id": "unidecr-09910",
+    "dir": "Changelog",
+    "previous_headings": "",
+    "what": "unidecr 0.99.10",
+    "title": "unidecr 0.99.10",
+    "text": "ggplot2 plots results: plotUniDec() (overview: spectrum fit, mass distribution, charge states), plotFit(), plotMassSpectrum(), plotChargeStates() plotMassPeaks(). readUniDecConfig(file, ...) takes settings replace file. UniDec’s GroEL example spectrum settings inst/extdata (groel.txt, groel_conf.dat). vignette now walks deconvolution GroEL.",
+    "code": ""
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/news/index.html",
+    "id": "unidecr-0999",
+    "dir": "Changelog",
+    "previous_headings": "",
+    "what": "unidecr 0.99.9",
+    "title": "unidecr 0.99.9",
+    "text": "preprocessUniDec(object, param) adds UniDec’s preprocessing processing queue Spectra (lazy, addProcessing()). deconvolute() gains preprocess = TRUE; use preprocess = FALSE spectra preprocessed way. deconvolute() warns UniDec preprocessing queued run twice. pickPeaks(object, param) UniDecResult picks scores peaks new peak settings, stored mass distributions grids, without deconvolving .",
+    "code": ""
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/news/index.html",
+    "id": "unidecr-0998",
+    "dir": "Changelog",
+    "previous_headings": "",
+    "what": "unidecr 0.99.8",
+    "title": "unidecr 0.99.8",
+    "text": "Accessors UniDecResult: processedSpectra(), fitted() massSpectra() return Spectra objects (one spectrum per input spectrum, input’s spectra variables); massSpectra(type = \"peaks\") returns picked peaks centroided spectra peak scores peaks variables. massPeaks() returns one DataFrame peaks scores; uniScore(), rSquared() param() return fit statistics parameters. help UniDecParam explains peakThreshold values 1 (noise multiples, UniDec).",
+    "code": ""
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/news/index.html",
+    "id": "unidecr-0997",
+    "dir": "Changelog",
+    "previous_headings": "",
+    "what": "unidecr 0.99.7",
+    "title": "unidecr 0.99.7",
+    "text": "New generic deconvolute(object, param, ...) methods Spectra peaks matrix data frame (columns mz, intensity) UniDecParam. runs UniDec’s 1D workflow spectrum (preprocessing, deconvolution, peak picking scoring), optionally parallel BiocParallel (BPPARAM, default SerialParam()); keepGrids = FALSE drops charge state grids. New result class UniDecResult: input Spectra, UniDecParam, one result per spectrum versions used, length(), spectra(), [ show(). preprocessing now honours smoothMethod backgroundMethod UniDecParam: MsCoreUtils methods take width smoothWidth backgroundWidth.",
+    "code": ""
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/news/index.html",
+    "id": "unidecr-0996",
+    "dir": "Changelog",
+    "previous_headings": "",
+    "what": "unidecr 0.99.6",
+    "title": "unidecr 0.99.6",
+    "text": "New parameter class UniDecParam (extends ProtGenerics’ Param) -name constructor, validity checks grouped show() method. holds every setting 1D UniDec workflow: preprocessing, deconvolution peak picking, Python UniDec’s defaults. Everyday settings descriptive names (chargeRange, massRange, peakWidth, …); expert settings keep UniDec’s keyword camelCase. help page lists UniDec keyword every setting. readUniDecConfig() reads UniDec configuration file UniDecParam; stops ion mobility, charge detection, isotope mode double deconvolution.",
+    "code": ""
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/news/index.html",
+    "id": "unidecr-0995",
+    "dir": "Changelog",
+    "previous_headings": "",
+    "what": "unidecr 0.99.5",
+    "title": "unidecr 0.99.5",
+    "text": "Internal peak picking .pickPeaks() method argument: \"unidec\" (default) port Python UniDec’s peakdetect(); \"localMaxima\" peak picking Spectra::pickPeaks() (MsCoreUtils localMaxima(), noise() refineCentroids()). Port Python UniDec’s peak normalisation, FWHM (peaks_error_FWHM()) DScore/UniScore (dscore()): .normalizePeaks(), .peaksFwhm(), .scorePeaks(). Peaks picking method scored way. .runUniDecCore() also returns charge states m/z mass grids per charge state, scores need. .runUniDec() runs whole workflow raw spectrum: preprocessing, deconvolution, peak picking scores. .preprocessUniDec() now also runs peak detection negative reductionpercent; isotope mode left preprocessing port. Two parity references UniDec’s example data, ADH GroEL HCD, preprocessing variant peak detection. pipeline parity test runs five spectra. Unit tests ported UniDec’s tests/test_tools_peaks.py.",
+    "code": ""
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/news/index.html",
+    "id": "unidecr-0994",
+    "dir": "Changelog",
+    "previous_headings": "",
+    "what": "unidecr 0.99.4",
+    "title": "unidecr 0.99.4",
+    "text": ".preprocessUniDec() now runs every step Python UniDec’s tools.dataprep() except peak detection (negative reductionpercent) isotope mode: smash windows, detector efficiency correction, Gaussian smoothing, linearisation (linflag 0 4), background subtypes 4 (polynomial) 5 (Savitzky-Golay) data reduction. Smoothing background subtraction take method argument: UniDec method default; MsCoreUtils’ moving average, weighted moving average Savitzky-Golay smoothers SNIP, TopHat, ConvexHull median baselines offered alternatives. make_references.py --prep writes 16 extra preprocessing references tests/testthat/ref/prep/, switching one setting (combination) GroEL spectrum; match Python UniDec 1e-9. Unit tests ported UniDec’s tests/test_tools_preprocessing.py.",
+    "code": ""
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/news/index.html",
+    "id": "unidecr-0993",
+    "dir": "Changelog",
+    "previous_headings": "",
+    "what": "unidecr 0.99.3",
+    "title": "unidecr 0.99.3",
+    "text": "Internal preprocessing .preprocessUniDec(), port Python UniDec’s tools.dataprep() steps parity spectra use: m/z crop, background subtraction (UniDec subtypes 0 3), normalisation, intensity threshold, removal inner zeros merging duplicate m/z. Settings steps ported yet stop error. preprocessing parity test now runs matches Python UniDec exactly GroEL, BSA POPC nanodisc. make_references.py writes raw preprocessed spectra 17 significant digits (full double precision); reference files regenerated accordingly. New dependency: MsCoreUtils.",
+    "code": ""
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/news/index.html",
+    "id": "unidecr-0992",
+    "dir": "Changelog",
+    "previous_headings": "",
+    "what": "unidecr 0.99.2",
+    "title": "unidecr 0.99.2",
+    "text": "vendored UniDec 1D core src/unidec/ now compiled package (-DUNIDEC_R -DUNIDEC_NO_HDF5, linked FFTW). pinned development commit UniDec public release contains changes needs. Internal binding .runUniDecCore() runs deconvolution core preprocessed spectrum UniDec configuration file list keywords. core parity test Python UniDec now runs (GroEL, BSA, POPC nanodisc) compares masses shared axis. Object files longer left source tarballs built Windows (cleanup.win, .Rbuildignore).",
+    "code": ""
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/news/index.html",
+    "id": "unidecr-0991",
+    "dir": "Changelog",
+    "previous_headings": "",
+    "what": "unidecr 0.99.1",
+    "title": "unidecr 0.99.1",
+    "text": "Package website: _pkgdown.yml GitHub Actions workflow builds reference manual, vignette NEWS pkgdown. Link single-precision FFTW library: configure script finds via pkg-config Linux macOS, Rtools supplies Windows. New probe fftwVersion() returns linked FFTW version. GitHub Actions: R CMD check R-devel Linux, macOS Windows.",
+    "code": ""
+  },
+  {
+    "path": "https://infinity-a11y.github.io/unidecr/news/index.html",
+    "id": "unidecr-0990",
+    "dir": "Changelog",
+    "previous_headings": "",
+    "what": "unidecr 0.99.0",
+    "title": "unidecr 0.99.0",
+    "text": "Initial package skeleton: DESCRIPTION, documentation, CITATION, vignette, tests Rcpp stub (unidecrVersion()) verifies compiled-code toolchain. UniDec sources included yet.",
+    "code": ""
+  }
+]

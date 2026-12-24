@@ -1,0 +1,9 @@
+pandoc: 3.8.3
+pkgdown: 2.2.1
+pkgdown_sha: ~
+articles:
+  unidecr: unidecr.html
+last_built: 2026-12-24T18:37Z
+urls:
+  reference: https://infinity-a11y.github.io/unidecr/reference
+  article: https://infinity-a11y.github.io/unidecr/articles
