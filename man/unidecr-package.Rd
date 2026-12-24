@@ -16,6 +16,23 @@ The main entry point is \code{\link[=deconvolute]{deconvolute()}}, which runs pr
 deconvolution, peak picking and scoring with the settings in a
 \link{UniDecParam} object and returns a \link{UniDecResult}. \code{\link[=plotUniDec]{plotUniDec()}}
 plots the results. See \code{vignette("unidecr")} for a worked example.
+
+Functions by step:
+\itemize{
+\item Before deconvolution: \code{\link[=combineScans]{combineScans()}} sums the scans of each
+sample, \code{\link[=preprocessUniDec]{preprocessUniDec()}} shows the preprocessing on its own.
+\item Settings: \code{\link[=UniDecParam]{UniDecParam()}}, \code{\link[=presetUniDecParam]{presetUniDecParam()}},
+\code{\link[=suggestPeakWidth]{suggestPeakWidth()}}, and \code{\link[=readUniDecConfig]{readUniDecConfig()}} and
+\code{\link[=writeUniDecConfig]{writeUniDecConfig()}} for UniDec's configuration files.
+\item Results: \code{\link[=massPeaks]{massPeaks()}}, \code{\link[=massSpectra]{massSpectra()}} and the other accessors of
+\link{UniDecResult}.
+\item Interpretation: \code{\link[=matchSpecies]{matchSpecies()}} names the peaks, \code{\link[=matchShifts]{matchShifts()}}
+explains the distances between them.
+\item Several samples: \link[=quantify,UniDecResult-method]{quantify()}
+compares species across samples.
+\item Plots: \code{\link[=plotUniDec]{plotUniDec()}} and its single panels, \code{\link[=plotChargeLadder]{plotChargeLadder()}},
+\code{\link[=plotStacked]{plotStacked()}}.
+}
 }
 \section{UniDec attribution}{
 

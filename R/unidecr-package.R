@@ -10,6 +10,22 @@
 #' [UniDecParam] object and returns a [UniDecResult]. [plotUniDec()]
 #' plots the results. See `vignette("unidecr")` for a worked example.
 #'
+#' Functions by step:
+#'
+#' - Before deconvolution: [combineScans()] sums the scans of each
+#'   sample, [preprocessUniDec()] shows the preprocessing on its own.
+#' - Settings: [UniDecParam()], [presetUniDecParam()],
+#'   [suggestPeakWidth()], and [readUniDecConfig()] and
+#'   [writeUniDecConfig()] for UniDec's configuration files.
+#' - Results: [massPeaks()], [massSpectra()] and the other accessors of
+#'   [UniDecResult].
+#' - Interpretation: [matchSpecies()] names the peaks, [matchShifts()]
+#'   explains the distances between them.
+#' - Several samples: [quantify()][quantify,UniDecResult-method]
+#'   compares species across samples.
+#' - Plots: [plotUniDec()] and its single panels, [plotChargeLadder()],
+#'   [plotStacked()].
+#'
 #' @section UniDec attribution:
 #' UniDec was developed by Michael T. Marty and colleagues. Its C sources
 #' are vendored unmodified under `src/unidec/` and remain under their

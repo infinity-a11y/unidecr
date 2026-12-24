@@ -43,8 +43,8 @@ reference:
       - plotStacked
   - title: Parameters
     desc: >
-      Settings of the UniDec workflow, starting values, and import and export of UniDec
-      configuration files.
+      Settings of the UniDec workflow, starting values, and import and
+      export of UniDec configuration files.
     contents:
       - UniDecParam
       - presetUniDecParam

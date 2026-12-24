@@ -61,6 +61,9 @@
 - `deconvolute()`, `pickPeaks()`, `preprocessUniDec()` and the new
   functions warn about an argument they do not know, such as a misspelt
   one, instead of ignoring it.
+- Documentation: the README and the package help page (`?unidecr`) list
+  the new functions; the vignette also shows `writeUniDecConfig()` and
+  `plotStacked()`.
 
 # unidecr 0.99.22
 
