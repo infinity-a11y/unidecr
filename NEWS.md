@@ -1,3 +1,9 @@
+# unidecr 0.99.24
+
+- The compiled functions can be called only through their registered
+  symbols (`R_forceSymbols()`), as `R CMD check` asks on R-devel. Nothing
+  changes for users.
+
 # unidecr 0.99.23
 
 - Fix: a spectrum with several hundred thousand closely spaced data
