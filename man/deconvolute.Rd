@@ -83,6 +83,11 @@ be off by about 2 Da per charge. It does not change the sign. UniDec
 itself sets the sign from the polarity in the file. A matrix or data
 frame has no polarity, so nothing is checked.
 
+The memory for the deconvolution grows with the square of the density
+of the data points. \code{deconvolute()} stops if a spectrum would need
+more than 4.3 GB for the peak shapes; merge data points with
+\code{mzBinSize} (see \link{UniDecParam}) in that case.
+
 A numeric matrix or data frame with columns \code{mz} and \code{intensity} (or
 any two columns, in that order) is treated as one spectrum.
 }
