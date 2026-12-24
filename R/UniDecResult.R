@@ -427,10 +427,20 @@ setMethod("pickPeaks", "UniDecResult", function(object,
 #' [UniDecParam] object. The result is a [UniDecResult].
 #'
 #' Each spectrum is deconvolved on its own. To deconvolve the sum of
-#' several scans, combine them first, for example with
-#' `Spectra::combineSpectra()`. Any processing steps queued on the
-#' `Spectra` (for example with `Spectra::addProcessing()`) are applied
-#' before UniDec's own preprocessing.
+#' several scans, combine them first. `Spectra::combineSpectra()` does
+#' this for scans with the same m/z values. If the values differ
+#' slightly from scan to scan, as they often do in time-of-flight data,
+#' it keeps nearly all data points of all scans, which makes the
+#' deconvolution slow and can make the fit poor. Interpolate such scans
+#' onto a common m/z axis first; the vignette shows how. Any processing
+#' steps queued on the `Spectra` (for example with
+#' `Spectra::addProcessing()`) are applied before UniDec's own
+#' preprocessing.
+#'
+#' The memory for the deconvolution grows with the square of the density
+#' of the data points. `deconvolute()` stops if a spectrum would need
+#' more than 4.3 GB for the peak shapes; merge data points with
+#' `mzBinSize` (see [UniDecParam]) in that case.
 #'
 #' A numeric matrix or data frame with columns `mz` and `intensity` (or
 #' any two columns, in that order) is treated as one spectrum.

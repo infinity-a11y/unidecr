@@ -192,7 +192,9 @@ flowchart TB
   smoothing, linearisation and background subtraction rather than the
   MsCoreUtils variants.
 - `.runUniDecCore()` (R) checks its arguments and calls `.udRunCore()`
-  (C++, `src/unidec_core.cpp`). The configuration is a UniDec config
+  (C++, `src/unidec_core.cpp`), which stops before the core runs if the
+  spectrum is too dense for the core's peak shape table. The
+  configuration is a UniDec config
   file or a named list of its keywords, written to a temporary file and
   read by UniDec's own `LoadConfig()`; a `UniDecParam` class will later
   produce that list. The vendored core is a development commit pinned
