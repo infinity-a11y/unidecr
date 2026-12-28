@@ -19,7 +19,7 @@ reference:
     desc: >
       Run UniDec on spectra and hold its results.
     contents:
-      - deconvolute
+      - deconvoluteUniDec
       - combineScans
       - UniDecResult
       - preprocessUniDec

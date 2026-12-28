@@ -12,7 +12,7 @@ works on \link[Spectra:Spectra]{Spectra::Spectra} objects or plain m/z and inten
 and integrates with the RforMassSpectrometry ecosystem.
 }
 \details{
-The main entry point is \code{\link[=deconvolute]{deconvolute()}}, which runs preprocessing,
+The main entry point is \code{\link[=deconvoluteUniDec]{deconvoluteUniDec()}}, which runs preprocessing,
 deconvolution, peak picking and scoring with the settings in a
 \link{UniDecParam} object and returns a \link{UniDecResult}. \code{\link[=plotUniDec]{plotUniDec()}}
 plots the results. See \code{vignette("unidecr")} for a worked example.

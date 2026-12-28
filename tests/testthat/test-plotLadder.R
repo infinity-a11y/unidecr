@@ -2,7 +2,7 @@
     x <- .simSpectrum(20000)
     x[, "intensity"] <- x[, "intensity"] +
         0.6 * .simSpectrum(20800)[, "intensity"]
-    deconvolute(x, .simParam(), ...)
+    deconvoluteUniDec(x, .simParam(), ...)
 }
 
 .layerData <- function(p, geom) {
@@ -76,7 +76,7 @@ test_that("ladders handle no peaks, many peaks and negative ions", {
 
 test_that("ladders of the reference spectra explain their peaks", {
     ref <- .readParityRef("groel")
-    r <- deconvolute(ref$raw, readUniDecConfig(ref$config))
+    r <- deconvoluteUniDec(ref$raw, readUniDecConfig(ref$config))
     d <- .layerData(plotChargeLadder(r, style = "spectrum"),
         "GeomPoint")[[1L]]
     ## 801 kDa GroEL; its strongest charge state is the base peak.
@@ -87,7 +87,7 @@ test_that("ladders of the reference spectra explain their peaks", {
 test_that("plotStacked() draws one line per spectrum, first on top", {
     sp <- .simSpectra(c(20000, 18000))
     sp$sample <- c("apo", "bound")
-    r <- deconvolute(sp, .simParam())
+    r <- deconvoluteUniDec(sp, .simParam())
     for (type in c("mass", "mz")) {
         p <- plotStacked(r, type = type, labels = "sample")
         b <- ggplot2::ggplot_build(p)
@@ -112,7 +112,7 @@ test_that("plotStacked() can keep the intensities between spectra", {
     sd <- S4Vectors::DataFrame(msLevel = c(1L, 1L))
     sd$mz <- list(x[, "mz"], x[, "mz"])
     sd$intensity <- list(x[, "intensity"], x[, "intensity"] / 2)
-    r <- deconvolute(Spectra::Spectra(sd),
+    r <- deconvoluteUniDec(Spectra::Spectra(sd),
         .simParam(normalizeData = FALSE))
     d <- ggplot2::ggplot_build(plotStacked(r, type = "mz",
         normalize = FALSE))$data[[1L]]
@@ -124,8 +124,8 @@ test_that("a blank does not widen the axis of plotStacked()", {
     sp <- .simSpectra(c(20000, 18000))
     blank <- .simSpectra(20000)
     blank$intensity <- list(numeric(length(blank$mz[[1L]])))
-    a <- deconvolute(sp, .simParam())
-    expect_warning(b <- deconvolute(c(sp, blank), .simParam()),
+    a <- deconvoluteUniDec(sp, .simParam())
+    expect_warning(b <- deconvoluteUniDec(c(sp, blank), .simParam()),
         "no masses")
     for (type in c("mass", "mz")) {
         x <- function(r) range(plotStacked(r, type = type)$data$x)
@@ -135,7 +135,7 @@ test_that("a blank does not widen the axis of plotStacked()", {
 })
 
 test_that("plotStacked() checks its input", {
-    r <- deconvolute(.simSpectra(), .simParam())
+    r <- deconvoluteUniDec(.simSpectra(), .simParam())
     expect_error(plotStacked(list()), "UniDecResult")
     expect_error(plotStacked(r, labels = "sample"), "spectra variable")
     expect_error(plotStacked(r, labels = c("a", "b", "c")), "one label")

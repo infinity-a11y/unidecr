@@ -92,8 +92,8 @@ test_that("FUN = 'mean' divides by all scans of the sample", {
     avg <- .peaks(combineScans(sp, f = rep(1, 3), FUN = "mean"))
     expect_equal(avg[, "intensity"], total[, "intensity"] / 3)
     p <- .simParam()
-    expect_equal(massPeaks(deconvolute(total, p)),
-        massPeaks(deconvolute(avg, p)), tolerance = 1e-5)
+    expect_equal(massPeaks(deconvoluteUniDec(total, p)),
+        massPeaks(deconvoluteUniDec(avg, p)), tolerance = 1e-5)
 })
 
 test_that("samples keep their order and constant spectra variables", {
@@ -194,9 +194,9 @@ test_that("queued processing steps run on the scans", {
         2 * .peaks(combineScans(sp, f = sp$sample))[, 2L])
 })
 
-test_that("deconvolute() takes the combined spectra", {
+test_that("deconvoluteUniDec() takes the combined spectra", {
     sp <- c(.simScans(), .simScans(c(0.2, 0.4), 18000, sample = "B"))
-    res <- deconvolute(combineScans(sp, f = sp$sample), .simParam())
+    res <- deconvoluteUniDec(combineScans(sp, f = sp$sample), .simParam())
     pk <- massPeaks(res, spectraVariables = "sample")
     top <- pk[pk$height == ave(pk$height, pk$sample, FUN = max), ]
     expect_identical(top$sample, c("A", "B"))

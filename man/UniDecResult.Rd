@@ -85,7 +85,7 @@ See section \emph{Accessors}. \code{UniDecResult()} returns an empty
 \code{UniDecResult}.
 }
 \description{
-A \code{UniDecResult} holds the result of \code{\link[=deconvolute]{deconvolute()}}: the input
+A \code{UniDecResult} holds the result of \code{\link[=deconvoluteUniDec]{deconvoluteUniDec()}}: the input
 spectra (a \link[Spectra:Spectra]{Spectra::Spectra} object), the \link{UniDecParam} used, and
 UniDec's result for each spectrum. The result of one spectrum is its
 preprocessed spectrum, the deconvolved mass distribution, the fitted
@@ -206,7 +206,7 @@ spectrum again with the peak settings of \code{param} (\code{peakMethod},
 mass distributions and grids, without running the deconvolution
 again. All other settings of
 \code{param} must equal those of \code{param(object)}; to change them, run
-\code{\link[=deconvolute]{deconvolute()}} again. The result stores \code{param}. This needs the
+\code{\link[=deconvoluteUniDec]{deconvoluteUniDec()}} again. The result stores \code{param}. This needs the
 charge state grids, so it fails on results made with
 \code{keepGrids = FALSE}. Matches from \code{\link[=matchSpecies]{matchSpecies()}} are dropped; match
 the new peaks again.
@@ -220,7 +220,7 @@ mz <- seq(900, 2200, by = 0.5)
 centres <- (20000 + 10:20 * 1.007276467) / 10:20
 intensity <- rowSums(sapply(centres, function(m)
     exp(-(mz - m)^2 / (2 * 1.5^2))))
-res <- deconvolute(cbind(mz = mz, intensity = intensity),
+res <- deconvoluteUniDec(cbind(mz = mz, intensity = intensity),
     UniDecParam(chargeRange = c(5, 30), massRange = c(10000, 30000)))
 
 massPeaks(res)
@@ -237,5 +237,5 @@ Spectra::peaksData(pk, columns = Spectra::peaksVariables(pk))[[1L]]
 
 }
 \seealso{
-\code{\link[=deconvolute]{deconvolute()}}, \code{\link[=UniDecParam]{UniDecParam()}}, \code{\link[=matchSpecies]{matchSpecies()}}
+\code{\link[=deconvoluteUniDec]{deconvoluteUniDec()}}, \code{\link[=UniDecParam]{UniDecParam()}}, \code{\link[=matchSpecies]{matchSpecies()}}
 }

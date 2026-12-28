@@ -146,7 +146,7 @@ sps <- S4Vectors::DataFrame(msLevel = rep(1L, 3), ligand = c(0, 5, 20))
 sps$mz <- rep(list(mz), 3)
 sps$intensity <- lapply(bound, function(b)
     (1 - b) * series(20000) + b * series(20500))
-res <- deconvolute(Spectra::Spectra(sps), UniDecParam(
+res <- deconvoluteUniDec(Spectra::Spectra(sps), UniDecParam(
     chargeRange = c(5, 30), massRange = c(15000, 25000),
     peakWindow = 200), keepGrids = FALSE)
 

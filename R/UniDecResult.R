@@ -1,4 +1,4 @@
-## The result of deconvolute(): the input spectra, the parameters and one
+## The result of deconvoluteUniDec(): the input spectra, the parameters and one
 ## UniDec result per spectrum.
 
 ## Source of the vendored UniDec code (src/unidec/UPSTREAM). Update it
@@ -14,7 +14,7 @@
 #' UniDec results
 #'
 #' @description
-#' A `UniDecResult` holds the result of [deconvolute()]: the input
+#' A `UniDecResult` holds the result of [deconvoluteUniDec()]: the input
 #' spectra (a [Spectra::Spectra] object), the [UniDecParam] used, and
 #' UniDec's result for each spectrum. The result of one spectrum is its
 #' preprocessed spectrum, the deconvolved mass distribution, the fitted
@@ -108,7 +108,7 @@
 #' mass distributions and grids, without running the deconvolution
 #' again. All other settings of
 #' `param` must equal those of `param(object)`; to change them, run
-#' [deconvolute()] again. The result stores `param`. This needs the
+#' [deconvoluteUniDec()] again. The result stores `param`. This needs the
 #' charge state grids, so it fails on results made with
 #' `keepGrids = FALSE`. Matches from [matchSpecies()] are dropped; match
 #' the new peaks again.
@@ -133,7 +133,7 @@
 #' @return See section *Accessors*. `UniDecResult()` returns an empty
 #'     `UniDecResult`.
 #'
-#' @seealso [deconvolute()], [UniDecParam()], [matchSpecies()]
+#' @seealso [deconvoluteUniDec()], [UniDecParam()], [matchSpecies()]
 #'
 #' @examples
 #' UniDecResult()
@@ -143,7 +143,7 @@
 #' centres <- (20000 + 10:20 * 1.007276467) / 10:20
 #' intensity <- rowSums(sapply(centres, function(m)
 #'     exp(-(mz - m)^2 / (2 * 1.5^2))))
-#' res <- deconvolute(cbind(mz = mz, intensity = intensity),
+#' res <- deconvoluteUniDec(cbind(mz = mz, intensity = intensity),
 #'     UniDecParam(chargeRange = c(5, 30), massRange = c(10000, 30000)))
 #'
 #' massPeaks(res)
@@ -387,7 +387,7 @@ setMethod("pickPeaks", "UniDecResult", function(object,
     if (!all(same))
         stop(fun, " can change only the peak settings; these ",
             "differ: ", paste(fixed[!same], collapse = ", "),
-            ". Run deconvolute() again instead.")
+            ". Run deconvoluteUniDec() again instead.")
     invisible(TRUE)
 }
 
@@ -395,7 +395,8 @@ setMethod("pickPeaks", "UniDecResult", function(object,
 .repickOne <- function(r, i, config, param) {
     if (!length(r$mzgrid) || !length(r$massgrid))
         stop("spectrum ", i, ": the charge state grids were not kept ",
-            "(keepGrids = FALSE); run deconvolute() again", call. = FALSE)
+            "(keepGrids = FALSE); run deconvoluteUniDec() again",
+            call. = FALSE)
     core <- list(mass = data.frame(mass = r$mass[, "mass"],
             intensity = r$mass[, "intensity"]),
         fit = r$fit, charges = r$charges, mzgrid = .unpackGrid(r$mzgrid),
@@ -470,7 +471,7 @@ setMethod("pickPeaks", "UniDecResult", function(object,
 #' Deconvolve spectra with UniDec
 #'
 #' @description
-#' `deconvolute()` runs UniDec's 1D workflow on each spectrum:
+#' `deconvoluteUniDec()` runs UniDec's 1D workflow on each spectrum:
 #' preprocessing, deconvolution of the charge states into a mass
 #' distribution, peak picking and scoring. All settings come from a
 #' [UniDecParam] object. The result is a [UniDecResult].
@@ -482,14 +483,14 @@ setMethod("pickPeaks", "UniDecResult", function(object,
 #' preprocessing.
 #'
 #' If the spectra variable `polarity` is set (0 negative, 1 positive),
-#' `deconvolute()` checks it against the sign of the parameter
+#' `deconvoluteUniDec()` checks it against the sign of the parameter
 #' `adductMass` and warns if they disagree, because every mass would then
 #' be off by about 2 Da per charge. It does not change the sign. UniDec
 #' itself sets the sign from the polarity in the file. A matrix or data
 #' frame has no polarity, so nothing is checked.
 #'
 #' The memory for the deconvolution grows with the square of the density
-#' of the data points. `deconvolute()` stops if a spectrum would need
+#' of the data points. `deconvoluteUniDec()` stops if a spectrum would need
 #' more than 4.3 GB for the peak shapes; merge data points with
 #' `mzBinSize` (see [UniDecParam]) in that case.
 #'
@@ -530,8 +531,6 @@ setMethod("pickPeaks", "UniDecResult", function(object,
 #'     yourself, for example on a cluster; each worker then gets
 #'     `cores` divided by the number of workers as threads (at least
 #'     one; always one without OpenMP).
-#'
-#' @param ... not used; a further argument gives a warning.
 #'
 #' @return A [UniDecResult].
 #'
@@ -579,7 +578,6 @@ setMethod("pickPeaks", "UniDecResult", function(object,
 #'
 #' @seealso [UniDecParam()], [readUniDecConfig()], [UniDecResult]
 #'
-#'
 #' @examples
 #' ## A simulated spectrum of a 20 kDa protein with charges 10 to 20.
 #' mz <- seq(900, 2200, by = 0.5)
@@ -589,21 +587,22 @@ setMethod("pickPeaks", "UniDecResult", function(object,
 #' x <- cbind(mz = mz, intensity = intensity)
 #'
 #' p <- UniDecParam(chargeRange = c(5, 30), massRange = c(10000, 30000))
-#' res <- deconvolute(x, p)
+#' res <- deconvoluteUniDec(x, p)
 #' res
-#'
-#' @name deconvolute
-NULL
-
-#' @rdname deconvolute
 #'
 #' @importFrom BiocParallel bpmapply
 #'
 #' @importMethodsFrom ProtGenerics peaksData
-setMethod("deconvolute", c("Spectra", "UniDecParam"), function(object,
-    param, preprocess = TRUE, keepGrids = TRUE, cores = 1L,
-    BPPARAM = NULL, ...) {
-    chkDots(...)
+#'
+#' @export
+deconvoluteUniDec <- function(object, param, preprocess = TRUE,
+    keepGrids = TRUE, cores = 1L, BPPARAM = NULL) {
+    if (!inherits(object, c("Spectra", "matrix", "data.frame")))
+        stop("'object' must be a Spectra object, a matrix or a data frame")
+    if (!inherits(param, "UniDecParam"))
+        stop("'param' must be a UniDecParam object")
+    if (!inherits(object, "Spectra"))
+        object <- .asOneSpectrum(object)
     .checkFlag(preprocess, "preprocess")
     .checkFlag(keepGrids, "keepGrids")
     cores <- .checkCount(cores, "cores")
@@ -631,21 +630,7 @@ setMethod("deconvolute", c("Spectra", "UniDecParam"), function(object,
     pv[c("workers", "threads")] <- list(sp$workers, sp$threads)
     new("UniDecResult", spectra = object, param = param, results = res,
         provenance = pv)
-})
-
-#' @rdname deconvolute
-setMethod("deconvolute", c("matrix", "UniDecParam"), function(object,
-    param, ...) {
-    object <- .asOneSpectrum(object)
-    deconvolute(object, param, ...)
-})
-
-#' @rdname deconvolute
-setMethod("deconvolute", c("data.frame", "UniDecParam"), function(object,
-    param, ...) {
-    object <- .asOneSpectrum(object)
-    deconvolute(object, param, ...)
-})
+}
 
 ## Stop before the first deconvolution if a spectrum has no data points.
 .checkNotEmpty <- function(pks) {
@@ -702,7 +687,7 @@ setMethod("deconvolute", c("data.frame", "UniDecParam"), function(object,
 }
 
 ## Workers and threads per worker for `n` spectra on `cores` cores (the
-## rule in ?deconvolute). Without OpenMP (`openmp = FALSE`) threads do
+## rule in ?deconvoluteUniDec). Without OpenMP (`openmp = FALSE`) threads do
 ## nothing, so only workers can use the cores.
 .splitWorkers <- function(n, cores, openmp = .ompAvailable()) {
     if (!openmp)

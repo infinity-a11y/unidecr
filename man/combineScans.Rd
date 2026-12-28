@@ -37,7 +37,7 @@ empty spectrum.
 }
 \description{
 \code{combineScans()} sums (or averages) the scans of each sample in a
-\link[Spectra:Spectra]{Spectra::Spectra} object, so that \code{\link[=deconvolute]{deconvolute()}} gets one spectrum
+\link[Spectra:Spectra]{Spectra::Spectra} object, so that \code{\link[=deconvoluteUniDec]{deconvoluteUniDec()}} gets one spectrum
 per sample. The scans do not need to share their m/z values, as is
 the case for time-of-flight data whose m/z values change from scan to
 scan or whose zero intensities were left out: every scan is first put
@@ -67,7 +67,7 @@ Outside its m/z range a scan counts as zero. Between two data points
 it is interpolated, however far apart they are. Files that leave out
 zero intensities must therefore keep the zeros next to the signal.
 Scans without at least two different m/z values add nothing; missing
-or infinite values are an error, as in \code{\link[=deconvolute]{deconvolute()}}.
+or infinite values are an error, as in \code{\link[=deconvoluteUniDec]{deconvoluteUniDec()}}.
 
 Processing steps queued on \code{object} are applied to each scan before
 the scans are combined. Run \code{\link[=preprocessUniDec]{preprocessUniDec()}} after
@@ -94,7 +94,7 @@ sps <- combineScans(sp, f = sp$sample)
 sps$sample
 
 p <- UniDecParam(chargeRange = c(5, 30), massRange = c(10000, 30000))
-massPeaks(deconvolute(sps, p), spectraVariables = "sample")
+massPeaks(deconvoluteUniDec(sps, p), spectraVariables = "sample")
 
 ## Only a part of the run, on an even m/z axis:
 part <- Spectra::filterRt(sp, c(2, 5))
@@ -102,5 +102,5 @@ combineScans(part, f = part$sample, mzBinSize = 0.25)
 
 }
 \seealso{
-\code{\link[=deconvolute]{deconvolute()}}
+\code{\link[=deconvoluteUniDec]{deconvoluteUniDec()}}
 }

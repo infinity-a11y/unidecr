@@ -147,7 +147,7 @@
 #' - `adductMass`: `numeric(1)`, mass of the charge carrier (Da).
 #'   Default 1.007276467 (a proton gained, positive mode). For negative
 #'   mode, where ions have lost protons, set it to -1.007276467.
-#'   [deconvolute()] warns if its sign does not fit the polarity stored
+#'   [deconvoluteUniDec()] warns if its sign does not fit the polarity stored
 #'   in the spectra; it never changes the sign itself.
 #'
 #' Expert settings, with UniDec's defaults: `zzSig` (1, charge

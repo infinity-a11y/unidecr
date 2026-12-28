@@ -67,7 +67,7 @@ mz <- seq(900, 2200, by = 0.5)
 ladder <- function(mass) rowSums(sapply(10:20, function(z)
     exp(-(mz - mass / z - 1.007276467)^2 / (2 * 1.5^2))))
 x <- cbind(mz = mz, intensity = ladder(20000) + 0.6 * ladder(20800))
-res <- deconvolute(x, UniDecParam(chargeRange = c(5, 30),
+res <- deconvoluteUniDec(x, UniDecParam(chargeRange = c(5, 30),
     massRange = c(10000, 30000)))
 
 massPeaks(res)$mass

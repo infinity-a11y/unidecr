@@ -16,7 +16,7 @@
 #' `peakWidth` is the setting of [UniDecParam()] that most easily leads
 #' to a wrong mass. `suggestPeakWidth()` estimates it from the data, as
 #' UniDec's automatic peak width does, and checks whether the estimate
-#' can be trusted. It only suggests: [deconvolute()] never uses the
+#' can be trusted. It only suggests: [deconvoluteUniDec()] never uses the
 #' result unless you pass it on.
 #'
 #' @details
@@ -57,7 +57,7 @@
 #'
 #' @param object a [Spectra::Spectra] object with profile data, or one
 #'     spectrum as a matrix or data frame with columns `mz` and
-#'     `intensity`, as for [deconvolute()].
+#'     `intensity`, as for [deconvoluteUniDec()].
 #'
 #' @param param a [UniDecParam]; only its preprocessing settings are
 #'     used.
@@ -99,7 +99,7 @@
 #'     chargeRange = c(50, 90), massRange = c(1e5, 2e6),
 #'     massBinSize = 100, peakWindow = 50000,
 #'     peakWidth = s$peakWidth, peakShape = s$peakShape)
-#' massPeaks(deconvolute(raw, p))[, c("mass", "dScore")]
+#' massPeaks(deconvoluteUniDec(raw, p))[, c("mass", "dScore")]
 #'
 #' @name suggestPeakWidth
 NULL

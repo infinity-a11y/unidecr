@@ -2,11 +2,11 @@
 
 - New function `combineScans(object, f, mzBinSize, FUN)` sums or averages
   the scans of each sample of a `Spectra` into one spectrum for
-  `deconvolute()`, by default one per file. Scans whose m/z values differ
+  `deconvoluteUniDec()`, by default one per file. Scans whose m/z values differ
   (time-of-flight data) are interpolated onto a common m/z axis, as
   UniDec does for mzML files. Scans of different polarity or MS level
   in one sample are an error.
-- The vignette and the help of `deconvolute()` recommend `combineScans()`
+- The vignette and the help of `deconvoluteUniDec()` recommend `combineScans()`
   for summing scans instead of `Spectra::combineSpectra()`, which does
   not suit profile scans with different m/z values.
 - `quantify()` compares samples: it picks peaks once on the summed mass
@@ -18,7 +18,7 @@
   window, and all normalisations of UniDec are available. It works on
   results made with `keepGrids = FALSE`.
 - New dependency: SummarizedExperiment.
-- `deconvolute()` warns if the polarity stored in the spectra and the
+- `deconvoluteUniDec()` warns if the polarity stored in the spectra and the
   sign of `adductMass` disagree. Before, negative-mode spectra gave
   masses about 2 Da per charge too low with the default settings,
   without a notice. The sign is never changed for you.
@@ -36,7 +36,7 @@
   from the data, as UniDec's automatic peak width does, and checks the
   estimate. If the tallest peak cannot be fitted well, or the tall peaks
   have very different widths, it suggests nothing, warns, and reports
-  the widths it measured. `deconvolute()` never uses the estimate by
+  the widths it measured. `deconvoluteUniDec()` never uses the estimate by
   itself.
 - `presetUniDecParam()` returns UniDec's starting settings for
   low-resolution native, high-resolution native and nanodisc spectra.
@@ -58,12 +58,20 @@
   given in `labels`.
 - New `plotStacked()`: the mass distributions or m/z spectra of a series
   above each other on one axis.
-- `deconvolute()`, `pickPeaks()`, `preprocessUniDec()` and the new
-  functions warn about an argument they do not know, such as a misspelt
-  one, instead of ignoring it.
+- `pickPeaks()`, `preprocessUniDec()` and the new functions warn about
+  an argument they do not know, such as a misspelt one, instead of
+  ignoring it.
 - Documentation: the README and the package help page (`?unidecr`) list
   the new functions; the vignette also shows `writeUniDecConfig()` and
   `plotStacked()`.
+
+# unidecr 0.99.25
+
+- `deconvolute()` is now `deconvoluteUniDec()`, so that it no longer has
+  the same name as the function in the granulator package. It is a plain
+  function instead of an S4 generic and takes the same input as before:
+  a `Spectra` object, a matrix or a data frame. An unknown argument is
+  now an error; before, it was ignored.
 
 # unidecr 0.99.24
 
