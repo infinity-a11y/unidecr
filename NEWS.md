@@ -65,6 +65,12 @@
   the new functions; the vignette also shows `writeUniDecConfig()` and
   `plotStacked()`.
 
+# unidecr 0.99.28
+
+- Fix: the package can be installed on Windows on ARM again. The faster
+  `exp()` and `log()` of 0.99.27 are now used only on 64-bit Intel and
+  AMD Windows; on ARM, R's compiler already uses those of Windows.
+
 # unidecr 0.99.27
 
 - Deconvolution is faster on Windows: the core now uses the `exp()` and
