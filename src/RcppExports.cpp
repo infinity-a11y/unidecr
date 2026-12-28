@@ -10,16 +10,6 @@ Rcpp::Rostream<true>&  Rcpp::Rcout = Rcpp::Rcpp_cout_get();
 Rcpp::Rostream<false>& Rcpp::Rcerr = Rcpp::Rcpp_cerr_get();
 #endif
 
-// fftwVersion
-std::string fftwVersion();
-RcppExport SEXP _unidecr_fftwVersion() {
-BEGIN_RCPP
-    Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    rcpp_result_gen = Rcpp::wrap(fftwVersion());
-    return rcpp_result_gen;
-END_RCPP
-}
 // ompSetThreads
 int ompSetThreads(int n);
 RcppExport SEXP _unidecr_ompSetThreads(SEXP nSEXP) {
@@ -66,7 +56,6 @@ END_RCPP
 }
 
 static const R_CallMethodDef CallEntries[] = {
-    {"_unidecr_fftwVersion", (DL_FUNC) &_unidecr_fftwVersion, 0},
     {"_unidecr_ompSetThreads", (DL_FUNC) &_unidecr_ompSetThreads, 1},
     {"_unidecr_ompReleaseThreads", (DL_FUNC) &_unidecr_ompReleaseThreads, 0},
     {"_unidecr_ompAvailable", (DL_FUNC) &_unidecr_ompAvailable, 0},

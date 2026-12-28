@@ -23,9 +23,6 @@ if (!requireNamespace("BiocManager", quietly = TRUE)) {
 BiocManager::install("unidecr")
 ```
 
-Building from source requires the single-precision FFTW library; see
-[INSTALL](https://github.com/infinity-a11y/unidecr/blob/main/INSTALL).
-
 ## Example
 
 ```r

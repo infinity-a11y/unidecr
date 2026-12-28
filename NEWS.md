@@ -1,3 +1,11 @@
+# unidecr 0.99.26
+
+- Installing from source no longer needs the FFTW library. UniDec uses it
+  only for DoubleDec, an optional step that unidecr does not offer, so
+  the core is now built without that step. The results are the same.
+- Removed `fftwVersion()`, and the FFTW version from the `provenance` of
+  a result.
+
 # unidecr 0.99.25
 
 - `deconvolute()` is now `deconvoluteUniDec()`, so that it no longer has
