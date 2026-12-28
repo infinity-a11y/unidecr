@@ -1,3 +1,11 @@
+# unidecr 0.99.25
+
+- `deconvolute()` is now `deconvoluteUniDec()`, so that it no longer has
+  the same name as the function in the granulator package. It is a plain
+  function instead of an S4 generic and takes the same input as before:
+  a `Spectra` object, a matrix or a data frame. An unknown argument is
+  now an error; before, it was ignored.
+
 # unidecr 0.99.24
 
 - The compiled functions can be called only through their registered

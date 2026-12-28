@@ -63,7 +63,7 @@ flowchart TB
 
     subgraph api["User entry point"]
         direction TB
-        A1["deconvolute(object, param, ..., BPPARAM)<br/>S4 generic; methods: Spectra, matrix, data.frame"]:::exists
+        A1["deconvoluteUniDec(object, param, ..., BPPARAM)<br/>plain function; Spectra, matrix or data.frame"]:::exists
     end
 
     subgraph params["Parameters"]
@@ -162,7 +162,7 @@ flowchart TB
 
     subgraph future["After the MVP"]
         direction TB
-        F1["deconvolute(MsExperiment, param)<br/>with the cross-sample features"]:::later
+        F1["deconvoluteUniDec(MsExperiment, param)<br/>with the cross-sample features"]:::later
         F2["LC-MS, UniChrom-like"]:::later
         F3["IM-MS"]:::later
         F4["autotune<br/>RunAutotune in C"]:::later
@@ -181,10 +181,12 @@ flowchart TB
 
 ## Notes on the proposed names
 
-- `deconvolute(object, param)` follows the xcms pattern
-  (`findChromPeaks(object, param)`): the parameter class selects the
-  method, which leaves room for other parameter classes later (batch,
-  IM-MS). Alternative: `unidec(object, ...)`.
+- `deconvoluteUniDec(object, param)` takes the data first and all
+  settings in a parameter object, as in xcms
+  (`findChromPeaks(object, param)`). It is a plain function that checks
+  the class of its inputs, not an S4 generic: the package has one
+  deconvolution engine, and a generic called `deconvolute()` would clash
+  with the function of that name in granulator.
 - `peaks()`, `smooth()`, `bin()`, `filterMzRange()` and
   `filterIntensity()` are generics in ProtGenerics. unidecr reuses
   `peaks()` as an accessor. The preprocessing steps stay internal

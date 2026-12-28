@@ -5,7 +5,7 @@
 #' works on [Spectra::Spectra] objects or plain m/z and intensity tables
 #' and integrates with the RforMassSpectrometry ecosystem.
 #'
-#' The main entry point is [deconvolute()], which runs preprocessing,
+#' The main entry point is [deconvoluteUniDec()], which runs preprocessing,
 #' deconvolution, peak picking and scoring with the settings in a
 #' [UniDecParam] object and returns a [UniDecResult]. [plotUniDec()]
 #' plots the results. See `vignette("unidecr")` for a worked example.

@@ -2,7 +2,7 @@ test_that("massPeaks() adds spectra variables such as the sample", {
     sp <- .simSpectra()
     sp$sample <- c("A", "B")
     sp$ligand <- c(0, 10)
-    res <- deconvolute(sp, .simParam())
+    res <- deconvoluteUniDec(sp, .simParam())
     pk <- massPeaks(res, spectraVariables = c("sample", "ligand"))
     expect_identical(colnames(pk)[1:3], c("spectrumIndex", "sample",
         "ligand"))
@@ -15,7 +15,7 @@ test_that("massPeaks() adds spectra variables such as the sample", {
 })
 
 test_that("massPeaks() checks spectraVariables", {
-    res <- deconvolute(.simSpectra(), .simParam())
+    res <- deconvoluteUniDec(.simSpectra(), .simParam())
     expect_error(massPeaks(res, spectraVariables = "nope"), "nope")
     expect_error(massPeaks(res, spectraVariables = 1), "character")
     pk <- massPeaks(res, spectraVariables = "rtime")

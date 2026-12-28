@@ -3,7 +3,7 @@
     centres <- (20000 + 10:20 * 1.007276467) / 10:20
     int <- rowSums(vapply(centres, function(m)
         exp(-(mz - m)^2 / (2 * 1.5^2)), numeric(length(mz))))
-    deconvolute(cbind(mz = mz, intensity = int),
+    deconvoluteUniDec(cbind(mz = mz, intensity = int),
         UniDecParam(chargeRange = c(5, 30), massRange = c(10000, 30000)),
         ...)
 }
