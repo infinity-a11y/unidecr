@@ -12,7 +12,9 @@
 #include <stdio.h>
 #include <math.h>
 #include "udtools.h"
-#include <fftw3.h>
+#ifndef UNIDEC_NO_FFTW
+    #include <fftw3.h>
+#endif
 #include "udio.h"
 
 #ifdef UNIDEC_BUILD_DLL

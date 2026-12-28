@@ -55,6 +55,8 @@ currently holds a development commit of UniDec, copied by hand and
 recorded in `UPSTREAM` with `Mode: manual` and SHA-256 sums. Syncing a
 tag over it needs `--force`; `--check` works as before and still runs
 in CI. Releases and the Bioconductor submission may ship this pin.
+`udcore.c` and `udcore.h` also carry one local change, the build flag
+`-DUNIDEC_NO_FFTW`, which is proposed upstream (see `UPSTREAM`).
 Once a public release tag contains these changes, `src/unidec/` is
 synced from it again and the parity references are regenerated.
 

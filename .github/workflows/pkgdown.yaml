@@ -40,11 +40,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install FFTW
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libfftw3-dev pkg-config
-
       - uses: r-lib/actions/setup-pandoc@v2
 
       ## R-devel, as in R-CMD-check: DESCRIPTION needs R >= 4.7.0.

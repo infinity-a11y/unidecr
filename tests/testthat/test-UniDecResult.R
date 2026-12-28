@@ -35,7 +35,6 @@ test_that("deconvoluteUniDec() finds the mass of a simulated protein", {
     expect_identical(r@param, .simParam())
     expect_identical(r@provenance$unidecr,
         as.character(packageVersion("unidecr")))
-    expect_identical(r@provenance$fftw, fftwVersion())
     expect_output(show(r), "Peaks: 1")
 })
 

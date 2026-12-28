@@ -3,7 +3,6 @@
 export(UniDecParam)
 export(UniDecResult)
 export(deconvoluteUniDec)
-export(fftwVersion)
 export(massPeaks)
 export(massSpectra)
 export(param)

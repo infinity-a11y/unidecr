@@ -14,10 +14,15 @@ refuses to sync without `--force`. In both cases
 `Rscript tools/sync_unidec.R --check` verifies that the files still
 match `UPSTREAM`. Changes to UniDec belong upstream.
 
+The files differ from that commit in one point: `udcore.c` and `udcore.h`
+have the build flag `UNIDEC_NO_FFTW`, which leaves out DoubleDec, the only
+step that needs FFTW. The change is proposed to UniDec as well. Without
+the flag, the code is the same as in UniDec.
+
 The files here remain under UniDec's original copyright and license
 (modified BSD with a citation clause; see `LICENSE`).
 
-These files are compiled into the package: `src/Makevars.in` and
-`src/Makevars.win` list them and build them with `-DUNIDEC_R` (R
-console output and errors instead of printf/exit) and
-`-DUNIDEC_NO_HDF5` (no HDF5). Our bridge to R is `src/unidec_core.cpp`.
+These files are compiled into the package: `src/Makevars` lists
+them and builds them with `-DUNIDEC_R` (R console output and errors
+instead of printf/exit), `-DUNIDEC_NO_HDF5` (no HDF5) and
+`-DUNIDEC_NO_FFTW` (no FFTW). Our bridge to R is `src/unidec_core.cpp`.
