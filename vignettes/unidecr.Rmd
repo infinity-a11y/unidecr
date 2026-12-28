@@ -239,10 +239,6 @@ number of physical cores. To choose the workers yourself, for example
 on a cluster, pass a `BPPARAM`; each worker then gets `cores` divided
 by the number of workers as threads.
 
-On Windows, deconvolution can be slower than on Linux on the same
-computer: on one laptop, UniDec's BSA example spectrum took 4.4 s
-against 1.2 s. The results are the same.
-
 # Several samples {#samples}
 
 A series of samples, such as a titration, is deconvolved in one call:

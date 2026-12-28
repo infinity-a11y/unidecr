@@ -13,9 +13,9 @@
   function instead of an S4 generic and takes the same input as before:
   a `Spectra` object, a matrix or a data frame. An unknown argument is
   now an error; before, it was ignored.
-- The help and the vignette no longer give the FFTW library as the reason
-  for slower runs on Windows. The settings that unidecr supports never
-  call FFTW, so it cannot be the cause.
+- Removed the note on slower runs on Windows from the help and the
+  vignette. It named the FFTW library as the reason, but the settings
+  that unidecr supports never call FFTW.
 
 # unidecr 0.99.24
 
