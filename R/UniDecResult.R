@@ -564,11 +564,9 @@ setMethod("pickPeaks", "UniDecResult", function(object,
 #' hundreds of spectra, `keepGrids = FALSE` also reduces the data the
 #' workers send back.
 #'
-#' On Windows, the FFTW library that comes with Rtools is built without
-#' SIMD instructions (SSE/AVX), so the deconvolution core runs about
-#' three times slower than on Linux on the same computer (measured on
-#' one laptop: 4.4 s against 1.2 s for the BSA example spectrum). The
-#' results are the same.
+#' On Windows, the deconvolution core can run slower than on Linux on the
+#' same computer (measured on one laptop: 4.4 s against 1.2 s for the BSA
+#' example spectrum). The results are the same.
 #'
 #' @references Marty MT, Baldwin AJ, Marklund EG, Hochberg GKA, Benesch
 #'     JLP, Robinson CV (2015). Bayesian deconvolution of mass and ion
