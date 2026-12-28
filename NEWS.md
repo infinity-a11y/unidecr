@@ -2,8 +2,9 @@
 
 - Deconvolution is faster on Windows: the core now uses the `exp()` and
   `log()` functions of Windows instead of the slower ones that Rtools
-  links into packages. On one laptop, the core took 2.7 times less time
-  for the BSA example spectrum.
+  links into packages. On one laptop, `deconvoluteUniDec()` took 1.1 s
+  instead of 2.9 s for UniDec's BSA example spectrum and 1.0 s instead
+  of 1.6 s for ADH.
 
 # unidecr 0.99.26
 
