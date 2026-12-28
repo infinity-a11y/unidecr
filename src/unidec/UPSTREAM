@@ -14,8 +14,9 @@ Local changes: udcore.c and udcore.h have the build flag
     code that needs FFTW. Without the flag the code is that of b70e46a.
     Proposed to UniDec as well.
 Script: none (files as at b70e46a except for the local changes, checked
-    against the blob hashes of that commit; the file list of tools/sync_unidec.R plus udcompat.h,
-    which udstruct.h and udtools.h include)
+    against the blob hashes of that commit; the file list of
+    tools/sync_unidec.R plus udcompat.h, which udstruct.h and udtools.h
+    include)
 Files: 
  6a8f8cf5c6958121ee23a1f0b6e9754131ad376ca4b387691cf0fe40344e2f74  udmain.c
  116c4d6214f8ffe5a2c6b93388039042b1ed20bd85953ca8575889b87795f35e  udmain.h
