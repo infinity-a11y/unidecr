@@ -23,9 +23,6 @@ if (!requireNamespace("BiocManager", quietly = TRUE)) {
 BiocManager::install("unidecr")
 ```
 
-Building from source requires the single-precision FFTW library; see
-[INSTALL](https://github.com/infinity-a11y/unidecr/blob/main/INSTALL).
-
 ## Example
 
 ```r
@@ -34,7 +31,7 @@ file <- system.file("extdata", "groel.txt", package = "unidecr")
 raw <- read.delim(file, skip = 7)
 p <- readUniDecConfig(
     system.file("extdata", "groel_conf.dat", package = "unidecr"))
-res <- deconvolute(raw, p)
+res <- deconvoluteUniDec(raw, p)
 massPeaks(res)
 plotUniDec(res)
 ```

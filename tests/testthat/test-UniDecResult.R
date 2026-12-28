@@ -11,14 +11,14 @@ test_that("validity checks one result per spectrum", {
     r <- UniDecResult()
     r@results <- list(list())
     expect_error(validObject(r), "one element per spectrum")
-    r <- deconvolute(.simSpectrum(), .simParam())
+    r <- deconvoluteUniDec(.simSpectrum(), .simParam())
     r@results[[1L]]$fit <- NULL
     expect_error(validObject(r), "each element of 'results'")
 })
 
-test_that("deconvolute() finds the mass of a simulated protein", {
+test_that("deconvoluteUniDec() finds the mass of a simulated protein", {
     x <- .simSpectrum()
-    r <- deconvolute(x, .simParam())
+    r <- deconvoluteUniDec(x, .simParam())
     expect_s4_class(r, "UniDecResult")
     expect_true(validObject(r))
     expect_identical(length(r), 1L)
@@ -35,28 +35,27 @@ test_that("deconvolute() finds the mass of a simulated protein", {
     expect_identical(r@param, .simParam())
     expect_identical(r@provenance$unidecr,
         as.character(packageVersion("unidecr")))
-    expect_identical(r@provenance$fftw, fftwVersion())
     expect_output(show(r), "Peaks: 1")
 })
 
 test_that("matrix, data.frame and Spectra input give the same result", {
     x <- .simSpectrum()
     p <- .simParam()
-    a <- deconvolute(x, p)
-    b <- deconvolute(as.data.frame(x), p)
+    a <- deconvoluteUniDec(x, p)
+    b <- deconvoluteUniDec(as.data.frame(x), p)
     ## Extra columns are dropped; mz and intensity are found by name.
     d <- data.frame(intensity = x[, "intensity"], rt = 1, mz = x[, "mz"])
-    c <- deconvolute(d, p)
-    s <- deconvolute(spectra(a), p)
+    c <- deconvoluteUniDec(d, p)
+    s <- deconvoluteUniDec(spectra(a), p)
     expect_identical(a@results, b@results)
     expect_identical(a@results, c@results)
     expect_identical(a@results, s@results)
-    expect_error(deconvolute(x[, 1, drop = FALSE], p), "two columns")
+    expect_error(deconvoluteUniDec(x[, 1, drop = FALSE], p), "two columns")
 })
 
-test_that("deconvolute() handles several spectra and subsetting", {
+test_that("deconvoluteUniDec() handles several spectra and subsetting", {
     sp <- .simSpectra()
-    r <- deconvolute(sp, .simParam(),
+    r <- deconvoluteUniDec(sp, .simParam(),
         BPPARAM = BiocParallel::SerialParam())
     expect_identical(length(r), 2L)
     m <- vapply(r@results, function(x)
@@ -69,21 +68,22 @@ test_that("deconvolute() handles several spectra and subsetting", {
     expect_identical(length(r[c(TRUE, FALSE)]), 1L)
     expect_identical(r[], r)
     expect_error(r[3L], "out of bounds")
-    expect_identical(length(deconvolute(sp[integer()], .simParam())), 0L)
+    expect_identical(length(deconvoluteUniDec(sp[integer()], .simParam())), 0L)
 })
 
 test_that("errors name the spectrum", {
     sp <- .simSpectra()
-    expect_error(deconvolute(sp, .simParam(mzRange = c(5000, 6000))),
+    expect_error(deconvoluteUniDec(sp, .simParam(mzRange = c(5000, 6000))),
         "spectrum 1: no data points")
-    expect_error(deconvolute(.simSpectrum(), .simParam(), keepGrids = NA),
+    expect_error(deconvoluteUniDec(.simSpectrum(), .simParam(),
+        keepGrids = NA),
         "'keepGrids'")
 })
 
 test_that("keepGrids = FALSE drops the grids only", {
     x <- .simSpectrum()
-    a <- deconvolute(x, .simParam())
-    b <- deconvolute(x, .simParam(), keepGrids = FALSE)
+    a <- deconvoluteUniDec(x, .simParam())
+    b <- deconvoluteUniDec(x, .simParam(), keepGrids = FALSE)
     expect_identical(dim(b@results[[1L]]$mzgrid), c(0L, 0L))
     expect_identical(dim(b@results[[1L]]$massgrid), c(0L, 0L))
     keep <- setdiff(names(a@results[[1L]]), c("mzgrid", "massgrid"))
@@ -92,12 +92,12 @@ test_that("keepGrids = FALSE drops the grids only", {
 
 test_that("cores gives the same result and restores the threads", {
     x <- .simSpectrum()
-    a <- deconvolute(x, .simParam())
+    a <- deconvoluteUniDec(x, .simParam())
     expect_identical(a@provenance[c("workers", "threads")],
         list(workers = 1L, threads = 1L))
     old <- unidecr:::.ompSetThreads(3L)
     on.exit(unidecr:::.ompSetThreads(old))
-    b <- deconvolute(x, .simParam(), cores = 2L)
+    b <- deconvoluteUniDec(x, .simParam(), cores = 2L)
     ## Without OpenMP (Apple's default compiler) both are always 1.
     omp <- unidecr:::.ompAvailable()
     expect_identical(b@provenance$threads, if (omp) 2L else 1L)
@@ -108,11 +108,11 @@ test_that("cores gives the same result and restores the threads", {
     expect_identical(b@results[[1L]]$iterations,
         a@results[[1L]]$iterations)
     expect_type(unidecr:::.ompAvailable(), "logical")
-    expect_error(deconvolute(x, .simParam(), cores = 0),
+    expect_error(deconvoluteUniDec(x, .simParam(), cores = 0),
         "'cores' must be a positive whole number")
-    expect_error(deconvolute(x, .simParam(), cores = 1.5), "'cores'")
-    expect_error(deconvolute(x, .simParam(), cores = NA), "'cores'")
-    expect_error(deconvolute(x, .simParam(), BPPARAM = 2L), "'BPPARAM'")
+    expect_error(deconvoluteUniDec(x, .simParam(), cores = 1.5), "'cores'")
+    expect_error(deconvoluteUniDec(x, .simParam(), cores = NA), "'cores'")
+    expect_error(deconvoluteUniDec(x, .simParam(), BPPARAM = 2L), "'BPPARAM'")
     expect_error(unidecr:::.ompSetThreads(0L), "positive")
 })
 
@@ -163,8 +163,8 @@ test_that(".splitCores builds the backend or uses the given one", {
 
 test_that("a few spectra use workers with and without OpenMP", {
     x <- .simSpectra()
-    a <- deconvolute(x, .simParam())
-    b <- deconvolute(x, .simParam(), cores = 2L)
+    a <- deconvoluteUniDec(x, .simParam())
+    b <- deconvoluteUniDec(x, .simParam(), cores = 2L)
     expect_identical(b@provenance[c("workers", "threads")],
         list(workers = 2L, threads = 1L))
     expect_identical(b@results, a@results)
@@ -173,8 +173,8 @@ test_that("a few spectra use workers with and without OpenMP", {
 test_that("method settings of UniDecParam are used", {
     x <- .simSpectrum()
     x[, "intensity"] <- x[, "intensity"] + 0.05
-    base <- deconvolute(x, .simParam())@results[[1L]]
-    sm <- deconvolute(x, .simParam(smoothWidth = 2,
+    base <- deconvoluteUniDec(x, .simParam())@results[[1L]]
+    sm <- deconvoluteUniDec(x, .simParam(smoothWidth = 2,
         smoothMethod = "MovingAverage"))@results[[1L]]
     ref <- unidecr:::.smoothIntensity(
         unidecr:::.cropMz(x, min(x[, "mz"]), max(x[, "mz"])),
@@ -182,23 +182,23 @@ test_that("method settings of UniDecParam are used", {
     expect_false(identical(sm$processed, base$processed))
     expect_equal(sm$processed[, "intensity"],
         ref[, "intensity"] / max(ref[, "intensity"]))
-    bg <- deconvolute(x, .simParam(backgroundWidth = 20,
+    bg <- deconvoluteUniDec(x, .simParam(backgroundWidth = 20,
         backgroundMethod = "SNIP"))@results[[1L]]
     expect_lt(min(bg$processed[, "intensity"]), 0.01)
     for (m in c("TopHat", "median", "ConvexHull"))
-        expect_s4_class(deconvolute(x, .simParam(backgroundWidth = 20,
+        expect_s4_class(deconvoluteUniDec(x, .simParam(backgroundWidth = 20,
             backgroundMethod = m)), "UniDecResult")
-    lm <- deconvolute(x, .simParam(peakMethod = "localMaxima",
+    lm <- deconvoluteUniDec(x, .simParam(peakMethod = "localMaxima",
         snr = 3))@results[[1L]]
     expect_equal(lm$peaks$mass[which.max(lm$peaks$height)], 20000,
         tolerance = 1e-3)
 })
 
-test_that("deconvolute() reproduces the parity pipeline on all refs", {
+test_that("deconvoluteUniDec() reproduces the parity pipeline on all refs", {
     for (s in .paritySpectra()) {
         ref <- .readParityRef(s)
         exp <- unidecr:::.runUniDec(as.matrix(ref$raw), ref$config)
-        obs <- deconvolute(ref$raw, readUniDecConfig(ref$config))
+        obs <- deconvoluteUniDec(ref$raw, readUniDecConfig(ref$config))
         res <- obs@results[[1L]]
         expect_identical(unname(res$processed), unname(exp$processed),
             label = paste(s, "processed"))
@@ -231,7 +231,7 @@ test_that("accessors work on an empty result", {
 test_that("accessors return the stored results", {
     sp <- .simSpectra()
     p <- .simParam()
-    r <- deconvolute(sp, p)
+    r <- deconvoluteUniDec(sp, p)
     res <- r@results
     expect_identical(param(r), p)
     expect_identical(uniScore(r), c(res[[1L]]$uniscore, res[[2L]]$uniscore))
@@ -290,7 +290,7 @@ test_that("accessors return the stored results", {
 test_that("accessors handle a spectrum without peaks", {
     ## When nothing is found, the peak picking returns only mass and
     ## height.
-    r <- deconvolute(.simSpectrum(), .simParam())
+    r <- deconvoluteUniDec(.simSpectrum(), .simParam())
     r@results[[1L]]$peaks <- data.frame(mass = numeric(), height = numeric())
     mp <- massPeaks(r)
     expect_identical(nrow(mp), 0L)
@@ -303,22 +303,35 @@ test_that("accessors handle a spectrum without peaks", {
 test_that("pickPeaks() picks and scores peaks again", {
     sp <- .simSpectra()
     p <- .simParam()
-    r <- deconvolute(sp, p)
+    r <- deconvoluteUniDec(sp, p)
     ## Same settings: same peaks and scores.
     expect_identical(pickPeaks(r)@results, r@results)
     expect_identical(pickPeaks(r, p)@results, r@results)
-    ## New peak settings: as if deconvolute() had used them.
+    ## New peak settings: as if deconvoluteUniDec() had used them.
     for (p2 in list(.simParam(peakThreshold = 0.01, peakWindow = 200),
         .simParam(peakMethod = "localMaxima", snr = 3))) {
         a <- pickPeaks(r, p2)
-        b <- deconvolute(sp, p2)
+        b <- deconvoluteUniDec(sp, p2)
         expect_identical(a@results, b@results)
         expect_identical(param(a), p2)
     }
     expect_error(pickPeaks(r, .simParam(peakWidth = 1)),
         "only the peak settings.*peakWidth")
     expect_error(pickPeaks(r, list()), "UniDecParam")
-    g <- deconvolute(sp[1L], p, keepGrids = FALSE)
+    g <- deconvoluteUniDec(sp[1L], p, keepGrids = FALSE)
     expect_error(pickPeaks(g), "spectrum 1: the charge state grids")
     expect_identical(length(pickPeaks(UniDecResult())), 0L)
+})
+
+test_that("deconvoluteUniDec() checks the class of its inputs", {
+    x <- .simSpectrum()
+    p <- .simParam()
+    expect_error(deconvoluteUniDec(1:10, p), "'object' must be a Spectra")
+    expect_error(deconvoluteUniDec(list(x), p), "'object' must be a Spectra")
+    expect_error(deconvoluteUniDec(x, list()), "'param' must be a UniDecParam")
+    expect_error(deconvoluteUniDec(x, p, threads = 2), "unused argument")
+    ## A matrix, a data frame and a Spectra give the same result.
+    a <- massPeaks(deconvoluteUniDec(x, p))
+    expect_equal(massPeaks(deconvoluteUniDec(as.data.frame(x), p)), a)
+    expect_equal(massPeaks(deconvoluteUniDec(.simSpectra()[1L], p)), a)
 })

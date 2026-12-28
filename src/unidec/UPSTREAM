@@ -9,16 +9,21 @@ Path: unidec/src
 License: Modified BSD with citation clause, see src/unidec/LICENSE
     (LICENSE at that commit)
 Synced: 2026-12-09
-Script: none (files as at b70e46a, checked against the blob hashes of
-    that commit; the file list of tools/sync_unidec.R plus udcompat.h,
-    which udstruct.h and udtools.h include)
+Local changes: udcore.c and udcore.h have the build flag
+    UNIDEC_NO_FFTW (2026-12-28), which leaves out DoubleDec, the only
+    code that needs FFTW. Without the flag the code is that of b70e46a.
+    Proposed to UniDec as well.
+Script: none (files as at b70e46a except for the local changes, checked
+    against the blob hashes of that commit; the file list of
+    tools/sync_unidec.R plus udcompat.h, which udstruct.h and udtools.h
+    include)
 Files: 
  6a8f8cf5c6958121ee23a1f0b6e9754131ad376ca4b387691cf0fe40344e2f74  udmain.c
  116c4d6214f8ffe5a2c6b93388039042b1ed20bd85953ca8575889b87795f35e  udmain.h
  cd7435c533fad103034909a7de56fefb32167175acd15c706e10091fa4aa1256  udstruct.c
  1a9e6ca68b37cd5353dfb4c4c3c6b7573aedb19e92e056ed2760f6f62e83559a  udstruct.h
- 0051094b898d3d613df9acb1be2a786a7d17939ddc38a5dbcb13a6098c8eeab8  udcore.c
- cfba3f540b6c9beb9af263f861247ea5e47aed67519ed01a32b87f90a3d0b919  udcore.h
+ 7b374fb3b0621c537bf7c077b606986dbef215bbea5185d608e2a109582e74cc  udcore.c
+ 9d7285a5643d21ff7f92fe3d9b6e03f59c644ac5cc5d90dcf00701a2c0106f71  udcore.h
  db5a76fb5c0a6deaf0d15de7cc142a288fd402aefb0432f3a4f4a7144d9cfe23  udtools.c
  3ed67aae3e19f564a7b3eeb253a1a9125c2a8e10735a59b124545c02a1bd2eff  udtools.h
  938e028c80931d766c5ea78999e2ee0c2b54f533b8e0fda5781d656b14fba28e  udio.c

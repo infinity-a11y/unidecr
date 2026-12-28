@@ -40,14 +40,14 @@
 #'
 #' @return A `ggplot` object.
 #'
-#' @seealso [deconvolute()], [UniDecResult]
+#' @seealso [deconvoluteUniDec()], [UniDecResult]
 #'
 #' @examples
 #' mz <- seq(900, 2200, by = 0.5)
 #' centres <- (20000 + 10:20 * 1.007276467) / 10:20
 #' intensity <- rowSums(sapply(centres, function(m)
 #'     exp(-(mz - m)^2 / (2 * 1.5^2))))
-#' res <- deconvolute(cbind(mz = mz, intensity = intensity),
+#' res <- deconvoluteUniDec(cbind(mz = mz, intensity = intensity),
 #'     UniDecParam(chargeRange = c(5, 30), massRange = c(10000, 30000)))
 #'
 #' plotUniDec(res)

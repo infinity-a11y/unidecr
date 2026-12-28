@@ -13,9 +13,9 @@
 #' with `mz()`, `peaksData()` or `plotSpectra()`), so it is cheap to add
 #' and easy to compare with the raw data.
 #'
-#' [deconvolute()] runs the same preprocessing itself. To deconvolve
+#' [deconvoluteUniDec()] runs the same preprocessing itself. To deconvolve
 #' spectra that were already preprocessed with `preprocessUniDec()`, use
-#' `deconvolute(object, param, preprocess = FALSE)`, otherwise the steps
+#' `deconvoluteUniDec(object, param, preprocess = FALSE)`, otherwise the steps
 #' would run twice.
 #'
 #' Empty spectra stay empty. A spectrum without data points in
@@ -31,7 +31,7 @@
 #' @return The `Spectra` object with the preprocessing added to its
 #'     processing queue.
 #'
-#' @seealso [deconvolute()], [UniDecParam()]
+#' @seealso [deconvoluteUniDec()], [UniDecParam()]
 #'
 #' @examples
 #' mz <- seq(900, 2200, by = 0.5)
@@ -49,7 +49,7 @@
 #' range(Spectra::mz(pp)[[1L]])
 #' max(Spectra::intensity(pp)[[1L]])
 #'
-#' res <- deconvolute(pp, p, preprocess = FALSE)
+#' res <- deconvoluteUniDec(pp, p, preprocess = FALSE)
 #' massPeaks(res)$mass
 #'
 #' @name preprocessUniDec

@@ -2,14 +2,14 @@
 
 test_that("the decimal mark of the session does not change results", {
     x <- .simSpectrum()
-    a <- deconvolute(x, .simParam())
+    a <- deconvoluteUniDec(x, .simParam())
     f <- tempfile(fileext = "_conf.dat")
     old <- options(OutDec = ",")
     on.exit({
         options(old)
         unlink(f)
     })
-    b <- deconvolute(x, .simParam())
+    b <- deconvoluteUniDec(x, .simParam())
     expect_identical(b@results, a@results)
     writeUniDecConfig(.simParam(), f)
     expect_identical(readUniDecConfig(f), .simParam())
@@ -25,8 +25,8 @@ test_that("forked workers can use threads after a threaded run", {
         "x <- cbind(mz = 900:2200 + 0, intensity = 1 + sin(1:1301));",
         "p <- UniDecParam(chargeRange = c(5, 30),",
         "massRange = c(1e4, 3e4), iterations = 3);",
-        "s <- spectra(deconvolute(x, p, cores = 4));",
-        "r <- deconvolute(c(s, s), p, cores = 4);",
+        "s <- spectra(deconvoluteUniDec(x, p, cores = 4));",
+        "r <- deconvoluteUniDec(c(s, s), p, cores = 4);",
         "cat('DONE', unlist(r@provenance[c('workers', 'threads')]))"),
         deparse(dirname(find.package("unidecr"))))
     f <- tempfile(fileext = ".R")
@@ -44,9 +44,9 @@ test_that("spectra without data points stop the run at the start", {
     sd$mz <- list(numeric())
     sd$intensity <- list(numeric())
     sp <- c(sp, Spectra::Spectra(sd))
-    expect_error(deconvolute(sp, .simParam()),
+    expect_error(deconvoluteUniDec(sp, .simParam()),
         "1 of 3 spectra have no data points \\(first: 3\\)")
-    expect_identical(length(deconvolute(Spectra::filterEmptySpectra(sp),
+    expect_identical(length(deconvoluteUniDec(Spectra::filterEmptySpectra(sp),
         .simParam())), 2L)
 })
 
@@ -54,13 +54,13 @@ test_that("a spectrum too dense for the core is an error, not a crash", {
     ## 60,000 points that all lie within one very wide peak: more than
     ## 2^31 values, which wrap around in the core.
     x <- cbind(mz = seq(900, 2200, length.out = 60000), intensity = 1)
-    expect_error(deconvolute(x, .simParam(peakWidth = 1000)),
+    expect_error(deconvoluteUniDec(x, .simParam(peakWidth = 1000)),
         "^spectrum 1: the data points are too dense .*'mzBinSize'")
     ## Fewer than 2^31 values, but more memory than allowed.
-    expect_error(deconvolute(x[seq_len(40000), ],
+    expect_error(deconvoluteUniDec(x[seq_len(40000), ],
         .simParam(peakWidth = 1000)), "limit 4.3 GB")
     ## Merging points, as the message says, makes it work.
-    expect_s4_class(deconvolute(x, .simParam(peakWidth = 1000,
+    expect_s4_class(deconvoluteUniDec(x, .simParam(peakWidth = 1000,
         mzBinSize = 100, iterations = 2)), "UniDecResult")
     core <- function(x, cfg)
         unidecr:::.runUniDecCore(x[, "mz"], x[, "intensity"], cfg)
@@ -87,14 +87,14 @@ test_that("a charge grid too large for the core is an error", {
 test_that("a blank spectrum gives no peaks, a warning and no output", {
     x <- .simSpectrum()
     x[, "intensity"] <- 0
-    expect_output(expect_warning(r <- deconvolute(x, .simParam()),
+    expect_output(expect_warning(r <- deconvoluteUniDec(x, .simParam()),
         "spectrum 1: UniDec found no masses"), NA)
     expect_identical(nrow(massPeaks(r)), 0L)
     expect_identical(uniScore(r), 0)
     expect_output(show(r), "Peaks: 0")
     ## Workers report it too, with the position of the spectrum.
     s <- c(.simSpectra(), spectra(r))
-    expect_warning(deconvolute(s, .simParam(),
+    expect_warning(deconvoluteUniDec(s, .simParam(),
         BPPARAM = BiocParallel::SnowParam(2L)),
         "spectrum 3: UniDec found no masses")
     ## A noise-relative threshold has no noise level to use here.
@@ -105,14 +105,14 @@ test_that("a blank spectrum gives no peaks, a warning and no output", {
 
 test_that("errors of a spectrum are raised without BiocParallel's text", {
     x <- .simSpectrum()
-    expect_error(deconvolute(x, UniDecParam(chargeRange = c(1, 3),
+    expect_error(deconvoluteUniDec(x, UniDecParam(chargeRange = c(1, 3),
         massRange = c(1e5, 2e5))),
         "^spectrum 1: no data point fits a mass in 'massRange'")
-    expect_error(deconvolute(x, .simParam(mzRange = c(1000, 1000.2))),
+    expect_error(deconvoluteUniDec(x, .simParam(mzRange = c(1000, 1000.2))),
         "^spectrum 1: fewer than two data points")
-    expect_error(deconvolute(x[nrow(x):1, ], .simParam()),
+    expect_error(deconvoluteUniDec(x[nrow(x):1, ], .simParam()),
         "^m/z values must be in increasing order")
-    expect_error(deconvolute(.simSpectra(),
+    expect_error(deconvoluteUniDec(.simSpectra(),
         .simParam(mzRange = c(5000, 6000)),
         BPPARAM = BiocParallel::SnowParam(2L)),
         "^spectrum 1: no data points between")
@@ -120,10 +120,11 @@ test_that("errors of a spectrum are raised without BiocParallel's text", {
 
 test_that("the core is silent, also for settings it comments on", {
     x <- .simSpectrum()
-    expect_silent(deconvolute(x, .simParam(mzBinSize = 0.5, linFlag = 0)))
-    expect_silent(deconvolute(x, .simParam(aggressive = 1)))
+    expect_silent(deconvoluteUniDec(x, .simParam(mzBinSize = 0.5,
+        linFlag = 0)))
+    expect_silent(deconvoluteUniDec(x, .simParam(aggressive = 1)))
     n <- sink.number()
-    expect_warning(deconvolute(x, .simParam(suppressionTopX = 2)),
+    expect_warning(deconvoluteUniDec(x, .simParam(suppressionTopX = 2)),
         "UniDec: Invalid value for zcutoff")
     expect_identical(sink.number(), n)
 })
@@ -171,11 +172,12 @@ test_that("score helpers select the same points as comparisons", {
         numeric())
 })
 
-test_that("a misspelt or unknown argument gives a warning", {
+test_that("a misspelt or unknown argument is reported", {
     p <- .simParam()
     sp <- .simSpectra()
-    expect_warning(res <- deconvolute(sp, p, keepgrid = TRUE), "keepgrid")
-    expect_warning(deconvolute(.simSpectrum(), p, threads = 2), "threads")
+    expect_error(deconvoluteUniDec(sp, p, keepgrid = TRUE),
+        "unused argument")
+    res <- deconvoluteUniDec(sp, p)
     expect_warning(preprocessUniDec(sp, p, window = 1), "window")
     expect_warning(pickPeaks(res, peakThreshold = 0.5), "peakThreshold")
     expect_warning(suggestPeakWidth(sp, p, shape = 1), "shape")

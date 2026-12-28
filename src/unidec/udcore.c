@@ -1999,6 +1999,8 @@ int interpolate_dd(const float *kernel_x, const float *kernel_y, const int kerne
     return newlen;
 }
 
+#ifndef UNIDEC_NO_FFTW
+
 void cconv2fast(float *a, float *b, float *c, const int length) {
     // We don't seem to have complex.h, unfortunately
     // fftwf_complex is a double[2] of real (0) and imaginary (1)
@@ -2316,3 +2318,15 @@ void DoubleDecon(const Config *config, Decon *decon) {
     free(kernel_y_init);
 
 }
+
+#else // UNIDEC_NO_FFTW
+
+// Built without FFTW (UNIDEC_NO_FFTW). Only DoubleDec needs Fourier
+// transforms, so everything else works as usual. If DoubleDec is switched
+// on, stop with a clear message instead of skipping it silently.
+void DoubleDecon(const Config *config, Decon *decon) {
+    UD_EPRINTF("UniDec was built without FFTW support; DoubleDec is unavailable.\n");
+    UD_EXIT(16);
+}
+
+#endif // UNIDEC_NO_FFTW

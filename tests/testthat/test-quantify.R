@@ -16,7 +16,7 @@
 }
 
 ## A UniDecResult that holds the mass distributions in `dists` and no
-## grids, as after deconvolute(keepGrids = FALSE).
+## grids, as after deconvoluteUniDec(keepGrids = FALSE).
 .fakeResult <- function(dists, ...) {
     n <- length(dists)
     sd <- S4Vectors::DataFrame(msLevel = rep(1L, n), dose = seq_len(n))
@@ -314,7 +314,7 @@ test_that("quantify() follows a simulated titration", {
     sd$mz <- rep(list(free[, "mz"]), length(bound))
     sd$intensity <- lapply(bound, function(b)
         (1 - b) * free[, "intensity"] + b * lig[, "intensity"])
-    res <- deconvolute(Spectra::Spectra(sd), .simParam(peakWindow = 200),
+    res <- deconvoluteUniDec(Spectra::Spectra(sd), .simParam(peakWindow = 200),
         keepGrids = FALSE)
     se <- quantify(res, normalize = "sampleSum")
     expect_equal(.rows(se)$mass, c(20000, 20500), tolerance = 1e-3)
@@ -327,7 +327,7 @@ test_that("quantify() follows a simulated titration", {
 })
 
 test_that("quantify() of one spectrum agrees with massPeaks()", {
-    res <- deconvolute(.simSpectra(20000), .simParam())
+    res <- deconvoluteUniDec(.simSpectra(20000), .simParam())
     se <- quantify(res, normalize = "none")
     pk <- massPeaks(res)
     expect_equal(.rows(se)$mass, pk$mass)

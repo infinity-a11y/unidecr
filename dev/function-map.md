@@ -63,7 +63,7 @@ flowchart TB
 
     subgraph api["User entry point"]
         direction TB
-        A1["deconvolute(object, param, ..., BPPARAM)<br/>S4 generic; methods: Spectra, matrix, data.frame"]:::exists
+        A1["deconvoluteUniDec(object, param, ..., BPPARAM)<br/>plain function; Spectra, matrix or data.frame"]:::exists
         A2["combineScans(object, f, mzBinSize, FUN)<br/>optional, before A1: one spectrum per sample"]:::exists
     end
 
@@ -169,7 +169,6 @@ flowchart TB
 
     subgraph utils["Utilities and attribution"]
         direction TB
-        U1["fftwVersion()"]:::exists
         U3["citation('unidecr')<br/>inst/CITATION"]:::exists
         U4["unidecVersion()<br/>pinned UniDec tag"]:::planned
         U5[".onAttach<br/>suppressible citation message"]:::planned
@@ -187,7 +186,7 @@ flowchart TB
 
     subgraph future["After the MVP"]
         direction TB
-        F1["deconvolute(MsExperiment, param)<br/>with the cross-sample features"]:::later
+        F1["deconvoluteUniDec(MsExperiment, param)<br/>with the cross-sample features"]:::later
         F2["LC-MS, UniChrom-like"]:::later
         F3["IM-MS"]:::later
         F4["autotune<br/>RunAutotune in C"]:::later
@@ -208,10 +207,12 @@ flowchart TB
 
 ## Notes on the proposed names
 
-- `deconvolute(object, param)` follows the xcms pattern
-  (`findChromPeaks(object, param)`): the parameter class selects the
-  method, which leaves room for other parameter classes later (batch,
-  IM-MS). Alternative: `unidec(object, ...)`.
+- `deconvoluteUniDec(object, param)` takes the data first and all
+  settings in a parameter object, as in xcms
+  (`findChromPeaks(object, param)`). It is a plain function that checks
+  the class of its inputs, not an S4 generic: the package has one
+  deconvolution engine, and a generic called `deconvoluteUniDec()` would clash
+  with the function of that name in granulator.
 - `peaks()`, `smooth()`, `bin()`, `filterMzRange()` and
   `filterIntensity()` are generics in ProtGenerics. unidecr reuses
   `peaks()` as an accessor. The preprocessing steps stay internal

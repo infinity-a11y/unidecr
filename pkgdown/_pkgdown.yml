@@ -19,7 +19,7 @@ reference:
     desc: >
       Run UniDec on spectra and hold its results.
     contents:
-      - deconvolute
+      - deconvoluteUniDec
       - combineScans
       - UniDecResult
       - preprocessUniDec
@@ -49,12 +49,6 @@ reference:
       - UniDecParam
       - presetUniDecParam
       - suggestPeakWidth
-  - title: Toolchain checks
-    desc: >
-      Functions that confirm the compiled code and the FFTW library
-      were built and linked correctly.
-    contents:
-      - fftwVersion
 
 news:
   cran_dates: false

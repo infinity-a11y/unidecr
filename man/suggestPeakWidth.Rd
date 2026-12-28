@@ -18,7 +18,7 @@ suggestPeakWidth(object, param, ...)
 \arguments{
 \item{object}{a \link[Spectra:Spectra]{Spectra::Spectra} object with profile data, or one
 spectrum as a matrix or data frame with columns \code{mz} and
-\code{intensity}, as for \code{\link[=deconvolute]{deconvolute()}}.}
+\code{intensity}, as for \code{\link[=deconvoluteUniDec]{deconvoluteUniDec()}}.}
 
 \item{param}{a \link{UniDecParam}; only its preprocessing settings are
 used.}
@@ -44,7 +44,7 @@ at half height.
 \code{peakWidth} is the setting of \code{\link[=UniDecParam]{UniDecParam()}} that most easily leads
 to a wrong mass. \code{suggestPeakWidth()} estimates it from the data, as
 UniDec's automatic peak width does, and checks whether the estimate
-can be trusted. It only suggests: \code{\link[=deconvolute]{deconvolute()}} never uses the
+can be trusted. It only suggests: \code{\link[=deconvoluteUniDec]{deconvoluteUniDec()}} never uses the
 result unless you pass it on.
 }
 \details{
@@ -99,7 +99,7 @@ p <- UniDecParam(mzRange = c(10600, 13100), backgroundWidth = 100,
     chargeRange = c(50, 90), massRange = c(1e5, 2e6),
     massBinSize = 100, peakWindow = 50000,
     peakWidth = s$peakWidth, peakShape = s$peakShape)
-massPeaks(deconvolute(raw, p))[, c("mass", "dScore")]
+massPeaks(deconvoluteUniDec(raw, p))[, c("mass", "dScore")]
 
 }
 \references{

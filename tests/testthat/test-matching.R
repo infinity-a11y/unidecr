@@ -106,7 +106,7 @@ test_that("tables of building blocks are checked", {
 })
 
 test_that("matches are stored in a UniDecResult", {
-    r <- deconvolute(.simSpectra(), .simParam())
+    r <- deconvoluteUniDec(.simSpectra(), .simParam())
     before <- massPeaks(r)
     sp <- data.frame(name = c("A", "gap"), mass = c(18000, 2000))
     m <- matchSpecies(r, sp, tolerance = 50)
@@ -134,7 +134,7 @@ test_that("matches are stored in a UniDecResult", {
 })
 
 test_that("spectra without peaks can be matched", {
-    r <- deconvolute(.simSpectra(), .simParam())
+    r <- deconvoluteUniDec(.simSpectra(), .simParam())
     r@results[[1L]]$peaks <- r@results[[1L]]$peaks[0L, ]
     sp <- data.frame(name = "A", mass = 18000)
     pk <- massPeaks(matchSpecies(r, sp, tolerance = 50))
@@ -161,7 +161,7 @@ test_that("matchShifts() explains differences between peaks", {
 })
 
 test_that("matchShifts() works on a UniDecResult", {
-    r <- deconvolute(.simSpectra(), .simParam())
+    r <- deconvoluteUniDec(.simSpectra(), .simParam())
     pk <- r@results[[1L]]$peaks[c(1L, 1L, 1L), ]
     pk$mass <- c(19000, 20000, 20500)
     pk$height <- c(10, 100, 20)

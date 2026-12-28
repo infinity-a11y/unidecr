@@ -44,7 +44,7 @@ sps <- S4Vectors::DataFrame(msLevel = 1L,
 sps$mz <- rep(list(mz), 3)
 sps$intensity <- lapply(bound, function(b)
     (1 - b) * ladder(20000) + b * ladder(20800))
-res <- deconvolute(Spectra::Spectra(sps),
+res <- deconvoluteUniDec(Spectra::Spectra(sps),
     UniDecParam(chargeRange = c(5, 30), massRange = c(10000, 30000)))
 
 plotStacked(res, labels = "ligand")

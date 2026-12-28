@@ -56,7 +56,7 @@
 #' ladder <- function(mass) rowSums(sapply(10:20, function(z)
 #'     exp(-(mz - mass / z - 1.007276467)^2 / (2 * 1.5^2))))
 #' x <- cbind(mz = mz, intensity = ladder(20000) + 0.6 * ladder(20800))
-#' res <- deconvolute(x, UniDecParam(chargeRange = c(5, 30),
+#' res <- deconvoluteUniDec(x, UniDecParam(chargeRange = c(5, 30),
 #'     massRange = c(10000, 30000)))
 #'
 #' massPeaks(res)$mass
@@ -249,7 +249,7 @@ plotChargeLadder <- function(object, i = 1L, peaks = NULL, labels = NULL,
 #' sps$mz <- rep(list(mz), 3)
 #' sps$intensity <- lapply(bound, function(b)
 #'     (1 - b) * ladder(20000) + b * ladder(20800))
-#' res <- deconvolute(Spectra::Spectra(sps),
+#' res <- deconvoluteUniDec(Spectra::Spectra(sps),
 #'     UniDecParam(chargeRange = c(5, 30), massRange = c(10000, 30000)))
 #'
 #' plotStacked(res, labels = "ligand")

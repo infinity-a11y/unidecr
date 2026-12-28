@@ -1,5 +1,5 @@
 ## Areas, centroids, charges and the spread between charge states
-## (.measurePeaks()), and the polarity check of deconvolute().
+## (.measurePeaks()), and the polarity check of deconvoluteUniDec().
 
 mm <- function(mass, intensity) cbind(mass = mass, intensity = intensity)
 
@@ -56,7 +56,7 @@ test_that("charge intensities are interpolated on the m/z axis", {
 })
 
 test_that("massPeaks() returns the peak values", {
-    res <- deconvolute(.simSpectra(), .simParam())
+    res <- deconvoluteUniDec(.simSpectra(), .simParam())
     pk <- massPeaks(res)
     expect_identical(colnames(pk)[2:8], c("mass", "height", "area",
         "centroid", "avgCharge", "sdCharge", "sdMass"))
@@ -69,7 +69,7 @@ test_that("massPeaks() returns the peak values", {
     expect_true(all(top$sdCharge > 2.5 & top$sdCharge < 3.5))
     expect_true(all(top$sdMass < 10))
     ## They do not need the grids afterwards.
-    r2 <- deconvolute(.simSpectra(), .simParam(), keepGrids = FALSE)
+    r2 <- deconvoluteUniDec(.simSpectra(), .simParam(), keepGrids = FALSE)
     expect_identical(massPeaks(r2), pk)
     ## Peaks of the other peak method get them too.
     r3 <- pickPeaks(res, .simParam(peakMethod = "localMaxima", snr = 3))
@@ -81,7 +81,7 @@ test_that("integrationRange sets the area and can change afterwards", {
     x <- .simSpectrum(20000)
     x[, "intensity"] <- x[, "intensity"] +
         0.3 * .simSpectrum(21000)[, "intensity"]
-    res <- deconvolute(x, .simParam())
+    res <- deconvoluteUniDec(x, .simParam())
     pk <- massPeaks(res)
     expect_identical(nrow(pk), 2L)
     wide <- pickPeaks(res, .simParam(integrationRange = c(-1500, 1500)))
@@ -124,18 +124,18 @@ test_that("integration bounds of UniDec configurations are read", {
     expect_identical(readUniDecConfig(f), p)
 })
 
-test_that("deconvolute() warns if polarity and adduct mass disagree", {
+test_that("deconvoluteUniDec() warns if polarity and adduct mass disagree", {
     sp <- .simSpectra()
-    expect_no_warning(deconvolute(sp, .simParam()))
+    expect_no_warning(deconvoluteUniDec(sp, .simParam()))
     sp$polarity <- c(1L, 1L)
-    expect_no_warning(deconvolute(sp, .simParam()))
+    expect_no_warning(deconvoluteUniDec(sp, .simParam()))
     sp$polarity <- c(1L, 0L)
-    expect_warning(deconvolute(sp, .simParam()),
+    expect_warning(deconvoluteUniDec(sp, .simParam()),
         "1 of 2 spectra are in negative mode \\(first: 2\\)")
     sp$polarity <- c(NA, -1L)
-    expect_no_warning(deconvolute(sp, .simParam()))
+    expect_no_warning(deconvoluteUniDec(sp, .simParam()))
     sp$polarity <- c(1L, 1L)
-    expect_warning(deconvolute(sp, .simParam(adductMass = -1.007276467)),
+    expect_warning(deconvoluteUniDec(sp, .simParam(adductMass = -1.007276467)),
         "2 of 2 spectra are in positive mode.*adductMass = 1.007276467")
 })
 
@@ -148,13 +148,13 @@ test_that("a negative adduct mass gives the mass in negative mode", {
     sd$mz <- list(mz)
     sd$intensity <- list(int)
     sp <- Spectra::Spectra(sd)
-    expect_no_warning(res <- deconvolute(sp,
+    expect_no_warning(res <- deconvoluteUniDec(sp,
         .simParam(adductMass = -1.007276467)))
     top <- massPeaks(res)[1L, ]
     expect_lte(abs(top$mass - 20000), 10)
     expect_equal(top$avgCharge, 15, tolerance = 0.02)
     ## With the default, about 2 Da per charge too low, and a warning.
-    expect_warning(res <- deconvolute(sp, .simParam()),
+    expect_warning(res <- deconvoluteUniDec(sp, .simParam()),
         "off by about 2.01 Da")
     expect_lt(massPeaks(res)$mass[1L], 19980)
 })

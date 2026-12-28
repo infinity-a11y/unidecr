@@ -71,3 +71,15 @@ test_that("verbose only adds progress output to the R console", {
         .toyConfig, verbose = TRUE))
     expect_identical(quiet, loud)
 })
+
+test_that("compiled functions cannot be called by a name as text", {
+    expect_error(.Call("_unidecr_ompAvailable", PACKAGE = "unidecr"),
+        "not available for .Call()", fixed = TRUE)
+    expect_type(unidecr:::.ompAvailable(), "logical")
+})
+
+test_that("the core is built without DoubleDec and says so", {
+    sp <- .toySpectrum()
+    expect_error(unidecr:::.runUniDecCore(sp$mz, sp$intensity,
+        c(.toyConfig, doubledec = 1)), "error code 16")
+})
