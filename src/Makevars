@@ -11,8 +11,8 @@
 ## OpenMP (SHLIB_OPENMP_*FLAGS are empty otherwise, e.g. Apple clang, and
 ## the core is then built serially). The C++ flags are needed because
 ## omp_threads.cpp sets the thread count and the C++ compiler links.
-## win_math.c gives the core faster exp() and log() on Windows and is
-## empty elsewhere.
+## win_math.c gives the core faster exp() and log() on 64-bit Intel/AMD
+## Windows and is empty elsewhere.
 UD_SRC = UD_analysis.c UD_dataproc.c UD_score.c h5io.c udcore.c \
     udio.c udmain.c udstruct.c udtools.c
 OBJECTS = RcppExports.o init.o unidec_core.o \
