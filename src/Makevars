@@ -1,5 +1,3 @@
-## Template for src/Makevars; filled in by ./configure.
-##
 ## Builds the vendored UniDec 1D core in src/unidec/ together with our
 ## own C++ files in src/. R compiles only what OBJECTS lists, so the
 ## UniDec sources are named here explicitly.
@@ -7,15 +5,19 @@
 ##                     (Rprintf/REprintf/Rf_error; see unidec/udcompat.h)
 ##   -DUNIDEC_NO_HDF5  build without HDF5 file I/O (R passes data in
 ##                     memory, so HDF5 is never needed)
+##   -DUNIDEC_NO_FFTW  build without FFTW. Only DoubleDec, an optional
+##                     step that unidecr does not offer, needs it
 ## OpenMP: the core's loops run in parallel where R's compiler supports
 ## OpenMP (SHLIB_OPENMP_*FLAGS are empty otherwise, e.g. Apple clang, and
 ## the core is then built serially). The C++ flags are needed because
 ## omp_threads.cpp sets the thread count and the C++ compiler links.
+## win_math.c gives the core faster exp() and log() on Windows and is
+## empty elsewhere.
 UD_SRC = UD_analysis.c UD_dataproc.c UD_score.c h5io.c udcore.c \
     udio.c udmain.c udstruct.c udtools.c
-OBJECTS = RcppExports.o fftw_probe.o init.o unidec_core.o \
-    omp_threads.o $(UD_SRC:%.c=unidec/%.o)
-PKG_CPPFLAGS = @FFTW_CFLAGS@ -DUNIDEC_R -DUNIDEC_NO_HDF5 -Iunidec
+OBJECTS = RcppExports.o init.o unidec_core.o \
+    omp_threads.o win_math.o $(UD_SRC:%.c=unidec/%.o)
+PKG_CPPFLAGS = -DUNIDEC_R -DUNIDEC_NO_HDF5 -DUNIDEC_NO_FFTW -Iunidec
 PKG_CFLAGS = $(SHLIB_OPENMP_CFLAGS)
 PKG_CXXFLAGS = $(SHLIB_OPENMP_CXXFLAGS)
-PKG_LIBS = $(SHLIB_OPENMP_CXXFLAGS) @FFTW_LIBS@ -lm
+PKG_LIBS = $(SHLIB_OPENMP_CXXFLAGS) -lm

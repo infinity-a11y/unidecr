@@ -66,9 +66,6 @@ if (!requireNamespace("BiocManager", quietly = TRUE)) {
 BiocManager::install("unidecr")
 ```
 
-Building from source requires the single-precision FFTW library; see
-the `INSTALL` file shipped with the package.
-
 # A first deconvolution
 
 The package ships UniDec's example spectrum of GroEL, a chaperonin

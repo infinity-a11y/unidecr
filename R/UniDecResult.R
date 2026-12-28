@@ -176,8 +176,8 @@ NULL
 #'     (`matches`).
 #'
 #' @slot provenance `list` with the versions of unidecr, the vendored
-#'     UniDec code and FFTW, the date of the run, and the number of
-#'     worker processes and threads per worker used.
+#'     UniDec code, the date of the run, and the number of worker
+#'     processes and threads per worker used.
 #'
 #' @importClassesFrom Spectra Spectra
 #'
@@ -212,7 +212,7 @@ UniDecResult <- function() {
 ## Versions and date of a run.
 .provenance <- function() {
     list(unidecr = as.character(utils::packageVersion("unidecr")),
-        unidec = .UNIDEC_SOURCE, fftw = fftwVersion(), date = Sys.time())
+        unidec = .UNIDEC_SOURCE, date = Sys.time())
 }
 
 #' @rdname UniDecResult
@@ -263,8 +263,7 @@ setMethod("show", "UniDecResult", function(object) {
     }
     pv <- object@provenance
     if (length(pv))
-        cat(" unidecr ", pv$unidecr, ", ", pv$unidec, ", ", pv$fftw, "\n",
-            sep = "")
+        cat(" unidecr ", pv$unidecr, ", ", pv$unidec, "\n", sep = "")
     invisible(NULL)
 })
 
