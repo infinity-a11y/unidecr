@@ -109,10 +109,6 @@ in the result (slot \code{provenance}). Keep \code{cores} at or below the number
 of physical cores; \code{\link[parallel:detectCores]{parallel::detectCores()}} counts logical ones. For
 hundreds of spectra, \code{keepGrids = FALSE} also reduces the data the
 workers send back.
-
-On Windows, the deconvolution core can run slower than on Linux on the
-same computer (measured on one laptop: 4.4 s against 1.2 s for the BSA
-example spectrum). The results are the same.
 }
 
 \examples{
