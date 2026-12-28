@@ -1,3 +1,10 @@
+# unidecr 0.99.27
+
+- Deconvolution is faster on Windows: the core now uses the `exp()` and
+  `log()` functions of Windows instead of the slower ones that Rtools
+  links into packages. On one laptop, the core took 2.7 times less time
+  for the BSA example spectrum.
+
 # unidecr 0.99.26
 
 - Installing from source no longer needs the FFTW library. UniDec uses it
