@@ -34,7 +34,7 @@ file <- system.file("extdata", "groel.txt", package = "unidecr")
 raw <- read.delim(file, skip = 7)
 p <- readUniDecConfig(
     system.file("extdata", "groel_conf.dat", package = "unidecr"))
-res <- deconvolute(raw, p)
+res <- deconvoluteUniDec(raw, p)
 massPeaks(res)
 plotUniDec(res)
 ```

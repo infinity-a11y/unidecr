@@ -32,9 +32,9 @@ Spectra, it runs only when the peaks data are accessed (for example
 with \code{mz()}, \code{peaksData()} or \code{plotSpectra()}), so it is cheap to add
 and easy to compare with the raw data.
 
-\code{\link[=deconvolute]{deconvolute()}} runs the same preprocessing itself. To deconvolve
+\code{\link[=deconvoluteUniDec]{deconvoluteUniDec()}} runs the same preprocessing itself. To deconvolve
 spectra that were already preprocessed with \code{preprocessUniDec()}, use
-\code{deconvolute(object, param, preprocess = FALSE)}, otherwise the steps
+\code{deconvoluteUniDec(object, param, preprocess = FALSE)}, otherwise the steps
 would run twice.
 
 Empty spectra stay empty. A spectrum without data points in
@@ -56,10 +56,10 @@ pp <- preprocessUniDec(sp, p)
 range(Spectra::mz(pp)[[1L]])
 max(Spectra::intensity(pp)[[1L]])
 
-res <- deconvolute(pp, p, preprocess = FALSE)
+res <- deconvoluteUniDec(pp, p, preprocess = FALSE)
 massPeaks(res)$mass
 
 }
 \seealso{
-\code{\link[=deconvolute]{deconvolute()}}, \code{\link[=UniDecParam]{UniDecParam()}}
+\code{\link[=deconvoluteUniDec]{deconvoluteUniDec()}}, \code{\link[=UniDecParam]{UniDecParam()}}
 }

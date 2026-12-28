@@ -84,7 +84,7 @@ raw <- read.delim(file, skip = 7)
 head(raw)
 ```
 
-`deconvolute()` works on `Spectra` objects, Bioconductor's class for
+`deconvoluteUniDec()` works on `Spectra` objects, Bioconductor's class for
 mass spectra. mzML files can be read straight into one; here it is
 built from the table.
 
@@ -109,17 +109,17 @@ p
 
 Here the m/z range is cropped to the GroEL signal, background
 subtraction is on (`backgroundWidth`), charges 60 to 75 are considered
-and the mass axis has 100 Da bins. `deconvolute()` runs the whole
+and the mass axis has 100 Da bins. `deconvoluteUniDec()` runs the whole
 workflow.
 
 ```{r deconvolute}
-res <- deconvolute(sp, p)
+res <- deconvoluteUniDec(sp, p)
 res
 ```
 
 A matrix or data frame with columns `mz` and `intensity` (or any two
 columns, in that order) also works and counts as one spectrum:
-`deconvolute(raw, p)` gives the same result.
+`deconvoluteUniDec(raw, p)` gives the same result.
 
 The result holds one deconvolution per input spectrum. `massPeaks()`
 returns the picked peaks of all spectra as one table.
@@ -151,7 +151,7 @@ Settings that are not given keep UniDec's defaults.
 p2 <- UniDecParam(mzRange = c(10600, 13100), backgroundWidth = 100,
     chargeRange = c(50, 90), massRange = c(1e5, 2e6), massBinSize = 100,
     peakWidth = 5, peakWindow = 50000)
-res2 <- deconvolute(sp, p2)
+res2 <- deconvoluteUniDec(sp, p2)
 massPeaks(res2)[, c("mass", "height", "dScore")]
 ```
 
@@ -162,7 +162,7 @@ and the scores drop. Low DScores and UniScores are the signal to check
 the settings.
 
 ```{r param3}
-res2b <- deconvolute(sp, UniDecParam(mzRange = c(10600, 13100),
+res2b <- deconvoluteUniDec(sp, UniDecParam(mzRange = c(10600, 13100),
     backgroundWidth = 100, chargeRange = c(50, 90),
     massRange = c(1e5, 2e6), massBinSize = 100, peakWindow = 50000))
 massPeaks(res2b)[, c("mass", "dScore")]
@@ -206,11 +206,11 @@ cannot be used.
 
 ## Parallel processing
 
-`deconvolute()` uses one CPU core by default. To use more, set
+`deconvoluteUniDec()` uses one CPU core by default. To use more, set
 `cores`:
 
 ```{r parallel, eval = FALSE}
-res <- deconvolute(sp, p, cores = 4)
+res <- deconvoluteUniDec(sp, p, cores = 4)
 ```
 
 unidecr then splits the cores between two kinds of parallel work:
@@ -242,15 +242,11 @@ number of physical cores. To choose the workers yourself, for example
 on a cluster, pass a `BPPARAM`; each worker then gets `cores` divided
 by the number of workers as threads.
 
-On Windows, deconvolution is about three times slower than on Linux on
-the same computer, because the FFTW library that comes with Rtools is
-built without SIMD instructions (SSE/AVX). The results are the same.
-
 # Several samples {#samples}
 
 A series of samples, such as a titration, is deconvolved in one call:
 put one spectrum per sample into a `Spectra` and add what describes
-each sample as spectra variables. `deconvolute()` runs every spectrum
+each sample as spectra variables. `deconvoluteUniDec()` runs every spectrum
 with the same settings, as UniDec's batch mode (MetaUniDec) does, and
 `massPeaks()` lists the peaks with the sample information. Here the
 GroEL spectrum stands in for two samples.
@@ -259,20 +255,20 @@ GroEL spectrum stands in for two samples.
 sps <- c(sp, sp)
 sps$sample <- c("A", "B")
 sps$ligand <- c(0, 10)
-res <- deconvolute(sps, p)
+res <- deconvoluteUniDec(sps, p)
 massPeaks(res, spectraVariables = c("sample", "ligand"))[,
     c("sample", "ligand", "mass", "dScore")]
 ```
 
 The spectra variables also appear in `massSpectra()`. Data held in an
 `MsExperiment` can be deconvolved the same way, with
-`deconvolute(spectra(x), p)`.
+`deconvoluteUniDec(spectra(x), p)`.
 
 Scans of the same sample are best summed first. If all scans have the
 same m/z values, `combineSpectra()` is enough. Often they differ
 slightly from scan to scan, for example in time-of-flight data.
 `combineSpectra()` then keeps nearly all data points of all scans, which
-makes the deconvolution slow and can make the fit poor; `deconvolute()`
+makes the deconvolution slow and can make the fit poor; `deconvoluteUniDec()`
 stops if the spectrum becomes too dense. Interpolate such scans onto a
 common m/z axis first, here that of the first scan:
 
@@ -286,7 +282,7 @@ onAxis <- function(x, axis, ...)
         xout = axis, yleft = 0, yright = 0)$y)
 scans <- addProcessing(scans, onAxis, axis = mz(scans)[[1L]])
 summed <- combineSpectra(scans, f = scans$sample, intensityFun = sum)
-massPeaks(deconvolute(summed, p))[, c("mass", "dScore")]
+massPeaks(deconvoluteUniDec(summed, p))[, c("mass", "dScore")]
 ```
 
 # Step by step
@@ -300,7 +296,7 @@ the steps do not run twice.
 ```{r stepwise}
 pp <- preprocessUniDec(sp, p)
 range(mz(pp)[[1L]])
-res <- deconvolute(pp, p, preprocess = FALSE)
+res <- deconvoluteUniDec(pp, p, preprocess = FALSE)
 ```
 
 Peaks can be picked again with other peak settings without running the

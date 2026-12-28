@@ -1,3 +1,14 @@
+# unidecr 0.99.25
+
+- `deconvolute()` is now `deconvoluteUniDec()`, so that it no longer has
+  the same name as the function in the granulator package. It is a plain
+  function instead of an S4 generic and takes the same input as before:
+  a `Spectra` object, a matrix or a data frame. An unknown argument is
+  now an error; before, it was ignored.
+- Removed the note on slower runs on Windows from the help and the
+  vignette. It named the FFTW library as the reason, but the settings
+  that unidecr supports never call FFTW.
+
 # unidecr 0.99.24
 
 - The compiled functions can be called only through their registered
@@ -49,7 +60,7 @@
 
 - The help of `deconvolute()` and the vignette note that deconvolution
   is about three times slower on Windows than on Linux on the same
-  computer, because the FFTW library in Rtools is built without SIMD.
+  computer.
 
 # unidecr 0.99.18
 

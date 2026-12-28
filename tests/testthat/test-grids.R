@@ -22,7 +22,7 @@ test_that("results hold the core's grids, packed", {
     x <- .simSpectrum()
     p <- .simParam()
     core <- unidecr:::.runUniDec(x, unidecr:::.paramToConfig(p))$core
-    r <- deconvolute(x, p)@results[[1L]]
+    r <- deconvoluteUniDec(x, p)@results[[1L]]
     expect_type(r$massgrid, "raw")
     expect_identical(unidecr:::.unpackGrid(r$massgrid), core$massgrid)
     expect_identical(unidecr:::.unpackGrid(r$mzgrid), core$mzgrid)

@@ -46,20 +46,21 @@ test_that("preprocessUniDec() uses the method settings", {
     expect_identical(obs, exp)
 })
 
-test_that("deconvolute() on preprocessed spectra matches the one-step run", {
+test_that("deconvoluteUniDec() on preprocessed spectra matches one step", {
     sp <- .rawSpectra()[1:2]
     p <- .prepParam()
-    a <- deconvolute(sp, p)
+    a <- deconvoluteUniDec(sp, p)
     pp <- preprocessUniDec(sp, p)
-    b <- deconvolute(pp, p, preprocess = FALSE)
+    b <- deconvoluteUniDec(pp, p, preprocess = FALSE)
     expect_identical(a@results, b@results)
-    expect_warning(deconvolute(pp, p), "already have UniDec preprocessing")
-    expect_error(deconvolute(sp, p, preprocess = NA), "'preprocess'")
+    expect_warning(deconvoluteUniDec(pp, p),
+        "already have UniDec preprocessing")
+    expect_error(deconvoluteUniDec(sp, p, preprocess = NA), "'preprocess'")
 })
 
 test_that("preprocess = FALSE hands the spectrum to the core unchanged", {
     sp <- .rawSpectra()[1L]
-    r <- deconvolute(sp, .prepParam(), preprocess = FALSE)
+    r <- deconvoluteUniDec(sp, .prepParam(), preprocess = FALSE)
     expect_identical(unname(r@results[[1L]]$processed),
         unname(Spectra::peaksData(sp)[[1L]]))
 })

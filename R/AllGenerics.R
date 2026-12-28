@@ -1,14 +1,8 @@
 ## Generics defined by unidecr.
 
-#' @rdname deconvolute
+#' @rdname UniDecResult
 #'
 #' @importFrom methods setGeneric
-#'
-#' @export
-setGeneric("deconvolute", function(object, param, ...)
-    standardGeneric("deconvolute"))
-
-#' @rdname UniDecResult
 #'
 #' @export
 setGeneric("processedSpectra", function(object, ...)
