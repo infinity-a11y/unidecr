@@ -323,7 +323,10 @@ additional methods that unidecr offers.
 
 Ion mobility, charge detection MS and isotope mode are not part of
 the conventional 1D workflow; \code{readUniDecConfig()} stops if a file
-switches them on.
+switches them on. UniDec's output types "Fast Profile" and "Fast
+Centroid" (\code{rawflag} 2 and 3), which MetaUniDec uses, are read as 0 and
+1: the mass distribution is the same, and \code{keepGrids} of
+\code{\link[=deconvoluteUniDec]{deconvoluteUniDec()}} sets whether the charge state grids are kept.
 }
 
 \examples{

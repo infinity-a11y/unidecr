@@ -18,6 +18,9 @@
   window, and all normalisations of UniDec are available. It works on
   results made with `keepGrids = FALSE`. Its values are tested against
   MetaUniDec (`make_references.py --quantify`).
+- `readUniDecConfig()` reads configurations with UniDec's fast output
+  types (`rawflag` 2 and 3), as MetaUniDec saves them. Before, it stopped
+  with an error.
 - New dependency: SummarizedExperiment.
 - `deconvoluteUniDec()` warns if the polarity stored in the spectra and the
   sign of `adductMass` disagree. Before, negative-mode spectra gave

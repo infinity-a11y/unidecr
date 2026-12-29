@@ -63,8 +63,7 @@
 .readQuantifyCase <- function(name) {
     d <- .parityDir("quantify", name)
     areas <- .readGz(file.path(d, "areas.txt.gz"))
-    ## MetaUniDec's rawflag 2 is 0 without storing the grids.
-    list(param = readUniDecConfig(file.path(d, "config.dat"), rawFlag = 0),
+    list(param = readUniDecConfig(file.path(d, "config.dat")),
         samples = colnames(areas)[-1L],
         peaks = utils::read.delim(file.path(d, "peaks.tsv")),
         heights = .readGz(file.path(d, "heights.txt.gz")),

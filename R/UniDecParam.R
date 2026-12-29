@@ -247,7 +247,10 @@
 #'
 #' Ion mobility, charge detection MS and isotope mode are not part of
 #' the conventional 1D workflow; `readUniDecConfig()` stops if a file
-#' switches them on.
+#' switches them on. UniDec's output types "Fast Profile" and "Fast
+#' Centroid" (`rawflag` 2 and 3), which MetaUniDec uses, are read as 0 and
+#' 1: the mass distribution is the same, and `keepGrids` of
+#' [deconvoluteUniDec()] sets whether the charge state grids are kept.
 #'
 #' @param mzRange,smashList,detectorEffVa,smoothWidth,smoothMethod See
 #'     section *Preprocessing*.
@@ -665,6 +668,10 @@ setMethod("show", "UniDecParam", function(object) {
             v <- .PEAK_SHAPES[v + 1L]
         if (s == "normalizeData")
             v <- v != 0
+        ## Fast Profile (2) and Fast Centroid (3) are 0 and 1 without the
+        ## charge state grids, which keepGrids decides here.
+        if (s == "rawFlag" && v %in% 2:3)
+            v <- v - 2
         args[[s]] <- v
     }
     args[names(overrides)] <- overrides
