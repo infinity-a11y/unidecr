@@ -12,6 +12,10 @@ deconvolution engine for mass and ion mobility spectra. It works on
 Bioconductor and for integration with the
 [RforMassSpectrometry](https://www.rformassspectrometry.org/) ecosystem.
 
+Documentation: [website](https://infinity-a11y.github.io/unidecr/) with
+the function reference, and the
+[vignette](https://infinity-a11y.github.io/unidecr/articles/unidecr.html).
+
 ## Installation
 
 Once the package is available on Bioconductor:
@@ -46,8 +50,11 @@ Around this core workflow, unidecr also:
 - plots charge-state ladders and series of samples
   (`plotChargeLadder()`, `plotStacked()`).
 
-The vignette (`vignette("unidecr")`) walks through all of this, and
-through parallel processing.
+The vignette walks through all of this, and through parallel processing.
+Read it
+[online](https://infinity-a11y.github.io/unidecr/articles/unidecr.html)
+or, if it was built with the installation, open it in R with
+`vignette("unidecr")`.
 
 ## UniDec attribution
 
