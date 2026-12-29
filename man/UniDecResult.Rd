@@ -7,6 +7,7 @@
 \alias{massPeaks}
 \alias{uniScore}
 \alias{rSquared}
+\alias{failures}
 \alias{param}
 \alias{UniDecResult}
 \alias{UniDecResult-class}
@@ -17,6 +18,7 @@
 \alias{param,UniDecResult-method}
 \alias{uniScore,UniDecResult-method}
 \alias{rSquared,UniDecResult-method}
+\alias{failures,UniDecResult-method}
 \alias{processedSpectra,UniDecResult-method}
 \alias{fitted,UniDecResult-method}
 \alias{massSpectra,UniDecResult-method}
@@ -33,6 +35,8 @@ massPeaks(object, ...)
 uniScore(object, ...)
 
 rSquared(object, ...)
+
+failures(object, ...)
 
 param(object, ...)
 
@@ -51,6 +55,8 @@ UniDecResult()
 \S4method{uniScore}{UniDecResult}(object, ...)
 
 \S4method{rSquared}{UniDecResult}(object, ...)
+
+\S4method{failures}{UniDecResult}(object, ...)
 
 \S4method{processedSpectra}{UniDecResult}(object, ...)
 
@@ -113,7 +119,8 @@ preprocessed spectrum (\code{processed}), the mass distribution
 statistics (\code{rsquared}, \code{uniscore}, \code{error}, \code{iterations}), and the
 charge states and grids (\code{charges}, \code{mzgrid}, \code{massgrid}). After
 \code{\link[=matchSpecies]{matchSpecies()}} also a \code{DataFrame} with one row per peak
-(\code{matches}).}
+(\code{matches}). A failed spectrum has empty elements, and its error
+message in \code{failure}.}
 
 \item{\code{provenance}}{\code{list} with the versions of unidecr, the vendored
 UniDec code, the date of the run, and the number of worker
@@ -156,9 +163,23 @@ species of each peak (\code{species}, \code{matchMass}, \code{matchError},
 \code{matchPpm}, \code{nMatches}, \code{counts}).
 \item \code{uniScore(object)}, \code{rSquared(object)}: \code{numeric}, one value per
 spectrum: UniDec's UniScore and the R-squared of the fit.
+\item \code{failures(object)}: \code{character}, one value per spectrum: the error
+message if the spectrum could not be deconvolved, \code{NA} if it could.
+See section \emph{Failed spectra}.
 \item \code{param(object)}: the \link{UniDecParam} used.
 \item \code{object[i]}: the results of spectra \code{i} only.
 }
+}
+
+\section{Failed spectra}{
+
+
+A spectrum that \code{\link[=deconvoluteUniDec]{deconvoluteUniDec()}} could not deconvolve keeps its
+place in the result, so results and input spectra always match by
+position. It has no peaks and \code{NA} as UniScore and R-squared, its
+spectra from the accessors are empty, \code{\link[=quantify]{quantify()}} gives \code{NA} for it,
+and plots of it are an error. \code{object[is.na(failures(object))]} keeps
+the other spectra only.
 }
 
 \section{Peak values}{
@@ -223,6 +244,7 @@ intensity <- rowSums(sapply(centres, function(m)
 res <- deconvoluteUniDec(cbind(mz = mz, intensity = intensity),
     UniDecParam(chargeRange = c(5, 30), massRange = c(10000, 30000)))
 
+failures(res)
 massPeaks(res)
 uniScore(res)
 rSquared(res)

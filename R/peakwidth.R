@@ -117,6 +117,7 @@ setMethod("suggestPeakWidth", c("Spectra", "UniDecParam"), function(object,
             "only once")
     pks <- as.list(peaksData(object, columns = c("mz", "intensity")))
     .checkNotEmpty(pks)
+    .checkCentroided(object$centroided)
     config <- .paramToConfig(param)
     res <- lapply(pks, function(x) {
         x <- if (preprocess) .preprocessPeaks(x, config,

@@ -35,6 +35,12 @@ setGeneric("rSquared", function(object, ...)
 #' @rdname UniDecResult
 #'
 #' @export
+setGeneric("failures", function(object, ...)
+    standardGeneric("failures"))
+
+#' @rdname UniDecResult
+#'
+#' @export
 setGeneric("param", function(object, ...)
     standardGeneric("param"))
 

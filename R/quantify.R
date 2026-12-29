@@ -105,7 +105,8 @@
 #' per species, by increasing mass, or in the order of `masses`, and one
 #' column per spectrum:
 #'
-#' - assays `height` and `area`: the heights and areas.
+#' - assays `height` and `area`: the heights and areas; `NA` for a
+#'   spectrum whose deconvolution failed (see [UniDecResult]).
 #' - `rowData`: the `mass`. For picked peaks also, measured on the sum, the
 #'   `height` and `area` (scaled by `peakNorm`), the full width at half maximum
 #'   (`fwhm`, `fwhmLow`, `fwhmHigh`, `badFwhm`, see [UniDecResult]), and
@@ -182,6 +183,11 @@ setMethod("quantify", "UniDecResult", function(object, masses = NULL,
         area = .readSamples(x, rows$mass, .massAreas,
             range = .integrationRange(cfg)))
     assays <- lapply(assays, .normalizeSamples, method = normalize)
+    ## Not measured, unlike the 0 of a sample without the species.
+    assays <- lapply(assays, function(v) {
+        v[, .failed(object)] <- NA
+        v
+    })
     SummarizedExperiment(assays = assays, rowData = rows,
         colData = .sampleData(object@spectra),
         metadata = list(method = method, normalize = normalize,

@@ -22,6 +22,13 @@
   sign of `adductMass` disagree. Before, negative-mode spectra gave
   masses about 2 Da per charge too low with the default settings,
   without a notice. The sign is never changed for you.
+- One bad spectrum no longer stops `deconvoluteUniDec()` for the whole
+  set. A spectrum that cannot be deconvolved, for example an empty one,
+  keeps its place in the result, without peaks and with `NA` scores, and
+  a warning reports it. The new accessor `failures()` gives the error
+  messages. If every spectrum fails, the first error is raised as before.
+- `deconvoluteUniDec()` and `suggestPeakWidth()` warn if spectra are
+  marked as centroided; UniDec needs profile spectra.
 - `readUniDecConfig()` warns if the file uses a mass list (`mfile`) or
   manual charge assignments (`manualfile`). They were ignored without a
   notice.

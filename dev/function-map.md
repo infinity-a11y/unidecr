@@ -132,7 +132,7 @@ flowchart TB
         O2["processedSpectra()"]:::exists
         O3["massSpectra(result, type)<br/>profile or centroided Spectra"]:::exists
         O4["massPeaks()<br/>DataFrame of peaks and scores"]:::exists
-        O5["rSquared()  uniScore()  param()"]:::exists
+        O5["rSquared()  uniScore()  failures()  param()"]:::exists
         O6["fitted()<br/>stats generic"]:::exists
         O7["pickPeaks(result, param)<br/>re-pick and re-score"]:::exists
     end
