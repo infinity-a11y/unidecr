@@ -1,5 +1,10 @@
 # unidecr (development version)
 
+- `deconvoluteUniDec(cores = )` splits the cores differently on Windows:
+  it uses threads for sets of fewer than 8 spectra per core and worker
+  processes from there on. Starting the workers takes 3 to 7 s on
+  Windows, so before, most smaller sets ran slower than they had to. The
+  results do not change, and neither does the split on Linux and macOS.
 - New function `combineScans(object, f, mzBinSize, FUN)` sums or averages
   the scans of each sample of a `Spectra` into one spectrum for
   `deconvoluteUniDec()`, by default one per file. Scans whose m/z values differ

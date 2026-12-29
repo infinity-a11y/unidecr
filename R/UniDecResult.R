@@ -580,15 +580,21 @@ setMethod("pickPeaks", "UniDecResult", function(object,
 #' unidecr can spread the work over several CPU cores in two ways.
 #' Worker processes ([BiocParallel]) each deconvolve whole spectra;
 #' they scale well, but each is a separate R process that needs its own
-#' memory (about 0.5 GB) and start-up time (up to about 1.5 s on
-#' Windows). Threads (OpenMP) share the deconvolution core of one
-#' spectrum; they add no memory, but preprocessing, peak picking and
-#' scoring stay on one thread. The results are the same in every case.
+#' memory (about 0.5 GB) and start-up time (3 to 7 s in all on Windows,
+#' where each worker is a new R session that loads unidecr). Threads
+#' (OpenMP) share the deconvolution core of one spectrum; they add no
+#' memory, but preprocessing, peak picking and scoring stay on one
+#' thread. The results are the same in every case.
 #'
 #' `cores` sets how many cores to use in total, and unidecr splits them
 #' by the number of spectra `N`, following timings on UniDec's example
-#' spectra (Windows and Linux, 1 to 8 cores, 1 to 122 spectra):
-#' - `cores = 1`: one spectrum after another, one thread;
+#' spectra (1 to 8 cores, 1 to 122 spectra). With `cores = 1`, one
+#' spectrum runs after another on one thread. With more cores, on
+#' Windows:
+#' - `N < 8 * cores`: no workers, `cores` threads;
+#' - `N >= 8 * cores`: `cores` workers with one thread each.
+#'
+#' On Linux and macOS, where workers start almost at once:
 #' - one spectrum, or `N < cores / 2`: no workers, `cores` threads;
 #' - `cores / 2 <= N < cores`: `cores / 2` workers with two threads
 #'   each;
@@ -765,11 +771,13 @@ deconvoluteUniDec <- function(object, param, preprocess = TRUE,
 
 ## Workers and threads per worker for `n` spectra on `cores` cores (the
 ## rule in ?deconvoluteUniDec). Without OpenMP (`openmp = FALSE`) threads do
-## nothing, so only workers can use the cores.
-.splitWorkers <- function(n, cores, openmp = .ompAvailable()) {
+## nothing, so only workers can use the cores. On Windows, workers are new
+## R sessions; starting them takes seconds, which only large sets make up.
+.splitWorkers <- function(n, cores, openmp = .ompAvailable(),
+    windows = .Platform$OS.type == "windows") {
     if (!openmp)
         return(c(workers = max(1L, min(n, cores)), threads = 1L))
-    if (cores == 1L || n <= 1L || n < cores / 2)
+    if (cores == 1L || n <= 1L || n < cores * (if (windows) 8 else 0.5))
         return(c(workers = 1L, threads = cores))
     if (n < cores) {
         w <- cores %/% 2L
