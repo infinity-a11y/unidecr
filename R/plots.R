@@ -190,7 +190,10 @@ plotMassPeaks <- function(object) {
     if (length(i) != 1L || is.na(i) || i < 1L || i > length(object))
         stop("'i' must be one spectrum index between 1 and ",
             length(object))
-    object@results[[i]]
+    r <- object@results[[i]]
+    if (.isFailed(r))
+        stop("the deconvolution of this spectrum failed (", r$failure, ")")
+    r
 }
 
 ## Preprocessed spectrum and fit in long form (x, intensity, series).

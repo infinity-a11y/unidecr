@@ -30,7 +30,8 @@ Draws the spectra of a \link{UniDecResult} above each other on one axis,
 for example a titration or a set of conditions, so that shifts and
 new peaks can be compared by eye. The first spectrum is at the top.
 The axis shows the range where any spectrum is above 10\% of its
-maximum; spectra without signal do not widen it. Use
+maximum; spectra without signal do not widen it. A spectrum whose
+deconvolution failed keeps its place, without a line. Use
 \code{ggplot2::coord_cartesian()} on the returned plot to zoom in.
 }
 \examples{

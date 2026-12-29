@@ -43,7 +43,8 @@ A \link[SummarizedExperiment:SummarizedExperiment]{SummarizedExperiment::Summari
 per species, by increasing mass, or in the order of \code{masses}, and one
 column per spectrum:
 \itemize{
-\item assays \code{height} and \code{area}: the heights and areas.
+\item assays \code{height} and \code{area}: the heights and areas; \code{NA} for a
+spectrum whose deconvolution failed (see \link{UniDecResult}).
 \item \code{rowData}: the \code{mass}. For picked peaks also, measured on the sum, the
 \code{height} and \code{area} (scaled by \code{peakNorm}), the full width at half maximum
 (\code{fwhm}, \code{fwhmLow}, \code{fwhmHigh}, \code{badFwhm}, see \link{UniDecResult}), and

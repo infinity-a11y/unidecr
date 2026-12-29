@@ -16,9 +16,7 @@ deconvoluteUniDec(
 \arguments{
 \item{object}{a \link[Spectra:Spectra]{Spectra::Spectra} object, or a numeric \code{matrix} or
 \code{data.frame} with columns \code{mz} and \code{intensity}. UniDec expects
-profile (not centroided) data with m/z in increasing order.
-Remove spectra without data points first, for example with
-\code{Spectra::filterEmptySpectra()}.}
+profile (not centroided) data with m/z in increasing order.}
 
 \item{param}{a \link{UniDecParam} object with the settings.}
 
@@ -71,10 +69,21 @@ be off by about 2 Da per charge. It does not change the sign. UniDec
 itself sets the sign from the polarity in the file. A matrix or data
 frame has no polarity, so nothing is checked.
 
+UniDec expects profile spectra. \code{deconvoluteUniDec()} warns if the
+spectra variable \code{centroided} marks spectra as centroided. If it is
+\code{NA}, as for a matrix or data frame, nothing is checked.
+
+A spectrum that cannot be deconvolved, for example because it is empty
+or has missing values, does not stop the others. It keeps its place in
+the result, marked as failed, and a warning reports it; \code{failures()}
+gives the error messages (see \link{UniDecResult}). If every spectrum
+fails, as with settings that do not suit the data,
+\code{deconvoluteUniDec()} stops with the first error.
+
 The memory for the deconvolution grows with the square of the density
-of the data points. \code{deconvoluteUniDec()} stops if a spectrum would need
-more than 4.3 GB for the peak shapes; merge data points with
-\code{mzBinSize} (see \link{UniDecParam}) in that case.
+of the data points. A spectrum that would need more than 4.3 GB for the
+peak shapes fails; merge data points with \code{mzBinSize} (see
+\link{UniDecParam}) in that case.
 
 A numeric matrix or data frame with columns \code{mz} and \code{intensity} (or
 any two columns, in that order) is treated as one spectrum.

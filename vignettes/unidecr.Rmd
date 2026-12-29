@@ -318,6 +318,11 @@ The input spectra stay as they were: `spectra(res)` returns them
 unchanged. `uniScore()` and `rSquared()` give the fit statistics,
 `param()` the settings used.
 
+A spectrum that cannot be deconvolved, such as an empty one, does not
+stop the others. It keeps its place in the result, a warning reports it,
+and `failures()` gives its error message (`NA` for the others).
+`res[is.na(failures(res))]` keeps the spectra that worked.
+
 With many spectra, `keepGrids = FALSE` saves memory by dropping the
 charge state grids; the charge state plots and `pickPeaks()` then
 cannot be used.
