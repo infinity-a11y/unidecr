@@ -115,6 +115,32 @@ test_that("readUniDecConfig() stops for modes outside the 1D workflow", {
     expect_error(readUniDecConfig(tempfile()), "existing file")
 })
 
+test_that("readUniDecConfig() reads UniDec's fast output types", {
+    f <- tempfile(fileext = ".dat")
+    on.exit(unlink(f))
+    x <- .simSpectrum()
+    cfg <- list(startz = 5, endz = 30, masslb = 10000, massub = 30000)
+    for (flag in 0:3) {
+        writeLines(paste("rawflag", flag), f)
+        expect_identical(readUniDecConfig(f)@rawFlag, flag %% 2L)
+        ## The core gives the same masses with and without the grids.
+        if (flag > 1L) {
+            mass <- lapply(c(flag, flag - 2L), function(r) {
+                cfg$rawflag <- r
+                unidecr:::.runUniDecCore(x[, "mz"], x[, "intensity"],
+                    cfg)$mass
+            })
+            expect_identical(mass[[1L]], mass[[2L]])
+        }
+    }
+    writeLines("rawflag 4", f)
+    expect_error(readUniDecConfig(f), "0 or 1")
+    ## A file saved by MetaUniDec.
+    meta <- .parityDir("quantify", "masses", "config.dat")
+    expect_identical(unidecr:::.readUniDecConfig(meta)$rawflag, 2)
+    expect_identical(readUniDecConfig(meta)@rawFlag, 0L)
+})
+
 test_that("an empty m/z bound in a configuration file stays open", {
     f <- tempfile(fileext = ".dat")
     writeLines(c("minmz ", "maxmz 5000"), f)
