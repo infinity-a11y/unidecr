@@ -64,8 +64,20 @@
 #'   `matchPpm`, `nMatches`, `counts`).
 #' - `uniScore(object)`, `rSquared(object)`: `numeric`, one value per
 #'   spectrum: UniDec's UniScore and the R-squared of the fit.
+#' - `failures(object)`: `character`, one value per spectrum: the error
+#'   message if the spectrum could not be deconvolved, `NA` if it could.
+#'   See section *Failed spectra*.
 #' - `param(object)`: the [UniDecParam] used.
 #' - `object[i]`: the results of spectra `i` only.
+#'
+#' @section Failed spectra:
+#'
+#' A spectrum that [deconvoluteUniDec()] could not deconvolve keeps its
+#' place in the result, so results and input spectra always match by
+#' position. It has no peaks and `NA` as UniScore and R-squared, its
+#' spectra from the accessors are empty, [quantify()] gives `NA` for it,
+#' and plots of it are an error. `object[is.na(failures(object))]` keeps
+#' the other spectra only.
 #'
 #' @section Peak values:
 #'
@@ -146,6 +158,7 @@
 #' res <- deconvoluteUniDec(cbind(mz = mz, intensity = intensity),
 #'     UniDecParam(chargeRange = c(5, 30), massRange = c(10000, 30000)))
 #'
+#' failures(res)
 #' massPeaks(res)
 #' uniScore(res)
 #' rSquared(res)
@@ -173,7 +186,8 @@ NULL
 #'     statistics (`rsquared`, `uniscore`, `error`, `iterations`), and the
 #'     charge states and grids (`charges`, `mzgrid`, `massgrid`). After
 #'     [matchSpecies()] also a `DataFrame` with one row per peak
-#'     (`matches`).
+#'     (`matches`). A failed spectrum has empty elements, and its error
+#'     message in `failure`.
 #'
 #' @slot provenance `list` with the versions of unidecr, the vendored
 #'     UniDec code, the date of the run, and the number of worker
@@ -256,10 +270,14 @@ setMethod("show", "UniDecResult", function(object) {
     if (n) {
         npk <- vapply(object@results, function(r) nrow(r$peaks),
             integer(1))
-        us <- vapply(object@results, function(r) r$uniscore, numeric(1))
+        us <- uniScore(object)[!.failed(object)]
         cat(" Peaks: ", sum(npk), if (n > 1L) paste0(" (", min(npk),
             " to ", max(npk), " per spectrum)"), "\n", sep = "")
-        cat(" UniScore: ", .formatRange(us), "\n", sep = "")
+        if (length(us))
+            cat(" UniScore: ", .formatRange(us), "\n", sep = "")
+        if (length(us) < n)
+            cat(" Failed: ", n - length(us), " (see failures())\n",
+                sep = "")
     }
     pv <- object@provenance
     if (length(pv))
@@ -285,6 +303,20 @@ setMethod("uniScore", "UniDecResult", function(object, ...)
 #' @exportMethod rSquared
 setMethod("rSquared", "UniDecResult", function(object, ...)
     vapply(object@results, function(r) r$rsquared, numeric(1)))
+
+#' @rdname UniDecResult
+#'
+#' @exportMethod failures
+setMethod("failures", "UniDecResult", function(object, ...)
+    vapply(object@results, function(r)
+        if (.isFailed(r)) r$failure else NA_character_, character(1)))
+
+## TRUE if `r`, the stored result of one spectrum, is a failure.
+.isFailed <- function(r) !is.null(r$failure)
+
+## .isFailed() for each spectrum of a UniDecResult.
+.failed <- function(object)
+    vapply(object@results, .isFailed, logical(1))
 
 #' @rdname UniDecResult
 #'
@@ -392,6 +424,9 @@ setMethod("pickPeaks", "UniDecResult", function(object,
 
 ## Pick and score the peaks of one stored result again.
 .repickOne <- function(r, i, config, param) {
+    r$matches <- NULL
+    if (.isFailed(r))
+        return(r)
     if (!length(r$mzgrid) || !length(r$massgrid))
         stop("spectrum ", i, ": the charge state grids were not kept ",
             "(keepGrids = FALSE); run deconvoluteUniDec() again",
@@ -405,7 +440,6 @@ setMethod("pickPeaks", "UniDecResult", function(object,
         noise = param@noise, snr = param@snr, k = param@k)
     r$peaks <- pk$peaks
     r$uniscore <- pk$uniscore
-    r$matches <- NULL
     r
 }
 
@@ -488,10 +522,21 @@ setMethod("pickPeaks", "UniDecResult", function(object,
 #' itself sets the sign from the polarity in the file. A matrix or data
 #' frame has no polarity, so nothing is checked.
 #'
+#' UniDec expects profile spectra. `deconvoluteUniDec()` warns if the
+#' spectra variable `centroided` marks spectra as centroided. If it is
+#' `NA`, as for a matrix or data frame, nothing is checked.
+#'
+#' A spectrum that cannot be deconvolved, for example because it is empty
+#' or has missing values, does not stop the others. It keeps its place in
+#' the result, marked as failed, and a warning reports it; `failures()`
+#' gives the error messages (see [UniDecResult]). If every spectrum
+#' fails, as with settings that do not suit the data,
+#' `deconvoluteUniDec()` stops with the first error.
+#'
 #' The memory for the deconvolution grows with the square of the density
-#' of the data points. `deconvoluteUniDec()` stops if a spectrum would need
-#' more than 4.3 GB for the peak shapes; merge data points with
-#' `mzBinSize` (see [UniDecParam]) in that case.
+#' of the data points. A spectrum that would need more than 4.3 GB for the
+#' peak shapes fails; merge data points with `mzBinSize` (see
+#' [UniDecParam]) in that case.
 #'
 #' A numeric matrix or data frame with columns `mz` and `intensity` (or
 #' any two columns, in that order) is treated as one spectrum.
@@ -499,8 +544,6 @@ setMethod("pickPeaks", "UniDecResult", function(object,
 #' @param object a [Spectra::Spectra] object, or a numeric `matrix` or
 #'     `data.frame` with columns `mz` and `intensity`. UniDec expects
 #'     profile (not centroided) data with m/z in increasing order.
-#'     Remove spectra without data points first, for example with
-#'     `Spectra::filterEmptySpectra()`.
 #'
 #' @param param a [UniDecParam] object with the settings.
 #'
@@ -603,8 +646,8 @@ deconvoluteUniDec <- function(object, param, preprocess = TRUE,
         warning("the spectra already have UniDec preprocessing queued ",
             "(preprocessUniDec()); use 'preprocess = FALSE' to run it ",
             "only once")
-    pks <- as.list(peaksData(object, columns = c("mz", "intensity")))
-    .checkNotEmpty(pks)
+    pks <- .readPeaks(object)
+    .checkCentroided(object$centroided)
     .checkPolarity(object$polarity, param@adductMass)
     sp <- .splitCores(length(pks), cores, BPPARAM)
     ## Forked workers must not inherit OpenMP threads of this process.
@@ -619,13 +662,54 @@ deconvoluteUniDec <- function(object, param, preprocess = TRUE,
         for (w in r$warnings)
             warning(w, call. = FALSE)
     res <- lapply(res, function(r) r$result)
+    .reportFailures(res)
     pv <- .provenance()
     pv[c("workers", "threads")] <- list(sp$workers, sp$threads)
     new("UniDecResult", spectra = object, param = param, results = res,
         provenance = pv)
 }
 
-## Stop before the first deconvolution if a spectrum has no data points.
+## The peaks matrix of each spectrum. If reading them fails, for example
+## in a queued processing step, they are read one by one, and a spectrum
+## that fails is replaced by its error message.
+.readPeaks <- function(object) {
+    read <- function(x) as.list(peaksData(x,
+        columns = c("mz", "intensity")))
+    tryCatch(read(object), error = function(e)
+        lapply(seq_along(object), function(i)
+            tryCatch(read(object[i])[[1L]], error = conditionMessage)))
+}
+
+## Warn about failed spectra; stop if all of them failed. `res` is the
+## list of stored results.
+.reportFailures <- function(res) {
+    failed <- which(vapply(res, .isFailed, logical(1)))
+    if (!length(failed))
+        return(invisible(TRUE))
+    first <- paste0("spectrum ", failed[1L], ": ",
+        res[[failed[1L]]]$failure)
+    if (length(failed) == length(res))
+        stop(first, call. = FALSE)
+    warning(length(failed), " of ", length(res), " spectra could not be ",
+        "deconvolved and have no result; see failures(). First: ", first,
+        call. = FALSE)
+    invisible(FALSE)
+}
+
+## Warn if spectra are marked as centroided (NA is unknown).
+.checkCentroided <- function(centroided) {
+    cent <- which(centroided)
+    if (!length(cent))
+        return(invisible(TRUE))
+    warning(length(cent), " of ", length(centroided), " spectra are ",
+        "marked as centroided (first: ", cent[1L], "), but UniDec needs ",
+        "profile spectra; use the profile data, or set the spectra ",
+        "variable 'centroided' to FALSE if the mark is wrong",
+        call. = FALSE)
+    invisible(FALSE)
+}
+
+## Stop if a spectrum has no data points.
 .checkNotEmpty <- function(pks) {
     empty <- which(vapply(pks, nrow, integer(1)) == 0L)
     if (length(empty))
@@ -720,24 +804,32 @@ deconvoluteUniDec <- function(object, param, preprocess = TRUE,
 ## UniDec's workflow for the peaks matrix of spectrum `i`, with
 ## `threads` OpenMP threads for the core, set in the process that runs
 ## this (the main process or a BiocParallel worker). Returns the result
-## and the warnings, which BiocParallel would drop, as text.
+## and the warnings, which BiocParallel would drop, as text. An error
+## gives .failedResult(), so that the other spectra go on. `x` is the
+## error message instead if the spectrum could not be read.
 .deconvoluteOne <- function(x, i, param, preprocess = TRUE,
     keepGrids = TRUE, threads = 1L) {
     log <- new.env()
     log$warnings <- character()
-    res <- withCallingHandlers(.runUniDec(x, .paramToConfig(param),
-        preprocess = preprocess, threads = threads,
-        peakMethod = param@peakMethod, smoothMethod = param@smoothMethod,
-        backgroundMethod = param@backgroundMethod,
-        halfWindowSize = param@halfWindowSize, noise = param@noise,
-        snr = param@snr, k = param@k),
-        error = function(e)
-            stop("spectrum ", i, ": ", conditionMessage(e), call. = FALSE),
-        warning = function(w) {
+    res <- tryCatch(withCallingHandlers({
+        if (is.character(x))
+            stop(x)
+        if (!nrow(x))
+            stop("no data points")
+        .runUniDec(x, .paramToConfig(param),
+            preprocess = preprocess, threads = threads,
+            peakMethod = param@peakMethod,
+            smoothMethod = param@smoothMethod,
+            backgroundMethod = param@backgroundMethod,
+            halfWindowSize = param@halfWindowSize, noise = param@noise,
+            snr = param@snr, k = param@k)
+        }, warning = function(w) {
             log$warnings <- c(log$warnings, paste0("spectrum ", i, ": ",
                 conditionMessage(w)))
             invokeRestart("muffleWarning")
-        })
+        }), error = conditionMessage)
+    if (is.character(res))
+        return(list(result = .failedResult(res), warnings = log$warnings))
     core <- res$core
     out <- list(processed = res$processed,
         mass = as.matrix(res$mass[, c("mass", "intensity")]),
@@ -749,4 +841,18 @@ deconvoluteUniDec <- function(object, param, preprocess = TRUE,
     if (!keepGrids)
         out$mzgrid <- out$massgrid <- matrix(numeric(), 0L, 0L)
     list(result = out, warnings = log$warnings)
+}
+
+## The stored result of a spectrum that failed with the error `message`:
+## the elements of .RESULT_ELEMENTS without data, and the message.
+.failedResult <- function(message) {
+    none <- matrix(numeric(), 0L, 2L)
+    list(processed = `colnames<-`(none, c("mz", "intensity")),
+        mass = `colnames<-`(none, c("mass", "intensity")),
+        fit = numeric(), baseline = numeric(),
+        peaks = data.frame(mass = numeric(), height = numeric()),
+        rsquared = NA_real_, uniscore = NA_real_, error = NA_real_,
+        iterations = NA_integer_, charges = integer(),
+        mzgrid = matrix(numeric(), 0L, 0L),
+        massgrid = matrix(numeric(), 0L, 0L), failure = message)
 }

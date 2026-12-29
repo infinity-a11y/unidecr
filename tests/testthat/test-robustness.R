@@ -38,16 +38,117 @@ test_that("forked workers can use threads after a threaded run", {
         info = paste(out, collapse = "\n"))
 })
 
-test_that("spectra without data points stop the run at the start", {
-    sp <- .simSpectra()
-    sd <- S4Vectors::DataFrame(msLevel = 1L)
-    sd$mz <- list(numeric())
-    sd$intensity <- list(numeric())
-    sp <- c(sp, Spectra::Spectra(sd))
+## Four spectra: the second is empty, the fourth has a missing value.
+.partlyBad <- function() {
+    good <- .simSpectra()
+    sd <- S4Vectors::DataFrame(msLevel = c(1L, 1L), rtime = c(30, 40))
+    sd$mz <- list(numeric(), c(1000, 1001, 1002))
+    sd$intensity <- list(numeric(), c(1, NA, 1))
+    c(good, Spectra::Spectra(sd))[c(1L, 3L, 2L, 4L)]
+}
+
+test_that("a bad spectrum does not stop the others", {
+    sp <- .partlyBad()
+    w <- capture_warnings(r <- deconvoluteUniDec(sp, .simParam()))
+    expect_length(w, 1L)
+    expect_match(w, "^2 of 4 spectra .*First: spectrum 2: no data points")
+    expect_identical(is.na(failures(r)), c(TRUE, FALSE, TRUE, FALSE))
+    expect_match(failures(r)[4L], "missing or infinite")
+    good <- deconvoluteUniDec(sp[c(1L, 3L)], .simParam())
+    expect_identical(r@results[c(1L, 3L)], good@results)
+    expect_identical(failures(good), rep(NA_character_, 2L))
+    ## Workers give the same result.
+    expect_warning(p <- deconvoluteUniDec(sp, .simParam(),
+        BPPARAM = BiocParallel::SnowParam(2L)), "2 of 4 spectra")
+    expect_identical(p@results, r@results)
+})
+
+test_that("the accessors keep the place of a failed spectrum", {
+    r <- suppressWarnings(deconvoluteUniDec(.partlyBad(), .simParam()))
+    bad <- c(2L, 4L)
+    expect_identical(length(r), 4L)
+    expect_identical(which(is.na(uniScore(r))), bad)
+    expect_identical(which(is.na(rSquared(r))), bad)
+    expect_identical(unique(massPeaks(r)$spectrumIndex), c(1L, 3L))
+    for (s in list(processedSpectra(r), fitted(r), massSpectra(r),
+        massSpectra(r, type = "peaks"))) {
+        expect_identical(s$rtime, c(10, 30, 20, 40))
+        expect_identical(which(lengths(s) == 0L), bad)
+    }
+    expect_output(show(r), "UniScore: [0-9.]+.*Failed: 2")
+    expect_output(show(r[2L]), "Peaks: 0.*Failed: 1")
+    again <- pickPeaks(r, .simParam(peakThreshold = 0.5))
+    expect_identical(failures(again), failures(r))
+    m <- matchSpecies(r, data.frame(name = "A", mass = 20000), 20)
+    expect_identical(unique(massPeaks(m)$spectrumIndex), c(1L, 3L))
+    expect_false("species" %in% names(massPeaks(pickPeaks(m))))
+    expect_identical(unique(matchShifts(r, data.frame(name = "B",
+        mass = 10), 5, relativeTo = "all")$spectrumIndex), integer())
+})
+
+test_that("quantify() gives NA for a failed spectrum", {
+    r <- suppressWarnings(deconvoluteUniDec(.partlyBad(), .simParam()))
+    good <- r[is.na(failures(r))]
+    for (n in c("sampleMax", "sampleSum", "peakMax", "peakSum", "none")) {
+        se <- quantify(r, normalize = n)
+        ref <- quantify(good, normalize = n)
+        for (a in c("height", "area")) {
+            v <- SummarizedExperiment::assay(se, a)
+            expect_true(all(is.na(v[, c(2L, 4L)])))
+            expect_identical(unname(v[, c(1L, 3L)]),
+                unname(SummarizedExperiment::assay(ref, a)))
+        }
+        expect_identical(SummarizedExperiment::rowData(se),
+            SummarizedExperiment::rowData(ref))
+    }
+})
+
+test_that("plots leave out or refuse a failed spectrum", {
+    r <- suppressWarnings(deconvoluteUniDec(.partlyBad(), .simParam()))
+    for (f in list(plotUniDec, plotFit, plotMassSpectrum,
+        plotChargeStates, plotChargeLadder))
+        expect_error(f(r, 2L), "failed \\(no data points\\)")
+    expect_silent(ggplot2::ggplot_build(plotMassPeaks(r)))
+    for (type in c("mass", "mz")) {
+        ## Every spectrum has a label, also a failed one at either end.
+        b <- ggplot2::ggplot_build(plotStacked(r[c(2, 1, 4)], type = type))
+        y <- b$layout$panel_params[[1L]]$y
+        expect_identical(sum(!is.na(y$get_labels())), 3L)
+        ## The only line is the one of the middle spectrum.
+        expect_identical(floor(range(b$data[[1L]]$y)), c(1, 1))
+        expect_silent(ggplot2::ggplot_build(plotStacked(r[2L],
+            type = type)))
+    }
+})
+
+test_that("a set in which every spectrum fails is an error", {
+    sp <- .partlyBad()[c(2L, 4L)]
     expect_error(deconvoluteUniDec(sp, .simParam()),
-        "1 of 3 spectra have no data points \\(first: 3\\)")
-    expect_identical(length(deconvoluteUniDec(Spectra::filterEmptySpectra(sp),
-        .simParam())), 2L)
+        "^spectrum 1: no data points$")
+})
+
+test_that("an error in a queued processing step fails one spectrum", {
+    sp <- Spectra::addProcessing(c(.simSpectra(), .simSpectra()[1L]),
+        function(x, rtime, ...) {
+            if (rtime > 15)
+                stop("bad scan")
+            x
+        }, spectraVariables = "rtime")
+    expect_warning(r <- deconvoluteUniDec(sp, .simParam()), "1 of 3")
+    expect_identical(is.na(failures(r)), c(TRUE, FALSE, TRUE))
+    expect_match(failures(r)[2L], "bad scan")
+})
+
+test_that("spectra marked as centroided give a warning", {
+    sp <- .simSpectra()
+    expect_no_warning(a <- deconvoluteUniDec(sp, .simParam()))
+    sp$centroided <- c(NA, TRUE)
+    expect_warning(b <- deconvoluteUniDec(sp, .simParam()),
+        "1 of 2 spectra are marked as centroided \\(first: 2\\)")
+    expect_identical(b@results, a@results)
+    expect_warning(suggestPeakWidth(sp, .simParam()), "centroided")
+    sp$centroided <- FALSE
+    expect_no_warning(deconvoluteUniDec(sp, .simParam()))
 })
 
 test_that("a spectrum too dense for the core is an error, not a crash", {

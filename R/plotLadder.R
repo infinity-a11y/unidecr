@@ -215,7 +215,8 @@ plotChargeLadder <- function(object, i = 1L, peaks = NULL, labels = NULL,
 #' for example a titration or a set of conditions, so that shifts and
 #' new peaks can be compared by eye. The first spectrum is at the top.
 #' The axis shows the range where any spectrum is above 10% of its
-#' maximum; spectra without signal do not widen it. Use
+#' maximum; spectra without signal do not widen it. A spectrum whose
+#' deconvolution failed keeps its place, without a line. Use
 #' `ggplot2::coord_cartesian()` on the returned plot to zoom in.
 #'
 #' @param object a [UniDecResult].
@@ -267,6 +268,8 @@ plotStacked <- function(object, type = c("mass", "mz"), labels = NULL,
     ggplot(d, aes(x = .data$x, y = .data$y, group = .data$spectrum)) +
         geom_line(colour = if (type == "mass") "#0072B2" else "grey20",
             linewidth = 0.4) +
+        ## Room for every label, also of a spectrum without a line.
+        ggplot2::expand_limits(y = c(0, max(length(labels), 1) - 1)) +
         scale_x_continuous(labels = .formatNumber) +
         scale_y_continuous(breaks = rev(seq_along(labels)) - 1,
             labels = labels, minor_breaks = NULL) +
@@ -293,17 +296,17 @@ plotStacked <- function(object, type = c("mass", "mz"), labels = NULL,
 ## unit apart, the first at the top; the highest peak is 0.9 high.
 .stackData <- function(object, type, normalize) {
     n <- length(object)
-    if (!n)
+    if (all(.failed(object)))
         return(data.frame(x = numeric(), y = numeric(),
             spectrum = integer()))
     d <- lapply(object@results, function(r) {
         m <- if (type == "mass") r$mass else r$processed
         data.frame(x = m[, 1L], intensity = m[, 2L])
     })
-    top <- vapply(d, function(s) max(s$intensity), numeric(1))
+    top <- vapply(d, function(s) max(s$intensity, 0), numeric(1))
     ## One range for all spectra, so that every line spans the axis; from
     ## spectra with signal, as a blank would show its whole range.
-    on <- if (any(top > 0)) d[top > 0] else d
+    on <- d[if (any(top > 0)) top > 0 else !.failed(object)]
     lim <- range(vapply(on, .signalRange, numeric(2), level = 0.1))
     if (!normalize)
         top[] <- max(top)
