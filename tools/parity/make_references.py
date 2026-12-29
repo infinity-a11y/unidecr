@@ -99,6 +99,47 @@ MATCH_CASES = {
         [0, 760.08, 0, 5, "POPC"], [0, 21.98, 0, 2, "Na"]]),
 }
 
+## Comparison of samples (UniDec's MetaUniDec). The samples share the
+## mass bin of 10 Da but not the ends of their mass axes.
+## - "masses": MetaUniDec reads the stored mass distributions
+##   (mass.txt.gz), so only the comparison itself is tested, with all
+##   ways to read, normalise and pick below;
+## - "pipeline": MetaUniDec first deconvolves the stored core inputs
+##   (engine_input.txt.gz) with one configuration for all samples. Only
+##   peaks well above the noise, read as heights, because rounding
+##   differences of the core move the weak ones.
+## Written by --quantify to <out>/quantify/<name>/.
+QUANT_CONFIG = {"numit": 50, "startz": 1, "endz": 50, "masslb": 5000.0,
+                "massub": 500000.0, "massbins": 10.0, "mzsig": 5.0,
+                "psfun": 0, "zzsig": 1.0, "psig": 1.0, "beta": 0.0,
+                "peakwindow": 500.0, "peakthresh": 0.02}
+
+## How the peaks are read: exchoice (0 height, 1 local maximum) and
+## exwindow (Da). 55 Da is not a multiple of the mass bin.
+QUANT_READS = [(0, 10.0), (1, 10.0), (1, 55.0), (1, 500.0)]
+
+## Peak settings, each with its own peak list.
+QUANT_PEAKS = {
+    "default": {},
+    "peakSum": {"peaknorm": 2},
+    "unscaled": {"datanorm": 0},
+    "absolute": {"datanorm": 0, "normthresh": 0, "peakthresh": 0.1},
+}
+
+## Masses of the user's own (UniDec's ultraextract): on a peak, between
+## two bins, and beyond the end of some or all mass axes.
+QUANT_MASSES = [5803.0, 57200.0, 66433.0, 147500.0, 147514.9, 250000.0,
+                400000.0, 499000.0, 499990.0]
+
+QUANT_CASES = {
+    "masses": {"samples": ["adh", "bsa", "groel_hcd", "popc_nanodisc"],
+               "config": {}, "reads": QUANT_READS, "peaks": QUANT_PEAKS,
+               "own": QUANT_MASSES},
+    "pipeline": {"samples": ["adh", "bsa", "groel_hcd"],
+                 "config": {"peakthresh": 0.1}, "reads": [(0, 10.0)],
+                 "peaks": {"default": {}}, "own": []},
+}
+
 ## UniDec's presets, by the name unidecr gives them, and the keywords
 ## that at least one of them sets.
 PRESETS = {
@@ -574,6 +615,135 @@ def params_main(args):
                    os.path.join(args.out, key), key in PARAM_GRIDS)
 
 
+def quant_engine(out, name, settings, work):
+    """A MetaUniDec project with the samples of one case."""
+    from unidec.metaunidec import mudeng
+
+    def read(sample, filename):
+        return np.loadtxt(os.path.join(out, sample, filename), skiprows=1,
+                          dtype=np.float32)
+
+    case = QUANT_CASES[name]
+    eng = mudeng.MetaUniDec()
+    path = os.path.join(work, name + ".hdf5")
+    eng.data.new_file(path)
+    eng.setup_filenames(path)
+    for key, value in {**QUANT_CONFIG, **case["config"],
+                       **settings}.items():
+        setattr(eng.config, key, value)
+    for sample in case["samples"]:
+        eng.data.add_data(read(sample, "engine_input.txt.gz"), name=sample,
+                          export=False)
+    if name == "masses":
+        for s in eng.data.spectra:
+            s.massdat = read(s.name, "mass.txt.gz")
+            ## ultraextract also reads the grids; one charge state will do.
+            s.massgrid = s.massdat[:, 1]
+            s.zdata = np.array([[1.0, 1.0]])
+    eng.data.export_hdf5()
+    eng.config.write_hdf5()
+    if name == "pipeline":
+        ## Deconvolution only: the samples are preprocessed already.
+        if mudeng.metaunidec_call(eng.config, "-decon") != 0:
+            sys.exit("MetaUniDec run failed")
+    eng.data.import_hdf5()
+    return eng
+
+
+def quant_own_masses(eng, masses):
+    """Read `masses` in every sample with UniDec's ultraextract."""
+    import h5py
+    from unidec.metaunidec import mudeng
+    from unidec.modules.hdf5_tools import replace_dataset
+    with h5py.File(eng.config.hdf_file, "a") as hdf:
+        replace_dataset(hdf.require_group("peaks"), "ultrapeakdata",
+                        np.array(masses, dtype=np.float32))
+    if mudeng.metaunidec_call(eng.config, "-ultraextract") != 0:
+        sys.exit("ultraextract failed")
+    with h5py.File(eng.config.hdf_file, "r") as hdf:
+        return np.array(hdf["peaks"]["ultraextracts"]).T
+
+
+def run_quant_case(out, name, outdir):
+    """Compare the samples of one case with MetaUniDec."""
+    from unidec import tools
+    case = QUANT_CASES[name]
+    work = tempfile.mkdtemp(prefix="unidecr-parity-")
+    try:
+        os.makedirs(outdir, exist_ok=True)
+        eng = quant_engine(out, name, {}, work)
+        conf = os.path.join(outdir, "config.dat")
+        eng.config.config_export(conf)
+        ## Without the temporary folder, so that reruns are identical.
+        with open(conf) as f:
+            text = f.read().replace(work + os.sep, "")
+        with open(conf, "w") as f:
+            f.write(text)
+        rows = []
+        for eng.config.exchoice, eng.config.exwindow in case["reads"]:
+            for eng.config.exnorm in range(5):
+                eng.pick_peaks()
+                blocks = [(0, [p.mass for p in eng.pks.peaks],
+                           eng.data.exgrid)]
+                if case["own"]:
+                    blocks.append((1, case["own"],
+                                   quant_own_masses(eng, case["own"])))
+                for own, masses, values in blocks:
+                    rows += [[own, eng.config.exchoice, eng.config.exwindow,
+                              eng.config.exnorm, m] + list(v)
+                             for m, v in zip(masses, values)]
+        write_matrix(os.path.join(outdir, "heights.txt.gz"), rows,
+                     ["own", "exchoice", "window", "exnorm", "mass"]
+                     + case["samples"])
+
+        ## Areas of the picked peaks in every sample, each sample scaled
+        ## to a maximum of 1 (import_hdf5()), with the function of
+        ## UniDec's peak export.
+        w = eng.config.peakwindow
+        rows = [[p.mass] + [tools.integrate(s.massdat, p.mass - w,
+                                            p.mass + w)[0]
+                            for s in eng.data.spectra]
+                for p in eng.pks.peaks]
+        write_matrix(os.path.join(outdir, "areas.txt.gz"), rows,
+                     ["mass"] + case["samples"])
+
+        with open(os.path.join(outdir, "peaks.tsv"), "w") as f:
+            f.write("settings\tmass\theight\tfwhm\tsdMassSamples\n")
+            for label, settings in case["peaks"].items():
+                ## A new project, as MetaUniDec sums the samples once.
+                eng = quant_engine(out, name, settings, work)
+                eng.pick_peaks()
+                for p in eng.pks.peaks:
+                    f.write(label + "\t" + "\t".join(
+                        FMT % v for v in (p.mass, p.height, p.errorFWHM,
+                                          p.errorreplicate)) + "\n")
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
+def quant_main(args):
+    """--quantify: write the comparison of samples to <out>/quantify/."""
+    from unidec._version import __version__ as pyver
+    check_provenance(args.out, pyver)
+    from unidec import engine
+    exe = engine.UniDec().config.UniDecPath
+    for name in sorted(QUANT_CASES):
+        print("Comparing samples:", name, flush=True)
+        run_quant_case(args.out, name,
+                       os.path.join(args.out, "quantify", name))
+    with open(os.path.join(args.out, "quantify", "PROVENANCE"), "w") as f:
+        f.write("Note: Written by tools/parity/make_references.py "
+                "--quantify; do not edit by hand.\n")
+        f.write("PythonUniDec: %s\n" % pyver)
+        f.write("EngineSHA256: %s\n" % sha256(exe))
+        f.write("Platform: %s %s\n" % (platform.system(),
+                                       platform.machine()))
+        f.write("Python: %s\n" % platform.python_version())
+        f.write("NumPy: %s\n" % np.__version__)
+        f.write("Created: %s\n" % datetime.date.today().isoformat())
+        f.write("Cases: %s\n" % ", ".join(sorted(QUANT_CASES)))
+
+
 def main():
     here = os.path.dirname(os.path.abspath(__file__))
     root = os.path.normpath(os.path.join(here, "..", ".."))
@@ -589,6 +759,8 @@ def main():
                     help="write only peak_width.tsv and presets.tsv")
     ap.add_argument("--params", action="store_true",
                     help="write only the values of UniDec's peak export")
+    ap.add_argument("--quantify", action="store_true",
+                    help="write only the comparison of samples")
     args = ap.parse_args()
     ## UniDec's engine parses sys.argv itself (getopt in UniDec.__init__)
     ## and would treat our --out as its own output option.
@@ -601,6 +773,9 @@ def main():
         return
     if args.settings:
         settings_main(args)
+        return
+    if args.quantify:
+        quant_main(args)
         return
     if args.params:
         params_main(args)

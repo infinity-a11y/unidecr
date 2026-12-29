@@ -149,6 +149,37 @@ UniDec, not the engine checksums.
 The oligomer tables leave out UniDec's base offset, which unidecr does
 not have (a building block with `min` and `max` of 1 replaces it).
 
+### Comparison of samples (`--quantify`)
+
+`make_references.py --quantify` compares samples with MetaUniDec,
+UniDec's batch mode, for the test of `quantify()`. It reads the
+references of the single spectra, so run it after they change. It needs
+the installed Python UniDec and its engine. There are two cases in
+`tests/testthat/ref/quantify/`:
+
+- `masses`: MetaUniDec reads the stored mass distributions of ADH, BSA,
+  GroEL HCD and the POPC nanodisc, which start and end at different
+  masses. This tests the comparison alone, with every normalisation
+  (`exnorm` 0 to 4), heights and local maxima in three windows, four sets
+  of peak settings, and masses given by the user (`ultraextract`).
+  unidecr must agree to single precision.
+- `pipeline`: MetaUniDec deconvolves the stored core inputs of ADH, BSA
+  and GroEL HCD with one configuration and compares the results. The
+  tolerance covers the rounding of the core (see below). MetaUniDec's own
+  preprocessing is left out: it runs in C and is not the Python
+  preprocessing that unidecr ports.
+
+| File | Content |
+|------|---------|
+| `config.dat` | configuration of the case |
+| `peaks.tsv` | peaks on the summed mass distribution, for each set of peak settings: mass, height, FWHM and spread of the mass between samples (`errorreplicate`) |
+| `heights.txt.gz` | height of each peak (`own` = 0) or given mass (`own` = 1) in every sample, for each way to read and normalise |
+| `areas.txt.gz` | area of each peak in every sample within the peak window |
+
+MetaUniDec's own "Area" extraction is another quantity, which
+`quantify()` does not offer. The areas here come from the function of
+UniDec's peak export (`integrate()`), applied to every sample.
+
 ### Exact core input and tolerances
 
 Python UniDec writes the processed spectrum to a text file with six

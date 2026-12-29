@@ -15,23 +15,6 @@
     cbind(mass = m, intensity = y)
 }
 
-## A UniDecResult that holds the mass distributions in `dists` and no
-## grids, as after deconvoluteUniDec(keepGrids = FALSE).
-.fakeResult <- function(dists, ...) {
-    n <- length(dists)
-    sd <- S4Vectors::DataFrame(msLevel = rep(1L, n), dose = seq_len(n))
-    sd$mz <- rep(list(c(1, 2)), n)
-    sd$intensity <- rep(list(c(1, 1)), n)
-    none <- matrix(numeric(), 0L, 0L)
-    results <- lapply(dists, function(d) list(processed = none, mass = d,
-        fit = numeric(), baseline = numeric(), peaks = data.frame(),
-        rsquared = 1, uniscore = 1, error = 0, iterations = 1L,
-        charges = integer(), mzgrid = none, massgrid = none))
-    new("UniDecResult", spectra = Spectra::Spectra(sd),
-        param = UniDecParam(massRange = c(10000, 12000),
-            peakWindow = 200, ...), results = results)
-}
-
 test_that("quantify() reads pooled peaks in every sample", {
     res <- .fakeResult(list(.massDist(c(10500, 11000), c(4, 1)),
         .massDist(c(10500, 11000), c(2, 3)),

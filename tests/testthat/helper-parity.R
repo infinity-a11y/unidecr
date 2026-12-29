@@ -8,7 +8,7 @@
 
 .paritySpectra <- function() {
     d <- list.dirs(.parityDir(), full.names = FALSE, recursive = FALSE)
-    sort(setdiff(d, c("prep", "match")))
+    sort(setdiff(d, c("prep", "match", "quantify")))
 }
 
 ## Preprocessing variants in ref/prep/ (make_references.py --prep): the
@@ -55,6 +55,20 @@
         matches = m,
         counts = as.matrix(m[, grep("^n[0-9]+$", colnames(m)),
             drop = FALSE]))
+}
+
+## A comparison of samples in ref/quantify/ (make_references.py
+## --quantify): the settings, the samples, the peaks on their sum, the
+## height of each peak in every sample and the areas.
+.readQuantifyCase <- function(name) {
+    d <- .parityDir("quantify", name)
+    areas <- .readGz(file.path(d, "areas.txt.gz"))
+    ## MetaUniDec's rawflag 2 is 0 without storing the grids.
+    list(param = readUniDecConfig(file.path(d, "config.dat"), rawFlag = 0),
+        samples = colnames(areas)[-1L],
+        peaks = utils::read.delim(file.path(d, "peaks.tsv")),
+        heights = .readGz(file.path(d, "heights.txt.gz")),
+        areas = areas)
 }
 
 .readGz <- function(file) {
