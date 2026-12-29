@@ -93,16 +93,24 @@ any two columns, in that order) is treated as one spectrum.
 unidecr can spread the work over several CPU cores in two ways.
 Worker processes (\link[BiocParallel:BiocParallel]{BiocParallel}) each deconvolve whole spectra;
 they scale well, but each is a separate R process that needs its own
-memory (about 0.5 GB) and start-up time (up to about 1.5 s on
-Windows). Threads (OpenMP) share the deconvolution core of one
-spectrum; they add no memory, but preprocessing, peak picking and
-scoring stay on one thread. The results are the same in every case.
+memory (about 0.5 GB) and start-up time (3 to 7 s in all on Windows,
+where each worker is a new R session that loads unidecr). Threads
+(OpenMP) share the deconvolution core of one spectrum; they add no
+memory, but preprocessing, peak picking and scoring stay on one
+thread. The results are the same in every case.
 
 \code{cores} sets how many cores to use in total, and unidecr splits them
 by the number of spectra \code{N}, following timings on UniDec's example
-spectra (Windows and Linux, 1 to 8 cores, 1 to 122 spectra):
+spectra (1 to 8 cores, 1 to 122 spectra). With \code{cores = 1}, one
+spectrum runs after another on one thread. With more cores, on
+Windows:
 \itemize{
-\item \code{cores = 1}: one spectrum after another, one thread;
+\item \code{N < 8 * cores}: no workers, \code{cores} threads;
+\item \code{N >= 8 * cores}: \code{cores} workers with one thread each.
+}
+
+On Linux and macOS, where workers start almost at once:
+\itemize{
 \item one spectrum, or \code{N < cores / 2}: no workers, \code{cores} threads;
 \item \verb{cores / 2 <= N < cores}: \code{cores / 2} workers with two threads
 each;

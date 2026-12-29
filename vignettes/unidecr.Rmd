@@ -346,16 +346,19 @@ unidecr then splits the cores between two kinds of parallel work:
     with Apple's default compiler on macOS.
 
 Workers scale better, but each one is a separate R process that needs
-its own memory (about 0.5 GB) and start-up time. Threads need no extra
-memory, but only the deconvolution core runs in parallel. The split
-follows timings on UniDec's example spectra, with `N` spectra and
-`cores = P`:
+its own memory (about 0.5 GB) and start-up time. On Windows, starting the
+workers takes several seconds, so they pay off only for large sets.
+Threads need no extra memory, but only the deconvolution core runs in
+parallel. The split follows timings on UniDec's example spectra, with `N`
+spectra and `cores = P`:
 
-| Spectra | Split |
-|---|---|
-| `N >= P` | `P` workers, one thread each |
-| `P / 2 <= N < P` | `P / 2` workers, two threads each |
-| one spectrum, or `N < P / 2` | no workers, `P` threads |
+| System | Spectra | Split |
+|---|---|---|
+| Windows | `N >= 8 * P` | `P` workers, one thread each |
+| | `N < 8 * P` | no workers, `P` threads |
+| Linux, macOS | `N >= P` | `P` workers, one thread each |
+| | `P / 2 <= N < P` | `P / 2` workers, two threads each |
+| | one spectrum, or `N < P / 2` | no workers, `P` threads |
 
 Without OpenMP, unidecr starts one worker per spectrum instead, up to
 `P`, so a single spectrum runs on one core.

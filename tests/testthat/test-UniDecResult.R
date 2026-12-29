@@ -117,8 +117,8 @@ test_that("cores gives the same result and restores the threads", {
 })
 
 test_that(".splitWorkers follows the documented rule", {
-    sw <- function(n, p, openmp = TRUE)
-        unname(unidecr:::.splitWorkers(n, p, openmp))
+    sw <- function(n, p, openmp = TRUE, windows = FALSE)
+        unname(unidecr:::.splitWorkers(n, p, openmp, windows))
     expect_identical(sw(10L, 1L), c(1L, 1L))
     expect_identical(sw(1L, 8L), c(1L, 8L))
     expect_identical(sw(3L, 8L), c(1L, 8L))
@@ -128,6 +128,15 @@ test_that(".splitWorkers follows the documented rule", {
     expect_identical(sw(122L, 8L), c(8L, 1L))
     expect_identical(sw(2L, 3L), c(1L, 3L))
     expect_identical(sw(2L, 2L), c(2L, 1L))
+    ## Windows: threads for fewer than eight spectra per core.
+    win <- function(n, p, ...) sw(n, p, ..., windows = TRUE)
+    expect_identical(win(100L, 1L), c(1L, 1L))
+    expect_identical(win(1L, 8L), c(1L, 8L))
+    expect_identical(win(8L, 8L), c(1L, 8L))
+    expect_identical(win(63L, 8L), c(1L, 8L))
+    expect_identical(win(64L, 8L), c(8L, 1L))
+    expect_identical(win(32L, 4L), c(4L, 1L))
+    expect_identical(win(3L, 8L, FALSE), c(3L, 1L))
     ## Without OpenMP: one worker per spectrum, up to `cores`.
     expect_identical(sw(10L, 1L, FALSE), c(1L, 1L))
     expect_identical(sw(0L, 8L, FALSE), c(1L, 1L))
@@ -145,7 +154,7 @@ test_that(".splitCores builds the backend or uses the given one", {
     s <- sc(1L, 4L)
     expect_s4_class(s$BPPARAM, "SerialParam")
     expect_identical(c(s$workers, s$threads), c(1L, 4L))
-    s <- sc(10L, 2L)
+    s <- sc(16L, 2L)
     expect_identical(BiocParallel::bpnworkers(s$BPPARAM), 2L)
     expect_identical(c(s$workers, s$threads), c(2L, 1L))
     s <- sc(10L, 4L, BiocParallel::SnowParam(2L))
@@ -161,8 +170,9 @@ test_that(".splitCores builds the backend or uses the given one", {
     expect_identical(c(s$workers, s$threads), c(2L, 1L))
 })
 
-test_that("a few spectra use workers with and without OpenMP", {
-    x <- .simSpectra()
+test_that("workers give the same result with and without OpenMP", {
+    ## Eight spectra per core, so that Windows uses workers, too.
+    x <- .simSpectra(rep(c(20000, 18000), 8L))
     a <- deconvoluteUniDec(x, .simParam())
     b <- deconvoluteUniDec(x, .simParam(), cores = 2L)
     expect_identical(b@provenance[c("workers", "threads")],
