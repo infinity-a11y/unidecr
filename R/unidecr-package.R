@@ -28,8 +28,9 @@
 #'
 #' @section UniDec attribution:
 #' UniDec was developed by Michael T. Marty and colleagues. Its C sources
-#' are vendored unmodified under `src/unidec/` and remain under their
-#' original copyright and license. If you use this package, please cite
+#' are vendored under `src/unidec/`, unchanged except for a build flag
+#' in `udcore.c` and `udcore.h` that leaves out FFTW, and remain under
+#' their original copyright and license. If you use this package, please cite
 #' the original UniDec publication (see `citation("unidecr")`):
 #'
 #' Marty MT, Baldwin AJ, Marklund EG, Hochberg GKA, Benesch JLP,

@@ -37,8 +37,9 @@ compares species across samples.
 \section{UniDec attribution}{
 
 UniDec was developed by Michael T. Marty and colleagues. Its C sources
-are vendored unmodified under \verb{src/unidec/} and remain under their
-original copyright and license. If you use this package, please cite
+are vendored under \verb{src/unidec/}, unchanged except for a build flag
+in \code{udcore.c} and \code{udcore.h} that leaves out FFTW, and remain under
+their original copyright and license. If you use this package, please cite
 the original UniDec publication (see \code{citation("unidecr")}):
 
 Marty MT, Baldwin AJ, Marklund EG, Hochberg GKA, Benesch JLP,
