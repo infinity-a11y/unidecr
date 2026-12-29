@@ -1,13 +1,16 @@
 # Build the pkgdown website (reference manual, vignettes, NEWS).
 # Every build uploads the site as the workflow artifact "pkgdown-site".
-# Builds of main also commit it to the gh-pages branch, which can serve
-# GitHub Pages. Runs on pushes to main, on demand, and on pull requests
+# Builds of main and next also commit it to the gh-pages branch, which
+# serves GitHub Pages: main to the top level, next (the development
+# version) to the folder dev/. Neither changes the pages of the other.
+# Runs on pushes to these two branches, on demand, and on pull requests
 # that touch the docs once they are ready for review (not drafts).
+# Builds of any other branch are never committed.
 name: pkgdown
 
 on:
   push:
-    branches: [main]
+    branches: [main, next]
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
@@ -36,6 +39,14 @@ jobs:
     timeout-minutes: 30
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+      ## In the mode "devel", pkgdown writes to docs/dev/ and marks the
+      ## pages as the development version. SITE is the folder it uses.
+      PKGDOWN_DEV_MODE: >-
+        ${{ (github.base_ref || github.ref_name) == 'next' &&
+            'devel' || 'default' }}
+      SITE: >-
+        ${{ (github.base_ref || github.ref_name) == 'next' &&
+            'docs/dev' || 'docs' }}
 
     steps:
       - uses: actions/checkout@v4
@@ -55,31 +66,66 @@ jobs:
 
       - name: Build site
         run: |
-          pkgdown::build_site(new_process = FALSE, install = FALSE)
+          ## The development version gets a banner on every page. The
+          ## padding moves its text below the fixed navigation bar.
+          banner <- paste(
+              '<div class="alert alert-warning text-center rounded-0 mb-0"',
+              'style="padding-top: 4.5rem;" role="note">',
+              'This is the documentation of the',
+              '<strong>development version</strong> of unidecr (branch',
+              '<code>next</code>). It can change at any time. See also the',
+              '<a class="alert-link"',
+              'href="https://infinity-a11y.github.io/unidecr/">main',
+              'website</a>.</div>')
+          dev <- Sys.getenv("PKGDOWN_DEV_MODE") == "devel"
+          override <- if (dev) {
+              list(template = list(includes = list(before_body = banner)))
+          } else {
+              list()
+          }
+          pkgdown::build_site(new_process = FALSE, install = FALSE,
+              override = override)
         shell: Rscript {0}
 
       ## pkgdown renders every top-level .md file. CLAUDE.md is a
       ## developer note, not user documentation.
       - name: Drop developer notes from the site
         run: |
-          rm -f docs/CLAUDE.*
-          sed -i '/CLAUDE\.html/d' docs/sitemap.xml
+          rm -f "$SITE"/CLAUDE.*
+          sed -i '/CLAUDE\.html/d' "$SITE/sitemap.xml"
           jq '[.[] | select(.path | tostring | test("CLAUDE") | not)]' \
-              docs/search.json > docs/search.tmp
-          mv docs/search.tmp docs/search.json
+              "$SITE/search.json" > search.tmp
+          mv search.tmp "$SITE/search.json"
 
       - name: Upload site
         uses: actions/upload-artifact@v4
         with:
           name: pkgdown-site
-          path: docs/
+          path: ${{ env.SITE }}
           retention-days: 30
 
-      - name: Commit site to gh-pages
-        if: github.event_name != 'pull_request'
+      ## "clean" removes old files. For main it must keep dev/, which
+      ## belongs to next.
+      - name: Commit site of main to gh-pages
+        if: >-
+          github.event_name != 'pull_request' &&
+          github.ref == 'refs/heads/main'
         uses: JamesIves/github-pages-deploy-action@v4
         with:
           branch: gh-pages
-          folder: docs
+          folder: ${{ env.SITE }}
+          clean: true
+          clean-exclude: /dev/
+          single-commit: true
+
+      - name: Commit site of next to gh-pages, folder dev
+        if: >-
+          github.event_name != 'pull_request' &&
+          github.ref == 'refs/heads/next'
+        uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          branch: gh-pages
+          folder: ${{ env.SITE }}
+          target-folder: dev
           clean: true
           single-commit: true
