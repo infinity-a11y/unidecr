@@ -16,7 +16,8 @@
   per species and a column per sample. Masses of your own can be read
   instead of picked peaks, the height can be the largest value in a mass
   window, and all normalisations of UniDec are available. It works on
-  results made with `keepGrids = FALSE`.
+  results made with `keepGrids = FALSE`. Its values are tested against
+  MetaUniDec (`make_references.py --quantify`).
 - New dependency: SummarizedExperiment.
 - `deconvoluteUniDec()` warns if the polarity stored in the spectra and the
   sign of `adductMass` disagree. Before, negative-mode spectra gave

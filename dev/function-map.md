@@ -182,6 +182,7 @@ flowchart TB
         D2["tools/parity/make_references.py"]:::exists
         D3["R CMD check CI<br/>Linux, macOS, Windows"]:::exists
         D4["tests/testthat/test-parity.R<br/>5 spectra, all steps"]:::exists
+        D5["tests/testthat/test-parity-quantify.R<br/>quantify() against MetaUniDec"]:::exists
     end
 
     subgraph future["After the MVP"]
