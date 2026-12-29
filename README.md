@@ -59,8 +59,9 @@ or, if it was built with the installation, open it in R with
 ## UniDec attribution
 
 UniDec was developed by Michael T. Marty and colleagues. Its C sources
-are vendored unmodified under `src/unidec/` and remain under their
-original copyright and license.
+are vendored under `src/unidec/`, unchanged except for a build flag
+in `udcore.c` and `udcore.h` that leaves out FFTW, and remain under
+their original copyright and license.
 
 ## Citation
 
