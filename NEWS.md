@@ -22,6 +22,9 @@
   sign of `adductMass` disagree. Before, negative-mode spectra gave
   masses about 2 Da per charge too low with the default settings,
   without a notice. The sign is never changed for you.
+- `readUniDecConfig()` warns if the file uses a mass list (`mfile`) or
+  manual charge assignments (`manualfile`). They were ignored without a
+  notice.
 - `massPeaks()` has new columns, computed as in UniDec's peak export:
   the area of each peak (`area`), its centre of gravity (`centroid`),
   the average charge and its spread (`avgCharge`, `sdCharge`), and how

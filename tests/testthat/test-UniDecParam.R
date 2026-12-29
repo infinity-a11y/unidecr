@@ -115,6 +115,22 @@ test_that("readUniDecConfig() stops for modes outside the 1D workflow", {
     expect_error(readUniDecConfig(tempfile()), "existing file")
 })
 
+test_that("readUniDecConfig() warns about mass lists it ignores", {
+    f <- tempfile(fileext = ".dat")
+    on.exit(unlink(f))
+    writeLines(c("endz 20", "mfile C:/my data/masses.dat"), f)
+    expect_warning(p <- readUniDecConfig(f),
+        "uses a list of masses \\(mfile\\), which")
+    expect_identical(p, UniDecParam(chargeRange = c(1, 20)))
+    writeLines(c("manualfile man.dat", "mfile masses.dat"), f)
+    w <- capture_warnings(readUniDecConfig(f))
+    expect_length(w, 1L)
+    expect_match(w, "(mfile) and manual charge assignments (manualfile)",
+        fixed = TRUE)
+    writeLines("endz 20", f)
+    expect_silent(readUniDecConfig(f))
+})
+
 test_that("an empty m/z bound in a configuration file stays open", {
     f <- tempfile(fileext = ".dat")
     writeLines(c("minmz ", "maxmz 5000"), f)

@@ -135,7 +135,9 @@ defaults are those of Python UniDec (version 9.0.2), so
 \code{readUniDecConfig()} reads a configuration file written by UniDec
 (\verb{_conf.dat}) into a \code{UniDecParam}, so that settings from a UniDec
 session can be reused in R. Settings given in \code{...} replace those of
-the file.
+the file. A mass list (keyword \code{mfile}) and manual charge assignments
+(\code{manualfile}) are not supported; a warning says when the file names
+one, because the result then differs from UniDec's.
 
 \code{writeUniDecConfig()} does the reverse: it writes a \code{UniDecParam} as
 a UniDec configuration file, so that settings chosen in R can be

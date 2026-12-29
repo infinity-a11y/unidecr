@@ -69,7 +69,9 @@
 #' `readUniDecConfig()` reads a configuration file written by UniDec
 #' (`_conf.dat`) into a `UniDecParam`, so that settings from a UniDec
 #' session can be reused in R. Settings given in `...` replace those of
-#' the file.
+#' the file. A mass list (keyword `mfile`) and manual charge assignments
+#' (`manualfile`) are not supported; a warning says when the file names
+#' one, because the result then differs from UniDec's.
 #'
 #' `writeUniDecConfig()` does the reverse: it writes a `UniDecParam` as
 #' a UniDec configuration file, so that settings chosen in R can be
@@ -626,6 +628,15 @@ setMethod("show", "UniDecParam", function(object) {
             stop(unsupported[[k]], " (", k, ") is not supported by ",
                 "unidecr's 1D workflow")
     }
+    ## UniDec writes these keywords only if it uses the files.
+    files <- c(mfile = "a list of masses",
+        manualfile = "manual charge assignments")
+    used <- files[names(files) %in% names(config)]
+    if (length(used))
+        warning("the configuration uses ", paste0(used, " (", names(used),
+            ")", collapse = " and "), ", which unidecr does not support; ",
+            "the deconvolution runs without, so its result can differ ",
+            "from UniDec's", call. = FALSE)
     num <- function(v) {
         if (is.null(v) || (is.character(v) && !nzchar(v)))
             return(NA_real_)
