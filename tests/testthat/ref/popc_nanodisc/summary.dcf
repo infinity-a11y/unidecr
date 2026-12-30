@@ -1,7 +1,8 @@
 Spectrum: POPC_Nanodiscs.txt
 InputSHA256: afd2b371dca0720503bbbdba14e8faacaa7957adccf14354223645c9ce84313d
-RSquared: 0.949735566
-UniScore: 0.159638069
+RSquared: 0.949737961
+UniScore: 0.159636934
 NumPeaks: 48
-MassSensitivity: 0.00344
-FitSensitivity: 0.000753
+MassSensitivity: 2.38e-06
+FitSensitivity: 1.65e-06
+DecimalsSensitivity: 0.00598

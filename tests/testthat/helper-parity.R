@@ -91,7 +91,8 @@
         uniscore = as.numeric(summ[, "UniScore"]),
         npeaks = as.integer(summ[, "NumPeaks"]),
         massSensitivity = as.numeric(summ[, "MassSensitivity"]),
-        fitSensitivity = as.numeric(summ[, "FitSensitivity"])
+        fitSensitivity = as.numeric(summ[, "FitSensitivity"]),
+        decimalsSensitivity = as.numeric(summ[, "DecimalsSensitivity"])
     )
 }
 
@@ -105,7 +106,8 @@
 ##   with `mass` (data frame mass, intensity, trimmed like the core's
 ##   _mass.txt), `fit` (numeric, one value per input point) and
 ##   `rsquared`.
-## - .parityRun(raw, config): the whole pipeline from raw data. Returns a
+## - .parityRun(raw, config, preprocess): the whole pipeline from raw
+##   data, or without the preprocessing from engine_input. Returns a
 ##   list with the elements of .readParityRef() it produces (processed,
 ##   mass, fit, peaks, rsquared, uniscore).
 .parityFun <- function(name) {

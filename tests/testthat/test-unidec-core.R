@@ -83,3 +83,29 @@ test_that("the core is built without DoubleDec and says so", {
     expect_error(unidecr:::.runUniDecCore(sp$mz, sp$intensity,
         c(.toyConfig, doubledec = 1)), "error code 16")
 })
+
+test_that("a tall peak does not change weak signals at higher m/z", {
+    ## The point smoothing keeps one running sum along the m/z axis, in
+    ## which the rounding error of a tall peak must not remain. The gap
+    ## between the two signals is wider than anything the core connects.
+    mz <- seq(800, 3000, by = 0.5)
+    centres <- 50000 / (18:22) + 1.007276467
+    weak <- 1e-4 * rowSums(vapply(centres, function(m)
+        exp(-(mz - m)^2 / 2), numeric(length(mz))))
+    weak[mz < 2000] <- 0
+    tall <- exp(-(mz - 1000.3)^2 / 2) * (mz < 1100)
+    ## A negative number of iterations switches off the stop test, which
+    ## looks at the whole spectrum.
+    config <- list(startz = 10, endz = 30, masslb = 5000,
+        massub = 100000, massbins = 10, mzsig = 2, psfun = 0, zzsig = 1,
+        psig = 1, numit = -5, rawflag = 1, linflag = 2)
+    run <- function(intensity)
+        unidecr:::.runUniDecCore(mz, intensity, config)$mzgrid
+    high <- mz > 2200
+    alone <- run(weak)[high, ]
+    both <- run(weak + tall)[high, ]
+    expect_gt(max(alone), 0)
+    ## The core sets values below 1e-6 of the largest one to 0, which is
+    ## 1 % of the weak signal here.
+    expect_lt(max(abs(both - alone)) / max(alone), 0.02)
+})

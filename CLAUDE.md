@@ -14,8 +14,9 @@ wrapping UniDec's C core (Marty et al., Anal. Chem. 2015) through Rcpp.
 - `src/unidec/` may be pinned by hand to a development commit of
   UniDec; re-pin to the first public release tag that contains its
   changes.
-- Until then, the pinned files may carry a small local change that is
-  also proposed upstream. `src/unidec/UPSTREAM` describes it.
+- Until then, the pinned files may carry small local changes that are
+  also proposed upstream or already made there.
+  `src/unidec/UPSTREAM` describes them.
 - No git submodules. No binaries in the repository.
 - Parity with Python UniDec: references in
   `tests/testthat/ref/` come only from `tools/parity/make_references.py`,

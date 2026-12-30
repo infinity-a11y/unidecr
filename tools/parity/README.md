@@ -29,6 +29,35 @@ pinned tag, or if the C sources inside it differ from the checksums in
 `src/unidec/UPSTREAM`. Reruns on the same machine give byte-identical
 files.
 
+### The corrected core (`--engine`)
+
+UniDec 9.0.0 to 9.0.2 keeps the running sums of the point smoothing in
+single precision, so the rounding error of a tall peak changes the weak
+signals at higher m/z. `src/unidec/` does not have this error, so the
+references come from UniDec 9.0.2 with only this step corrected:
+`point-smoothing-double.patch`, for the C sources inside the Python
+package. Everything else is the released Python UniDec. To build the
+program and use it (Linux, with the FFTW and HDF5 development files):
+
+```sh
+cp -r .venv-parity/lib/python3*/site-packages/unidec /tmp/unidec
+patch -d /tmp -p1 < tools/parity/point-smoothing-double.patch
+cd /tmp/unidec/src
+gcc -O3 -fopenmp -I/usr/include/hdf5/serial \
+    $(ls *.c) -o /tmp/unidec-fixed \
+    -lhdf5_serial -lhdf5_serial_hl -lfftw3f -lfftw3 -lm
+cd -
+.venv-parity/bin/python tools/parity/make_references.py \
+    --engine /tmp/unidec-fixed
+```
+
+Then run `--match`, and `--quantify --engine /tmp/unidec-fixed`. The
+same build without the patch reproduces the mass distributions of the
+released program exactly (all five spectra). The patch changes them by
+at most 1.1 % of the highest peak (ADH; BSA 0.25 %, POPC nanodisc
+0.34 %, GroEL HCD below 0.001 %, GroEL 0). Drop the patch when the
+pinned release contains the correction.
+
 On Linux, UniDec's prebuilt engine (`unideclinux`) needs the FFTW and
 HDF5 runtime libraries (Debian/Ubuntu: `libfftw3-dev libhdf5-dev`).
 
@@ -49,7 +78,7 @@ UniDec ships for it:
 | `peaks.tsv` | picked peaks with FWHM, DScore and its four components |
 | `peakparams.tsv` | average charge, centroid, spread between charge states and areas of the peaks, as in UniDec's peak export |
 | `massgrid.txt.gz`, `mzgrid.txt.gz` | GroEL only: intensity per mass or m/z (rows) and charge state (columns) |
-| `summary.dcf` | R squared, UniScore, number of peaks, input checksum, conditioning (`MassSensitivity`, `FitSensitivity`) |
+| `summary.dcf` | R squared, UniScore, number of peaks, input checksum, conditioning (`MassSensitivity`, `FitSensitivity`, `DecimalsSensitivity`) |
 
 `PROVENANCE` records the tag, Python UniDec version, engine checksum
 and platform.
@@ -66,16 +95,18 @@ peaks.
 
 Python UniDec picks and scores peaks in Python (`pick_peaks()`,
 `dscore()`), so unidecr ports those steps to R. The parity test checks
-them twice: peak picking and FWHM on the reference mass distribution,
-which must match exactly; and the whole pipeline from the raw spectrum.
-In the pipeline the core's output moves with rounding (see below), and
-the core input differs slightly: Python passes the processed spectrum
-with six decimals, unidecr at full precision. On well-conditioned
-spectra (mass sensitivity below 1e-4) peaks and scores match to 5e-4.
-On ill-conditioned ones a flat-topped peak can move by one mass bin,
-which moves its scoring windows; there the test allows one bin for peak
-masses, 0.02 for DScores, 0.05 for their components and 5e-3 for the
-UniScore.
+them three times. Peak picking and FWHM on the reference mass
+distribution must match exactly. From the exact input of the core, the
+peaks and scores of all spectra must match to 5e-4. The whole pipeline
+from the raw spectrum differs in one step: Python passes the processed
+spectrum to the core with six decimals, unidecr at full precision. The
+core amplifies this difference in some spectra. `DecimalsSensitivity` in
+`summary.dcf` is the change of UniDec's own mass distribution when its
+core gets the full precision. Below 1e-4 the test keeps the strict
+tolerances. Above, it allows one mass bin for peak masses, 0.02 for
+DScores, 0.05 for their components and 0.01 for the UniScore. The
+largest UniScore difference is 0.005 (BSA), and UniDec's own UniScore
+changes by the same amount without the rounding.
 
 ### Peak width and presets (`--settings`)
 
@@ -108,10 +139,8 @@ values on the GroEL grids; there they must match exactly. It then
 compares all values on the whole pipeline. The spread between charge
 states is computed from the mass bin in which each charge state is
 highest, so rounding can move it when two bins are nearly equal (GroEL
-at charge 72: 0.1 % apart). The pipeline test allows one mass bin on
-well-conditioned spectra and three on ill-conditioned ones, where the
-nearly equal bins can lie further apart (the weakest ADH peak moves
-from 52 to 74 Da when the core's input changes by one rounding step).
+at charge 72: 0.1 % apart). The test allows one mass bin with the
+same input and three where the rounding to six decimals matters.
 
 UniDec 9.0.2 writes an integration range that is not set as -1 for both
 bounds and then reads it back as a range of zero width, which gives
@@ -190,25 +219,24 @@ library's `strtof` and written with 9 significant digits, which
 reproduces float32 values exactly in C and in R. The core test feeds
 this file to unidecr's core.
 
-Some spectra are ill-conditioned: 50 to 100 iterations amplify tiny
-input changes. The script measures this by rerunning the core with
-every nonzero intensity moved by one float32 step (three fixed seeds)
-and stores the largest relative change of the mass distribution and the
-fit in `summary.dcf`. A different compiler, FFTW plan or platform
-rounds differently, which has the same effect, so the core tolerance is
-`max(1e-3, 5 * sensitivity)` (see `.coreTolerance()` in
-`tests/testthat/helper-parity.R`).
+Up to 100 iterations could amplify tiny input changes. The script
+measures this by rerunning the core with every nonzero intensity moved
+by one float32 step (three fixed seeds) and stores the largest relative
+change of the mass distribution and the fit in `summary.dcf`. A
+different compiler or platform rounds differently, which has the same
+effect, so the core tolerance is `max(1e-3, 5 * sensitivity)` (see
+`.coreTolerance()` in `tests/testthat/helper-parity.R`).
 
-| Spectrum | Mass sensitivity | Core tolerance | Experimental build |
-|----------|------------------|----------------|--------------------|
-| GroEL | 2.7e-7 | 1e-3 | 1.4e-7 |
-| BSA | 1.4e-3 | 7.2e-3 | 9.4e-4 |
-| POPC nanodisc | 3.4e-3 | 1.7e-2 | 2.9e-3 |
-| ADH | 8.0e-4 | 4.0e-3 | |
-| GroEL HCD | 1.1e-5 | 1e-3 | |
+| Spectrum | Mass sensitivity | Released core | Six decimals |
+|----------|------------------|---------------|--------------|
+| GroEL | 2.7e-7 | 2.7e-7 | 6.9e-5 |
+| BSA | 6.5e-7 | 1.4e-3 | 2.1e-2 |
+| POPC nanodisc | 2.4e-6 | 3.4e-3 | 6.0e-3 |
+| ADH | 3.8e-7 | 8.0e-4 | 1.9e-4 |
+| GroEL HCD | 2.2e-7 | 1.1e-5 | 1.6e-4 |
 
-The last column is the mass-distribution difference of an R build of
-the core (v.9.0.2 plus the upstream fork patches, Linux, gcc 13) on
-`engine_input`, 2 December 2026. In UniDec 9.0.2,
+The third column is the sensitivity of the released core of 9.0.2: most
+of it came from the rounding error in the point smoothing. The last
+column is `DecimalsSensitivity`. In UniDec 9.0.2,
 preprocessing, peak picking and DScore run in Python; only the
 deconvolution runs in the C core.

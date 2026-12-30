@@ -1,8 +1,10 @@
 Note: Written by tools/parity/make_references.py --quantify; do not edit by hand.
 PythonUniDec: 9.0.2
-EngineSHA256: 659799e8ccc9867252171fe5469086e794fe63176f49e87126c5549495b35d16
+Engine: unidec-fixed
+EngineSource: C sources of UniDec 9.0.2 with tools/parity/point-smoothing-double.patch
+PatchSHA256: 8646639dd368cc2a3d9db965c61ee08f7a7f05533c08ae3737d1d2e7439a9a36
 Platform: Linux x86_64
 Python: 3.13.18
 NumPy: 2.5.5
-Created: 2026-12-29
+Created: 2026-12-30
 Cases: masses, pipeline

@@ -1,0 +1,31 @@
+Keep the running sums of the point smoothing in double precision.
+
+They run over the whole m/z axis. In single precision, the rounding error
+of a tall peak stays in them and changes the weak signals at higher m/z.
+Applies to the C sources of UniDec 9.0.2 (Modified BSD, see
+src/unidec/LICENSE).
+
+--- a/unidec/src/udcore.c
++++ b/unidec/src/udcore.c
+@@ -847,11 +847,12 @@
+ }
+ 
+ 
+-static void point_smoothing_from_source(float *output, const float *source, float *sums,
++static void point_smoothing_from_source(float *output, const float *source, float *float_sums,
+                                         const char *barr, const int lengthmz,
+                                         const int numz, const int width,
+                                         const int parallel_blocks) {
+     const float fwidth = (float) width;
++    double *sums = malloc((size_t) numz * sizeof(double));
+     if (output && source && sums) {
+         // Process small contiguous charge blocks. Each worker walks adjacent
+         // values in every m/z row while retaining independent rolling sums.
+@@ -911,6 +912,7 @@
+             }
+         }
+     }
++    free(sums);
+ }
+ 
+ static void point_smoothing_impl(float *blur, float *scratch, float *sums,

@@ -2,7 +2,9 @@
     x <- .simSpectrum(20000)
     x[, "intensity"] <- x[, "intensity"] +
         0.6 * .simSpectrum(20800)[, "intensity"]
-    deconvoluteUniDec(x, .simParam(), ...)
+    ## UniDec also finds half the mass, at 10 % of the height: the
+    ## even charge states of 20800 Da fit it too.
+    deconvoluteUniDec(x, .simParam(peakThreshold = 0.2), ...)
 }
 
 .layerData <- function(p, geom) {
