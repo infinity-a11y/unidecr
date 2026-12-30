@@ -18,7 +18,7 @@ Description: An R interface to the C core of UniDec, a Bayesian
     distributions and peaks as R objects and plots them with ggplot2. It
     integrates with the RforMassSpectrometry ecosystem.
 License: GPL-3
-Depends: R (>= 4.7.0)
+Depends: R (>= 4.5.0)
 Imports:
     BiocParallel,
     ggplot2,
