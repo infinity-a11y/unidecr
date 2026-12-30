@@ -56,8 +56,10 @@
 #' ladder <- function(mass) rowSums(sapply(10:20, function(z)
 #'     exp(-(mz - mass / z - 1.007276467)^2 / (2 * 1.5^2))))
 #' x <- cbind(mz = mz, intensity = ladder(20000) + 0.6 * ladder(20800))
+#' ## The threshold leaves out a small peak at half the mass, which
+#' ## fits the even charge states.
 #' res <- deconvoluteUniDec(x, UniDecParam(chargeRange = c(5, 30),
-#'     massRange = c(10000, 30000)))
+#'     massRange = c(10000, 30000), peakThreshold = 0.2))
 #'
 #' massPeaks(res)$mass
 #' plotChargeLadder(res, labels = c("Protein", "Protein + ligand"))
