@@ -14,10 +14,16 @@ refuses to sync without `--force`. In both cases
 `Rscript tools/sync_unidec.R --check` verifies that the files still
 match `UPSTREAM`. Changes to UniDec belong upstream.
 
-The files differ from that commit in one point: `udcore.c` and `udcore.h`
-have the build flag `UNIDEC_NO_FFTW`, which leaves out DoubleDec, the only
-step that needs FFTW. The change is proposed to UniDec as well. Without
-the flag, the code is the same as in UniDec.
+The files differ from that commit in two points:
+
+- `udcore.c` and `udcore.h` have the build flag `UNIDEC_NO_FFTW`, which
+  leaves out DoubleDec, the only step that needs FFTW. The change is
+  proposed to UniDec as well.
+- The point smoothing keeps its running sums in double instead of float
+  (`udcore.c`, `udcore.h`, `udmain.c`, `udstruct.h`). In float, the
+  rounding error of a tall peak stays in the sum and changes the weak
+  signals at higher m/z. Later development versions of UniDec do the
+  same.
 
 The files here remain under UniDec's original copyright and license
 (modified BSD with a citation clause; see `LICENSE`).

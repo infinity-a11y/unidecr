@@ -141,7 +141,7 @@ DeconSetup SetupDeconvolution(const Config config, const Input inp, Decon *decon
 		intra->smoothing_scratch = malloc((size_t)intra->ln * sizeof(float));
 	}
 	if (config.psig >= 1) {
-		intra->smoothing_sums = malloc((size_t)config.numz * sizeof(float));
+		intra->smoothing_sums = malloc((size_t)config.numz * sizeof(double));
 	}
 	if (config.zsig >= 0 && config.msig >= 0 && intra->numclose > 1) {
 		intra->log_blur = malloc((size_t)intra->ln * sizeof(float));

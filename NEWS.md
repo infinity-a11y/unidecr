@@ -1,3 +1,8 @@
+# unidecr 0.99.28.1
+
+- The point smoothing of UniDec's core keeps its running sums in double
+  precision, as in the development version.
+
 # unidecr 0.99.28
 
 - Fix: the package can be installed on Windows on ARM again. The faster

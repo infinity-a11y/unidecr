@@ -939,12 +939,15 @@ void clip_minor_chargestates(float *blur, const int lengthmz, const int numz, co
 }
 
 
-static void point_smoothing_from_source(float *output, const float *source, float *sums,
+static void point_smoothing_from_source(float *output, const float *source, double *sums,
                                         const char *barr, const int lengthmz,
                                         const int numz, const int width,
                                         const int parallel_blocks) {
     const float fwidth = (float) width;
     if (output && source && sums) {
+        // The sums run over the whole m/z axis. In double precision, the
+        // rounding error that a tall peak leaves in them stays far below
+        // the small values that follow it.
         // Process small contiguous charge blocks. Each worker walks adjacent
         // values in every m/z row while retaining independent rolling sums.
         // A serial scan can traverse a full contiguous charge row. Small
@@ -982,8 +985,8 @@ static void point_smoothing_from_source(float *output, const float *source, floa
                 // Write the current average before advancing each rolling sum.
                 #pragma omp simd
                 for (int j = charge_start; j < charge_end; j++) {
-                    float sum = sums[j];
-                    output_row[j] = mask_row[j] == 1 ? sum / (1.0f + 2.0f * fwidth) : source_row[j];
+                    double sum = sums[j];
+                    output_row[j] = mask_row[j] == 1 ? (float) (sum / (1.0f + 2.0f * fwidth)) : source_row[j];
                     if (remove_row) { sum -= remove_row[j]; }
                     if (add_row) { sum += add_row[j]; }
                     sums[j] = sum;
@@ -993,7 +996,7 @@ static void point_smoothing_from_source(float *output, const float *source, floa
     }
 }
 
-static void point_smoothing_impl(float *blur, float *scratch, float *sums,
+static void point_smoothing_impl(float *blur, float *scratch, double *sums,
                                  const char *barr, const int lengthmz,
                                  const int numz, const int width,
                                  const int parallel_blocks) {
@@ -1004,12 +1007,12 @@ static void point_smoothing_impl(float *blur, float *scratch, float *sums,
     }
 }
 
-void point_smoothing(float *blur, float *scratch, float *sums, const char *barr, const int lengthmz,
+void point_smoothing(float *blur, float *scratch, double *sums, const char *barr, const int lengthmz,
                      const int numz, const int width) {
     point_smoothing_impl(blur, scratch, sums, barr, lengthmz, numz, width, 1);
 }
 
-void point_smoothing_to_scratch(const float *blur, float *scratch, float *sums, const char *barr,
+void point_smoothing_to_scratch(const float *blur, float *scratch, double *sums, const char *barr,
                                 const int lengthmz, const int numz, const int width) {
     point_smoothing_from_source(scratch, blur, sums, barr, lengthmz, numz, width, 0);
 }

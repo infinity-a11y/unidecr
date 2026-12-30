@@ -74,9 +74,9 @@ float deconvolve_iteration_speedy(const Config *config, Decon *decon, IntraDecon
 UDCORE_EXPORTS void softargmax(float *blur, const int lengthmz, const int numz, const float beta);
 void softmax_peakwidth(const Config config, const Decon decon, float *blur, const char * barr, const float beta);
 
-UDCORE_EXPORTS void point_smoothing(float *blur, float *scratch, float *sums, const char *barr,
+UDCORE_EXPORTS void point_smoothing(float *blur, float *scratch, double *sums, const char *barr,
                                    const int lengthmz, const int numz, const int width);
-void point_smoothing_to_scratch(const float *blur, float *scratch, float *sums, const char *barr,
+void point_smoothing_to_scratch(const float *blur, float *scratch, double *sums, const char *barr,
                                 const int lengthmz, const int numz, const int width);
 
 void highest_n_chargestates(float *blur, float *scratch, int lengthmz, int numz, int n, float zcutpercent);
