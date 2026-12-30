@@ -509,8 +509,9 @@ plotMassSpectrum(res3)
 UniDec of the same version on five of UniDec's example spectra (GroEL,
 GroEL with HCD, BSA, ADH and POPC nanodiscs): every preprocessing step,
 the mass distribution and fit, the peaks and their scores. The
-reference results are made by running Python UniDec, and the package
-tests compare against them.
+reference results are made by running Python UniDec, with one rounding
+error in its C core corrected (see `NEWS`), and the package tests compare
+against them.
 
 # UniDec attribution and citation
 

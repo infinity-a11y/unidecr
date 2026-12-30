@@ -1,7 +1,8 @@
 Spectrum: GroEL HCD UniDec.txt
 InputSHA256: 0e793a6026775b74eab7a3f8f39b97f031aa13814e6b291121ddb88fd6eb3a9d
 RSquared: 0.976011175
-UniScore: 0.873068616
+UniScore: 0.873070517
 NumPeaks: 2
-MassSensitivity: 1.06e-05
-FitSensitivity: 5.46e-06
+MassSensitivity: 2.17e-07
+FitSensitivity: 1.79e-07
+DecimalsSensitivity: 0.000164

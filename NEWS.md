@@ -1,5 +1,10 @@
 # unidecr (development version)
 
+- The point smoothing of UniDec's core keeps its running sums in double
+  precision. Before, a rounding error of a tall peak stayed in the sum
+  and changed the weak signals at higher m/z. Results of clean spectra
+  barely change; in noisy spectra other weak peaks can be found. UniDec
+  9.0.0 to 9.0.2 has the same rounding error, UniDec 8.2.1 does not.
 - `deconvoluteUniDec(cores = )` splits the cores differently on Windows:
   it uses threads for sets of fewer than 8 spectra per core and worker
   processes from there on. Starting the workers takes 3 to 7 s on

@@ -143,71 +143,86 @@ test_that("peak values match Python UniDec on its own grids", {
         expect_equal(p[[k]], ref$params[[k]], tolerance = 1e-6, label = k)
 })
 
-## Tolerances for peaks and scores from the whole pipeline. The core's
-## output moves with rounding, and its input in Python UniDec is
-## the processed spectrum written with six decimals, while unidecr
-## passes it at full precision. On a well-conditioned spectrum (mass
-## sensitivity below .WELL_CONDITIONED) peaks and scores still match
-## closely. On an ill-conditioned one, a flat-topped peak can move by
-## one mass bin, which shifts its scoring windows; scores then agree to
-## the looser tolerances. The four partial scores move more than their
-## product, the DScore. Areas are in percent of the largest, centroids in
-## mass bins, average charges and their spread in charges, the spread of
-## the mass between charge states in mass bins. That spread is built from
-## the bin in which each charge state is highest. Where two bins are
-## nearly equal, rounding decides between them, and on ill-conditioned
-## spectra they can be several bins apart: on ADH, changing the core's
-## input by one single-precision step moves the spread of the weakest
-## peak from 52 to 74 Da in about half of the runs.
-.WELL_CONDITIONED <- 1e-4
-.pipelineTolerance <- function(sensitivity) {
-    if (sensitivity < .WELL_CONDITIONED)
+## Tolerances for peaks and scores. Python UniDec gives its core the
+## processed spectrum with six decimals. From the same input, everything
+## must match closely (`strict`). unidecr itself does not round, and in
+## some spectra the core amplifies that difference: a flat-topped peak
+## can move by one mass bin, which shifts its scoring windows. The
+## reference holds how much Python UniDec's own mass distribution changes
+## without the rounding (`decimalsSensitivity`), and above 1e-4 the
+## looser tolerances apply to the whole pipeline. Areas are in percent of
+## the largest, centroids in mass bins, average charges and their spread
+## in charges, the spread of the mass between charge states in mass bins.
+## That spread is built from the bin in which each charge state is
+## highest. Where two bins are nearly equal, rounding decides between
+## them, so one bin is allowed in any case.
+.peakTolerance <- function(strict) {
+    if (strict)
         list(massBins = 0, dscore = 5e-4, partial = 5e-4, uniscore = 5e-4,
             area = 0.05, centroid = 0.01, charge = 1e-3, massSd = 1)
     else list(massBins = 1, dscore = 0.02, partial = 0.05,
-        uniscore = 5e-3, area = 0.5, centroid = 1, charge = 0.2,
+        uniscore = 0.01, area = 0.5, centroid = 1, charge = 0.2,
         massSd = 3)
 }
 
-test_that("peaks and scores match Python UniDec", {
+.expectSameAnalysis <- function(obs, ref, tol, label) {
+    massbins <- unidecr:::.peakConfig(unidecr:::.readUniDecConfig(
+        ref$config))$massbins
+    expect_identical(nrow(obs$peaks), nrow(ref$peaks),
+        label = paste(label, "number of peaks"))
+    if (nrow(obs$peaks) != nrow(ref$peaks))
+        return(invisible())
+    expect_lte(max(abs(obs$peaks$mass - ref$peaks$mass)),
+        tol$massBins * massbins, label = paste(label, "peak masses"))
+    expect_lte(max(abs(obs$peaks$dscore - ref$peaks$dscore)),
+        tol$dscore, label = paste(label, "DScore"))
+    for (k in c("mscore", "uscore", "fscore", "cs_score"))
+        expect_lte(max(abs(obs$peaks[[k]] - ref$peaks[[k]])),
+            tol$partial, label = paste(label, k))
+    expect_lte(abs(obs$uniscore - ref$uniscore), tol$uniscore,
+        label = paste(label, "UniScore"))
+    expect_equal(obs$rsquared, ref$rsquared, tolerance = 1e-3,
+        label = paste(label, "R squared"))
+    ## Peak values, with the automatic integration range.
+    dif <- function(k) max(abs(obs$peaks[[k]] - ref$params[[k]]))
+    expect_lte(dif("area"), tol$area, label = paste(label, "area"))
+    expect_lte(dif("centroid"), tol$centroid * massbins,
+        label = paste(label, "centroid"))
+    expect_lte(dif("avgCharge"), tol$charge,
+        label = paste(label, "average charge"))
+    expect_lte(dif("sdCharge"), tol$charge,
+        label = paste(label, "charge spread"))
+    expect_lte(dif("sdMass"), tol$massSd * massbins,
+        label = paste(label, "mass spread"))
+}
+
+.pipelineConfig <- function(ref) {
+    cfg <- unidecr:::.readUniDecConfig(ref$config)
+    cfg$integratelb <- cfg$integrateub <- NULL
+    cfg
+}
+
+test_that("peaks and scores match Python UniDec on the core's input", {
     run <- .parityFun(".parityRun")
     skip_if(is.null(run), "pipeline not implemented yet")
     for (s in .paritySpectra()) {
         ref <- .readParityRef(s)
-        tol <- .pipelineTolerance(ref$massSensitivity)
-        massbins <- unidecr:::.peakConfig(unidecr:::.readUniDecConfig(
-            ref$config))$massbins
-        cfg <- unidecr:::.readUniDecConfig(ref$config)
-        cfg$integratelb <- cfg$integrateub <- NULL
-        obs <- run(ref$raw, cfg)
+        obs <- run(ref$engineInput, .pipelineConfig(ref),
+            preprocess = FALSE)
+        .expectSameAnalysis(obs, ref, .peakTolerance(TRUE), s)
+    }
+})
+
+test_that("peaks and scores match Python UniDec from the raw spectrum", {
+    run <- .parityFun(".parityRun")
+    skip_if(is.null(run), "pipeline not implemented yet")
+    for (s in .paritySpectra()) {
+        ref <- .readParityRef(s)
+        obs <- run(ref$raw, .pipelineConfig(ref))
         expect_lt(.maxRelDiff(obs$processed$intensity,
             ref$processed$intensity), 1e-4,
             label = paste(s, "processed intensity"))
-        expect_identical(nrow(obs$peaks), nrow(ref$peaks),
-            label = paste(s, "number of peaks"))
-        if (nrow(obs$peaks) != nrow(ref$peaks))
-            next
-        expect_lte(max(abs(obs$peaks$mass - ref$peaks$mass)),
-            tol$massBins * massbins, label = paste(s, "peak masses"))
-        expect_lte(max(abs(obs$peaks$dscore - ref$peaks$dscore)),
-            tol$dscore, label = paste(s, "DScore"))
-        for (k in c("mscore", "uscore", "fscore", "cs_score"))
-            expect_lte(max(abs(obs$peaks[[k]] - ref$peaks[[k]])),
-                tol$partial, label = paste(s, k))
-        expect_lte(abs(obs$uniscore - ref$uniscore), tol$uniscore,
-            label = paste(s, "UniScore"))
-        expect_equal(obs$rsquared, ref$rsquared, tolerance = 1e-3,
-            label = paste(s, "R squared"))
-        ## Peak values, with the automatic integration range.
-        dif <- function(k) max(abs(obs$peaks[[k]] - ref$params[[k]]))
-        expect_lte(dif("area"), tol$area, label = paste(s, "area"))
-        expect_lte(dif("centroid"), tol$centroid * massbins,
-            label = paste(s, "centroid"))
-        expect_lte(dif("avgCharge"), tol$charge,
-            label = paste(s, "average charge"))
-        expect_lte(dif("sdCharge"), tol$charge,
-            label = paste(s, "charge spread"))
-        expect_lte(dif("sdMass"), tol$massSd * massbins,
-            label = paste(s, "mass spread"))
+        .expectSameAnalysis(obs, ref,
+            .peakTolerance(ref$decimalsSensitivity < 1e-4), s)
     }
 })

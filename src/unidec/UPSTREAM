@@ -9,21 +9,27 @@ Path: unidec/src
 License: Modified BSD with citation clause, see src/unidec/LICENSE
     (LICENSE at that commit)
 Synced: 2026-12-09
-Local changes: udcore.c and udcore.h have the build flag
-    UNIDEC_NO_FFTW (2026-12-28), which leaves out DoubleDec, the only
-    code that needs FFTW. Without the flag the code is that of b70e46a.
-    Proposed to UniDec as well.
+Local changes:
+    (1) udcore.c and udcore.h have the build flag UNIDEC_NO_FFTW
+    (2026-12-28), which leaves out DoubleDec, the only code that needs
+    FFTW. Without the flag that code is the one of b70e46a. Proposed to
+    UniDec as well.
+    (2) The running sums of the point smoothing are kept in double
+    instead of float (2026-12-30), in udcore.c, udcore.h, udmain.c and
+    udstruct.h. In float, the rounding error of a tall peak stays in the
+    sum and changes the weak signals at higher m/z. Later development
+    versions of UniDec keep the sums in double as well.
 Script: none (files as at b70e46a except for the local changes, checked
     against the blob hashes of that commit; the file list of
     tools/sync_unidec.R plus udcompat.h, which udstruct.h and udtools.h
     include)
 Files: 
- 6a8f8cf5c6958121ee23a1f0b6e9754131ad376ca4b387691cf0fe40344e2f74  udmain.c
+ 1a496df96e3be95bf3b501dd02c569846ba82f08d83b24fcc82fe3eed84dde72  udmain.c
  116c4d6214f8ffe5a2c6b93388039042b1ed20bd85953ca8575889b87795f35e  udmain.h
  cd7435c533fad103034909a7de56fefb32167175acd15c706e10091fa4aa1256  udstruct.c
- 1a9e6ca68b37cd5353dfb4c4c3c6b7573aedb19e92e056ed2760f6f62e83559a  udstruct.h
- 7b374fb3b0621c537bf7c077b606986dbef215bbea5185d608e2a109582e74cc  udcore.c
- 9d7285a5643d21ff7f92fe3d9b6e03f59c644ac5cc5d90dcf00701a2c0106f71  udcore.h
+ f1260c72d5fec10c55003bbfa939cd7a6eca8f776317358d926bec70288995f0  udstruct.h
+ e57ae0d834eaf04e85e8966c357a68ca69be1a96c0a0ce38fc92a304c2742366  udcore.c
+ a507e29ea4b3360e151564f039d4dde481229f1d4930dffa0033e189100d49f9  udcore.h
  db5a76fb5c0a6deaf0d15de7cc142a288fd402aefb0432f3a4f4a7144d9cfe23  udtools.c
  3ed67aae3e19f564a7b3eeb253a1a9125c2a8e10735a59b124545c02a1bd2eff  udtools.h
  938e028c80931d766c5ea78999e2ee0c2b54f533b8e0fda5781d656b14fba28e  udio.c

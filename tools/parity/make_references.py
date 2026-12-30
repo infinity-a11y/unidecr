@@ -29,6 +29,10 @@ import tempfile
 
 import numpy as np
 
+## Change to UniDec's C sources for the program given with --engine.
+PATCH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                     "point-smoothing-double.patch")
+
 ## Example spectra bundled with UniDec in "unidec/bin/Example Data".
 ## Each one is run with the configuration file UniDec ships next to it,
 ## so the parameters are UniDec's own, not ours.
@@ -292,6 +296,22 @@ def probe_conditioning(eng, engine_input, massdat, fitdat):
     return dmass, dfit
 
 
+def probe_decimals(eng, massdat):
+    """Relative change of the mass distribution without the rounding of
+    the core's input to six decimals."""
+    write_engine_input(eng.config.infname,
+                       np.asarray(eng.data.data2, dtype=np.float32))
+    if eng.run_unidec(silent=True) != 0:
+        sys.exit("Run without rounding failed")
+    m = np.asarray(eng.data.massdat)
+    ## The axis can be a few points longer or shorter at its ends.
+    _, i, j = np.intersect1d(np.round(m[:, 0], 3), np.round(massdat[:, 0], 3),
+                             return_indices=True)
+    if len(i) < 0.99 * len(massdat):
+        sys.exit("Run without rounding changed the mass axis")
+    return max_rel_diff(m[i, 1], massdat[j, 1])
+
+
 def write_matrix(path, x, header, fmt=FMT):
     x = np.atleast_2d(np.asarray(x, dtype=np.float64))
     ## Fixed gzip mtime keeps reruns byte-identical.
@@ -302,7 +322,7 @@ def write_matrix(path, x, header, fmt=FMT):
             np.savetxt(gz, x, fmt=fmt, delimiter="\t")
 
 
-def run_one(engine, example_dir, filename, outdir):
+def run_one(engine, example_dir, filename, outdir, exe):
     work = tempfile.mkdtemp(prefix="unidecr-parity-")
     try:
         stem = os.path.splitext(filename)[0]
@@ -312,6 +332,7 @@ def run_one(engine, example_dir, filename, outdir):
 
         eng = engine.UniDec()
         eng.open_file(filename, work, silent=True)
+        eng.config.UniDecPath = exe
         eng.process_data(silent=True)
         ## The exact input of the core, read before run_unidec() can
         ## touch it.
@@ -331,6 +352,7 @@ def run_one(engine, example_dir, filename, outdir):
         rsquared = eng.config.error
         ## Last, because it reruns the core and overwrites eng.data.
         dmass, dfit = probe_conditioning(eng, engine_input, massdat, fitdat)
+        ddecimals = probe_decimals(eng, massdat)
 
         os.makedirs(outdir, exist_ok=True)
         ## The exact configuration UniDec used, as written for the core.
@@ -359,6 +381,7 @@ def run_one(engine, example_dir, filename, outdir):
             f.write("NumPeaks: %d\n" % len(peaks))
             f.write("MassSensitivity: %s\n" % ("%.3g" % dmass))
             f.write("FitSensitivity: %s\n" % ("%.3g" % dfit))
+            f.write("DecimalsSensitivity: %s\n" % ("%.3g" % ddecimals))
     finally:
         shutil.rmtree(work, ignore_errors=True)
 
@@ -391,6 +414,23 @@ def run_prep_variant(engine, example_dir, base, settings, outdir):
                                                      for a in v)))
     finally:
         shutil.rmtree(work, ignore_errors=True)
+
+
+def engine_path(args, engine):
+    """The program that runs the C core."""
+    if args.engine:
+        return os.path.abspath(args.engine)
+    return engine.UniDec().config.UniDecPath
+
+
+def engine_provenance(args, exe, pyver):
+    """The PROVENANCE lines on the program that ran the C core."""
+    lines = "Engine: %s\n" % os.path.basename(exe)
+    if args.engine:
+        lines += ("EngineSource: C sources of UniDec %s with "
+                  "tools/parity/%s\n" % (pyver, os.path.basename(PATCH)))
+        return lines + "PatchSHA256: %s\n" % sha256(PATCH)
+    return lines + "EngineSHA256: %s\n" % sha256(exe)
 
 
 def check_provenance(out, pyver):
@@ -553,7 +593,7 @@ def settings_main(args):
                         % (name, key, FMT_DOUBLE % getattr(config, key)))
 
 
-def run_params(engine, example_dir, filename, outdir, grids=False):
+def run_params(engine, example_dir, filename, outdir, exe, grids=False):
     """Write the peak export values of one spectrum (peakparams.tsv)."""
     work = tempfile.mkdtemp(prefix="unidecr-parity-")
     try:
@@ -563,6 +603,7 @@ def run_params(engine, example_dir, filename, outdir, grids=False):
         shutil.copytree(confsrc, os.path.join(work, stem + "_unidecfiles"))
         eng = engine.UniDec()
         eng.open_file(filename, work, silent=True)
+        eng.config.UniDecPath = exe
         eng.process_data(silent=True)
         if eng.run_unidec(silent=True) != 0:
             sys.exit("UniDec run failed for " + filename)
@@ -609,13 +650,14 @@ def params_main(args):
     check_provenance(args.out, pyver)
     example_dir = os.path.join(os.path.dirname(unidec.__file__), "bin",
                                "Example Data")
+    exe = engine_path(args, engine)
     for key in (args.only or sorted(SPECTRA)):
         print("Peak values", key, flush=True)
         run_params(engine, example_dir, SPECTRA[key],
-                   os.path.join(args.out, key), key in PARAM_GRIDS)
+                   os.path.join(args.out, key), exe, key in PARAM_GRIDS)
 
 
-def quant_engine(out, name, settings, work):
+def quant_engine(out, name, settings, work, exe):
     """A MetaUniDec project with the samples of one case."""
     from unidec.metaunidec import mudeng
 
@@ -628,6 +670,7 @@ def quant_engine(out, name, settings, work):
     path = os.path.join(work, name + ".hdf5")
     eng.data.new_file(path)
     eng.setup_filenames(path)
+    eng.config.UniDecPath = exe
     for key, value in {**QUANT_CONFIG, **case["config"],
                        **settings}.items():
         setattr(eng.config, key, value)
@@ -664,14 +707,14 @@ def quant_own_masses(eng, masses):
         return np.array(hdf["peaks"]["ultraextracts"]).T
 
 
-def run_quant_case(out, name, outdir):
+def run_quant_case(out, name, outdir, exe):
     """Compare the samples of one case with MetaUniDec."""
     from unidec import tools
     case = QUANT_CASES[name]
     work = tempfile.mkdtemp(prefix="unidecr-parity-")
     try:
         os.makedirs(outdir, exist_ok=True)
-        eng = quant_engine(out, name, {}, work)
+        eng = quant_engine(out, name, {}, work, exe)
         conf = os.path.join(outdir, "config.dat")
         eng.config.config_export(conf)
         ## Without the temporary folder, so that reruns are identical.
@@ -711,7 +754,7 @@ def run_quant_case(out, name, outdir):
             f.write("settings\tmass\theight\tfwhm\tsdMassSamples\n")
             for label, settings in case["peaks"].items():
                 ## A new project, as MetaUniDec sums the samples once.
-                eng = quant_engine(out, name, settings, work)
+                eng = quant_engine(out, name, settings, work, exe)
                 eng.pick_peaks()
                 for p in eng.pks.peaks:
                     f.write(label + "\t" + "\t".join(
@@ -726,16 +769,16 @@ def quant_main(args):
     from unidec._version import __version__ as pyver
     check_provenance(args.out, pyver)
     from unidec import engine
-    exe = engine.UniDec().config.UniDecPath
+    exe = engine_path(args, engine)
     for name in sorted(QUANT_CASES):
         print("Comparing samples:", name, flush=True)
         run_quant_case(args.out, name,
-                       os.path.join(args.out, "quantify", name))
+                       os.path.join(args.out, "quantify", name), exe)
     with open(os.path.join(args.out, "quantify", "PROVENANCE"), "w") as f:
         f.write("Note: Written by tools/parity/make_references.py "
                 "--quantify; do not edit by hand.\n")
         f.write("PythonUniDec: %s\n" % pyver)
-        f.write("EngineSHA256: %s\n" % sha256(exe))
+        f.write(engine_provenance(args, exe, pyver))
         f.write("Platform: %s %s\n" % (platform.system(),
                                        platform.machine()))
         f.write("Python: %s\n" % platform.python_version())
@@ -761,6 +804,9 @@ def main():
                     help="write only the values of UniDec's peak export")
     ap.add_argument("--quantify", action="store_true",
                     help="write only the comparison of samples")
+    ap.add_argument("--engine",
+                    help="UniDec program built with " + os.path.basename(PATCH)
+                         + ", used instead of the one in Python UniDec")
     args = ap.parse_args()
     ## UniDec's engine parses sys.argv itself (getopt in UniDec.__init__)
     ## and would treat our --out as its own output option.
@@ -783,27 +829,33 @@ def main():
 
     import unidec
     from unidec import engine
-    tag, sums = read_upstream(os.path.join(root, "src", "unidec",
-                                           "UPSTREAM"))
-    pyver = check_versions(unidec, tag, sums)
+    if args.engine:
+        from unidec._version import __version__ as pyver
+        check_provenance(args.out, pyver)
+        ## The tag of the release, as src/unidec/ may be pinned to a
+        ## development commit.
+        tag = "v." + pyver
+    else:
+        tag, sums = read_upstream(os.path.join(root, "src", "unidec",
+                                               "UPSTREAM"))
+        pyver = check_versions(unidec, tag, sums)
     bindir = os.path.join(os.path.dirname(unidec.__file__), "bin")
     example_dir = os.path.join(bindir, "Example Data")
-    exe = engine.UniDec().config.UniDecPath
+    exe = engine_path(args, engine)
 
     for key in (args.only or sorted(SPECTRA)):
         print("Running", key, flush=True)
         run_one(engine, example_dir, SPECTRA[key],
-                os.path.join(args.out, key))
+                os.path.join(args.out, key), exe)
         run_params(engine, example_dir, SPECTRA[key],
-                   os.path.join(args.out, key), key in PARAM_GRIDS)
+                   os.path.join(args.out, key), exe, key in PARAM_GRIDS)
 
     with open(os.path.join(args.out, "PROVENANCE"), "w") as f:
         f.write("Note: Written by tools/parity/make_references.py; "
                 "do not edit by hand.\n")
         f.write("UniDecTag: %s\n" % tag)
         f.write("PythonUniDec: %s\n" % pyver)
-        f.write("Engine: %s\n" % os.path.basename(exe))
-        f.write("EngineSHA256: %s\n" % sha256(exe))
+        f.write(engine_provenance(args, exe, pyver))
         f.write("Platform: %s %s\n" % (platform.system(),
                                        platform.machine()))
         f.write("Python: %s\n" % platform.python_version())
