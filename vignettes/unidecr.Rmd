@@ -540,7 +540,7 @@ spectra with the same file name go into one file.
 ```{r export-mzml, eval = FALSE}
 ms <- massSpectra(resT)
 export(ms, MsBackendMzR(),
-    file = file.path(out, paste0("sample", seq_along(ms), ".mzML")))
+    file = file.path(out, paste0("sample", seq_along(ms), "_mass.mzML")))
 ```
 
 Two things to know about these files:
