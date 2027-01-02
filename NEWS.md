@@ -87,7 +87,9 @@
   ignoring it.
 - Documentation: the README and the package help page (`?unidecr`) list
   the new functions; the vignette also shows `writeUniDecConfig()` and
-  `plotStacked()`.
+  `plotStacked()`. Its new section "Exporting results" shows how to save
+  peaks, tables of samples, mass distributions and settings for other
+  programs.
 
 # unidecr 0.99.28
 

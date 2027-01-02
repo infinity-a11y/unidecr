@@ -50,6 +50,7 @@ Around this core workflow, unidecr also:
 - plots charge-state ladders and series of samples
   (`plotChargeLadder()`, `plotStacked()`).
 
+Results can be saved as CSV tables, mzML or text files for other programs.
 The vignette walks through all of this, and through parallel processing.
 Read it
 [online](https://infinity-a11y.github.io/unidecr/articles/unidecr.html)

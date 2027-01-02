@@ -2,7 +2,7 @@
 title: "Deconvolving native and intact mass spectra with unidecr"
 author:
 - name: Marian Freisleben
-date: "24 December 2026"
+date: "1 January 2027"
 package: unidecr
 output:
     BiocStyle::html_document
@@ -160,7 +160,7 @@ given with `labels`.
 plotChargeLadder(res, labels = "GroEL 14-mer")
 ```
 
-# Choosing the settings
+# Choosing the settings {#settings}
 
 `UniDecParam()` creates the settings directly. Everyday settings have
 descriptive names, such as `mzRange`, `chargeRange`, `massRange`,
@@ -475,6 +475,141 @@ plotStacked(resT, labels = paste(titration$ligand, "uM"))
 
 `plotMassPeaks(resT)` shows only the picked peaks of every sample, with
 their heights and DScores.
+
+# Exporting results {#export}
+
+Every result can leave R as a common file. Which one to use depends on
+what the next program needs:
+
+| To get | Use | Format |
+|---|---|---|
+| the peaks with masses, scores and names | `massPeaks()` | CSV |
+| a table of species by sample | `quantify()` | CSV, or the object itself in R |
+| the mass distributions | `massSpectra()` | mzML or text |
+| the settings | `writeUniDecConfig()` | UniDec configuration file |
+| everything, to continue in R | the `UniDecResult` | RDS |
+
+The examples use the titration from [Comparing samples](#compare) and
+write to a temporary folder.
+
+```{r export-dir}
+out <- tempfile("unidecr_")
+dir.create(out)
+```
+
+## Tables of peaks and samples
+
+`massPeaks()` and `quantify()` give tables that `write.csv()` can save
+for a spreadsheet, a statistics program or a supplementary file. Name the
+spectra variables that describe the samples in `spectraVariables`;
+otherwise only the position of the spectrum (`spectrumIndex`) tells the
+samples apart. If `matchSpecies()` was run before, the names of the
+species are part of the table, with one column per building block for the
+number of copies (`counts.protein`, `counts.ligand`).
+
+```{r export-peaks}
+blocks <- data.frame(name = c("protein", "ligand"),
+    mass = c(20000, 500), min = c(1, 0), max = c(1, 2))
+resT <- matchSpecies(resT, blocks, tolerance = 5)
+pks <- massPeaks(resT, spectraVariables = "ligand")
+write.csv(pks, file.path(out, "peaks.csv"), row.names = FALSE)
+read.csv(file.path(out, "peaks.csv"))[, c("ligand", "mass", "height",
+    "species", "counts.protein", "counts.ligand")]
+```
+
+For the table of species by sample, the values are in the assays
+(`"height"` or `"area"`). The row names are the masses:
+
+```{r export-quantify}
+write.csv(SummarizedExperiment::assay(se, "area"),
+    file.path(out, "areas.csv"))
+```
+
+Within R no file is needed. Packages that work on a
+`r Biocpkg("SummarizedExperiment")` take `se` as it is, and others take
+the matrix from `assay()`.
+
+## Mass distributions
+
+`massSpectra()` returns a `Spectra`, so the export of
+`r Biocpkg("Spectra")` applies. With `MsBackendMzR()`, which needs the
+package `r Biocpkg("mzR")`, it writes mzML, the standard format that most
+mass spectrometry programs read. `file` names one file per spectrum;
+spectra with the same file name go into one file.
+
+```{r export-mzml, eval = FALSE}
+ms <- massSpectra(resT)
+export(ms, MsBackendMzR(),
+    file = file.path(out, paste0("sample", seq_along(ms), ".mzML")))
+```
+
+Two things to know about these files:
+
+- mzML has no mass axis. The masses are stored as m/z values, and other
+    programs label them so. Say in the file name that the file holds
+    masses, and do not deconvolve it again.
+- Only the spectrum and standard fields, such as the retention time and
+    the polarity, are kept. Variables of your own (here `ligand`) and the
+    scores are lost. With `type = "peaks"`, only the mass and height of
+    the peaks are kept. Save the table of peaks as well.
+
+Programs for plotting and curve fitting usually want two columns of text,
+mass and intensity. This writes one such file per sample:
+
+```{r export-text}
+ms <- massSpectra(resT)
+files <- file.path(out, paste0("ligand_", ms$ligand, "uM_mass.txt"))
+for (i in seq_along(ms))
+    write.table(peaksData(ms)[[i]], files[i], row.names = FALSE,
+        col.names = FALSE)
+basename(files)
+```
+
+UniDec's *Data Collector* reads these files too. Choose "Raw Data" there,
+so that it takes the file as it is; the axis is labelled m/z but shows
+masses.
+
+## Settings, plots and the whole result
+
+To repeat a run in UniDec, give it the original spectrum and the settings
+written by `writeUniDecConfig()` (see [Choosing the
+settings](#settings)). Keep this file with the exported tables in any
+case: masses and scores mean little without the settings behind them.
+
+```{r export-config}
+writeUniDecConfig(param(resT), file.path(out, "titration_conf.dat"))
+```
+
+All plots are ggplot2 objects, which `ggplot2::ggsave()` saves as PDF,
+PNG or SVG.
+
+`saveRDS()` keeps the whole result, with spectra, settings, peaks and
+scores, for later work in R:
+
+```{r export-rds}
+saveRDS(resT, file.path(out, "titration.rds"))
+identical(massPeaks(readRDS(file.path(out, "titration.rds"))),
+    massPeaks(resT))
+```
+
+If the input spectra were read from mzML files, the result only points to
+these files, so keep them where they are. The deconvolved masses are in
+the RDS file itself. RDS files are for work in progress; to archive
+results or share them, also save the tables.
+
+## Top-down software
+
+Programs for top-down mass spectrometry cannot use these files as their
+input, because they start from a different kind of data.
+`r Biocpkg("topdownr")` and
+[TopPIC](https://toppic.sciencegateways.iu.edu/toppic-manual/) work from
+deconvolved *fragment* spectra, in files of their own set-up (TopPIC's
+msalign format, for example). `r Biocpkg("unidecr")` gives the masses of
+the *intact* molecules. The two meet in the table of masses: a protein
+identified by top-down software can be a row in the table for
+`matchSpecies()`, which then finds it in the intact spectrum. Use its
+average mass there, not the monoisotopic one, if the intact spectrum
+does not resolve isotopes.
 
 # Step by step
 
