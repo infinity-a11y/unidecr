@@ -1,0 +1,25 @@
+<urlset xmlns = 'http://www.sitemaps.org/schemas/sitemap/0.9'>
+<url><loc>https://infinity-a11y.github.io/unidecr/dev/CONTRIBUTING.html</loc></url>
+<url><loc>https://infinity-a11y.github.io/unidecr/dev/LICENSE.html</loc></url>
+<url><loc>https://infinity-a11y.github.io/unidecr/dev/articles/index.html</loc></url>
+<url><loc>https://infinity-a11y.github.io/unidecr/dev/articles/unidecr.html</loc></url>
+<url><loc>https://infinity-a11y.github.io/unidecr/dev/authors.html</loc></url>
+<url><loc>https://infinity-a11y.github.io/unidecr/dev/index.html</loc></url>
+<url><loc>https://infinity-a11y.github.io/unidecr/dev/news/index.html</loc></url>
+<url><loc>https://infinity-a11y.github.io/unidecr/dev/reference/UniDecParam.html</loc></url>
+<url><loc>https://infinity-a11y.github.io/unidecr/dev/reference/UniDecResult.html</loc></url>
+<url><loc>https://infinity-a11y.github.io/unidecr/dev/reference/combineScans.html</loc></url>
+<url><loc>https://infinity-a11y.github.io/unidecr/dev/reference/deconvoluteUniDec.html</loc></url>
+<url><loc>https://infinity-a11y.github.io/unidecr/dev/reference/index.html</loc></url>
+<url><loc>https://infinity-a11y.github.io/unidecr/dev/reference/matchShifts.html</loc></url>
+<url><loc>https://infinity-a11y.github.io/unidecr/dev/reference/matchSpecies.html</loc></url>
+<url><loc>https://infinity-a11y.github.io/unidecr/dev/reference/plotChargeLadder.html</loc></url>
+<url><loc>https://infinity-a11y.github.io/unidecr/dev/reference/plotStacked.html</loc></url>
+<url><loc>https://infinity-a11y.github.io/unidecr/dev/reference/plotUniDec.html</loc></url>
+<url><loc>https://infinity-a11y.github.io/unidecr/dev/reference/preprocessUniDec.html</loc></url>
+<url><loc>https://infinity-a11y.github.io/unidecr/dev/reference/presetUniDecParam.html</loc></url>
+<url><loc>https://infinity-a11y.github.io/unidecr/dev/reference/quantify.html</loc></url>
+<url><loc>https://infinity-a11y.github.io/unidecr/dev/reference/suggestPeakWidth.html</loc></url>
+<url><loc>https://infinity-a11y.github.io/unidecr/dev/reference/unidecr-package.html</loc></url>
+</urlset>
+
